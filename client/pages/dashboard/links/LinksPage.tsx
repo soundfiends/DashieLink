@@ -18,15 +18,10 @@ import { getErrorMessage } from "@/shared/errors";
 import { useAdminAccess } from "@/hooks";
 import { StatCard } from "@/pages/dashboard/components/StatsCards";
 
-import {
-	Header,
-	UrlShorteningForm,
-	LinksTable,
-	TableFooter,
-	Pagination,
-} from "./components";
+import { Header, LinksTable, TableFooter, Pagination } from "./components";
 import { computeFilterContextKey } from "./components/LinksTable/lib";
 import { useLinksFilter } from "./hooks";
+import { QuickCreate } from "./components/LinkBuilder";
 import type { LinkRecord, LinksDateRange, LinksMeta } from "./types";
 
 type LinkStatChangeType = "positive" | "negative";
@@ -389,7 +384,7 @@ function LinksPage() {
 				</dl>
 			)}
 
-			{canCreateLinks && <UrlShorteningForm />}
+			{canCreateLinks && <QuickCreate />}
 
 			{canViewLinks ? (
 				<>

@@ -152,3 +152,7 @@ export {
 	useUpdateLinkTagSettingsMutation,
 } from "./linkTags";
 export type { ManagedTag, TagsList, SaveTagPayload } from "./linkTags";
+
+// DashieLink: link builder.
+export { linkBuilderApi, useFetchLinkMetadataMutation } from "./linkBuilder";
+export type { LinkMetadata } from "./linkBuilder";

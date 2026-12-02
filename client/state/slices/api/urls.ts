@@ -43,10 +43,11 @@ function createUrlRequestBody(payload: CreateUrlPayload): CreateUrlRequestBody {
 		return body;
 	}
 
-	const { tagIds, ...rest } = body;
+	const { tagIds, geoRules, ...rest } = body;
 
 	return createFormData({
 		...rest,
+		geoRules: geoRules ? JSON.stringify(geoRules) : undefined,
 		/* DashieLink: arrays travel as comma-separated IDs in multipart bodies. */
 		tagIds: tagIds ? tagIds.join(",") : undefined,
 		socialImage: socialImageFile,
@@ -71,9 +72,10 @@ function buildUpdateUrlRequest({
 		return { hasMultipartUpdate, requestBody: body };
 	}
 
-	const { tagIds, ...rest } = body;
+	const { tagIds, geoRules, ...rest } = body;
 	const requestBody = createFormData({
 		...rest,
+		geoRules: geoRules ? JSON.stringify(geoRules) : undefined,
 		/* DashieLink: arrays travel as comma-separated IDs in multipart bodies. */
 		tagIds: tagIds ? tagIds.join(",") : undefined,
 		socialImage: socialImageFile || undefined,
