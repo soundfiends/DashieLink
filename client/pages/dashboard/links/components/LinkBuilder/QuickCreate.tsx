@@ -1,10 +1,11 @@
 /**
  * DashieLink: compact "create link" bar that opens the link builder.
  *
- * Paste a URL and press Enter (or press C anywhere on the page) to open
- * the full builder with the destination already filled in.
+ * Paste a URL and press Enter to open the full builder with the
+ * destination already filled in. (The header button and the C shortcut
+ * work on every page.)
  */
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link as LinkIcon, Plus } from "lucide-react";
 
 import { Button, Input } from "@/components";
@@ -22,26 +23,6 @@ export default function QuickCreate() {
 		setInitial(url.trim());
 		setOpen(true);
 	};
-
-	useEffect(() => {
-		const onKey = (event: KeyboardEvent) => {
-			if (open || event.metaKey || event.ctrlKey || event.altKey) return;
-			const target = event.target as HTMLElement | null;
-			if (
-				target?.closest(
-					"input, textarea, select, [contenteditable=true], [role=dialog]"
-				)
-			)
-				return;
-			if (event.key.toLowerCase() === "c") {
-				event.preventDefault();
-				setInitial("");
-				setOpen(true);
-			}
-		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [open]);
 
 	return (
 		<>

@@ -123,4 +123,17 @@
 	.dashboard-header-user-item-danger-active {
 		@apply bg-error/10;
 	}
+
+	/* DashieLink: global Create link button */
+	.dashboard-header-create {
+		@apply inline-flex h-9 items-center gap-1.5 rounded-lg bg-action px-3 text-sm font-semibold text-action-foreground shadow-sm transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+	}
+
+	.dashboard-header-create-label {
+		@apply hidden sm:inline;
+	}
+
+	.dashboard-header-create-kbd {
+		@apply hidden rounded border border-white/40 px-1 text-[11px] leading-4 lg:inline;
+	}
 }

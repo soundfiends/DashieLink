@@ -27,6 +27,7 @@ import { cn } from "@/shared/formatting";
 import { Search } from "../Search";
 import type { HeaderProps } from "../types";
 import { Breadcrumbs } from "./Breadcrumbs";
+import { HeaderCreateLink } from "./HeaderCreateLink";
 import { getBreadcrumbs } from "./getBreadcrumbs";
 
 export const Header = ({ onMobileMenuToggle, mobileMenuOpen }: HeaderProps) => {
@@ -111,6 +112,7 @@ export const Header = ({ onMobileMenuToggle, mobileMenuOpen }: HeaderProps) => {
 				</div>
 
 				<div className="dashboard-header-actions">
+					<HeaderCreateLink />
 					<Search />
 					<ThemeToggle />
 

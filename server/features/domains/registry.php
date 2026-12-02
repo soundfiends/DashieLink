@@ -523,7 +523,12 @@ final class Registry {
 			return $site_url;
 		}
 
-		$scheme = (string) ( parse_url( $site_url, PHP_URL_SCHEME ) ?: 'https' );
+		// Extra short domains are always served over HTTPS (cPanel AutoSSL),
+		// even if the Site URL was saved as http://. Local test hosts keep http.
+		$host   = (string) $domain['hostname'];
+		$scheme = ( 'localhost' === $host || str_ends_with( $host, '.test' ) || str_ends_with( $host, '.localhost' ) )
+			? (string) ( parse_url( $site_url, PHP_URL_SCHEME ) ?: 'http' )
+			: 'https';
 		$path   = rtrim( (string) ( parse_url( $site_url, PHP_URL_PATH ) ?? '' ), '/' );
 
 		return $scheme . '://' . $domain['hostname'] . $path;
