@@ -7,10 +7,13 @@ import {
 import { __ } from "@/i18n";
 import { getLocalDateTimeValue } from "../../../lib";
 import DomainSelect, { useShortDomains } from "../../DomainSelect";
+import { LinkTagsField } from "../../Tags";
 
 import type { LinkStatus } from "../../types";
 
 interface LinkDetailsTabProps {
+	tagIds: string[];
+	setTagIds: (value: string[]) => void;
 	domainId: string;
 	setDomainId: (value: string) => void;
 	shortUrl: string;
@@ -26,6 +29,8 @@ interface LinkDetailsTabProps {
 }
 
 function LinkDetailsTab({
+	tagIds,
+	setTagIds,
 	domainId,
 	setDomainId,
 	shortUrl,
@@ -63,6 +68,7 @@ function LinkDetailsTab({
 					<DomainSelect value={domainId} onChange={setDomainId} />
 				</div>
 			)}
+			<LinkTagsField value={tagIds} onChange={setTagIds} />
 			<Input
 				label={__("Destination URL")}
 				type="url"

@@ -9,6 +9,9 @@ export type LinkExportFormat = "csv" | "json" | "xml";
  * Link payload shape accepted by the shared link-export helpers.
  */
 export interface LinkExportSourceLink extends ShortUrlLinkLike {
+	/** DashieLink: tags on the link. */
+	tags?: Array<{ id: string; name: string; color?: string }> | null;
+
 	/** Destination URL that the short link redirects to. */
 	destinationUrl?: string | null;
 
@@ -54,6 +57,8 @@ export interface LinkExportItem {
 	alias: string;
 	/** DashieLink: short domain hostname. */
 	domain: string;
+	/** DashieLink: tag names, comma-separated. */
+	tags: string;
 	title: string;
 	status: string;
 	password: string;

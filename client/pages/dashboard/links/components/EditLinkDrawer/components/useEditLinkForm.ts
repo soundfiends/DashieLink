@@ -19,6 +19,7 @@ import {
 
 import type { EditableLink, LinkStatus, UpdateUrlPayload } from "../../types";
 import { isSocialPreviewImageFile } from "./helpers";
+import { useTagsRequired } from "../../Tags";
 
 export function useEditLinkForm(
 	link: EditableLink,
@@ -49,6 +50,9 @@ export function useEditLinkForm(
 		toLocalDateTimeValue(link.expiresAt)
 	);
 	const [domainId, setDomainId] = useState(() => link.domainId || "");
+	const initialTagIds = (link.tags ?? []).map((tag) => tag.id);
+	const [tagIds, setTagIds] = useState<string[]>(() => initialTagIds);
+	const tagsRequired = useTagsRequired();
 	const [error, setError] = useState("");
 	const [selectedTab, setSelectedTab] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -214,6 +218,17 @@ export function useEditLinkForm(
 				payload.socialImageUrl = normalizedSocialImageUrl || null;
 			}
 
+			const tagsChanged =
+				[...tagIds].sort().join(",") !==
+				[...initialTagIds].sort().join(",");
+			if (tagsChanged) {
+				if (tagsRequired && tagIds.length === 0) {
+					setError(__("Select at least one tag for this link."));
+					return;
+				}
+				payload.tagIds = tagIds;
+			}
+
 			if (domainId && link.domainId && domainId !== link.domainId) {
 				payload.domain = domainId;
 			}
@@ -237,6 +252,8 @@ export function useEditLinkForm(
 	};
 
 	return {
+		tagIds,
+		setTagIds,
 		domainId,
 		setDomainId,
 		clearPassword,

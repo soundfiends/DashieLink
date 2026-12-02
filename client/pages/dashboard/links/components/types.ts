@@ -148,6 +148,9 @@ export interface TableFooterProps {
 	/** DashieLink: selected domain filter ("" = all). */
 	domainFilter?: string;
 	setDomainFilter?: (value: string) => void;
+	/** DashieLink: selected tag filter ("" = all). */
+	tagFilter?: string;
+	setTagFilter?: (value: string) => void;
 	totalLinks?: number;
 	totalClicks?: number;
 	sortBy?: LinksSortBy;
@@ -243,6 +246,8 @@ export interface EditableLink {
 	id: string;
 	/** DashieLink: short domain ID. */
 	domainId?: string | null;
+	/** DashieLink: tags on the link. */
+	tags?: Array<{ id: string; name: string; color: string }> | null;
 	userId?: string | null;
 	title?: string | null;
 	status?: LinkStatus | null;

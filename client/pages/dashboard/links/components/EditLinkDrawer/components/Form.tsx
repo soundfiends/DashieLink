@@ -19,6 +19,8 @@ interface FormProps {
 
 function Form({ setOpen, link }: FormProps) {
 	const {
+		tagIds,
+		setTagIds,
 		domainId,
 		setDomainId,
 		clearPassword,
@@ -78,6 +80,8 @@ function Form({ setOpen, link }: FormProps) {
 					<TabPanels>
 						<TabPanel className="links-edit-drawer-stack focus:outline-none">
 							<LinkDetailsTab
+								tagIds={tagIds}
+								setTagIds={setTagIds}
 								domainId={domainId}
 								setDomainId={setDomainId}
 								shortUrl={shortUrl}

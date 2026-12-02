@@ -26,6 +26,7 @@ import {
 } from "../../health-status";
 import type { LinkRowProps } from "../types";
 import { useShortDomains } from "../../DomainSelect";
+import { TagList } from "../../Tags";
 
 function LinkRow({
 	link,
@@ -191,6 +192,7 @@ function LinkRow({
 				<div className="links-row-title" title={title}>
 					{title}
 				</div>
+				<TagList tags={link.tags} />
 			</td>
 			<td className="links-row-cell">
 				<div className="links-row-destination">

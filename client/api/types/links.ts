@@ -50,8 +50,19 @@ export interface LinkHealth {
 /**
  * Canonical short-link record returned by URL endpoints.
  */
+/** DashieLink: a tag attached to a link. */
+export interface LinkTag {
+	id: string;
+	name: string;
+	color: string;
+}
+
 export interface LinkRecord {
 	id: string;
+	/** DashieLink: short domain ID. */
+	domainId?: string | null;
+	/** DashieLink: tags on the link. */
+	tags?: LinkTag[] | null;
 	userId?: string | null;
 	destinationUrl: string;
 	alias?: string | null;
@@ -123,6 +134,8 @@ export interface UrlExportResponse {
  */
 export interface UpdateUrlPayload {
 	id: string;
+	/** DashieLink: replace the link's tags (IDs or names). */
+	tagIds?: string[];
 	/** DashieLink: move the link to another short domain (ID or hostname). */
 	domain?: string;
 	alias?: string;
@@ -144,6 +157,8 @@ export interface UpdateUrlPayload {
  */
 export interface CreateUrlPayload {
 	destinationUrl: string;
+	/** DashieLink: tag IDs (or names). */
+	tagIds?: string[];
 	alias?: string;
 	/** DashieLink: short domain ID or hostname (defaults to the user's default). */
 	domain?: string;

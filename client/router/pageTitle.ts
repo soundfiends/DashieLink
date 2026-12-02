@@ -32,6 +32,8 @@ function getSettingsTabTitle(tab: string): string {
 			return __("Integrations");
 		case "domains":
 			return __("Domains");
+		case "tags":
+			return __("Tags");
 		case "mcp":
 			return getSettingsLabels().mcp;
 		case "performance":

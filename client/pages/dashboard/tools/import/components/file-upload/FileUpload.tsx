@@ -20,6 +20,15 @@ import type { ImportResult } from "../types";
 import type { FileUploadProps, ImportRecord } from "./types";
 
 /**
+ * DashieLink: split a "tag1, tag2" (or "tag1|tag2") cell into tag names.
+ */
+const splitTagList = (value: string): string[] =>
+	value
+		.split(/[,|;]/)
+		.map((tag) => tag.trim())
+		.filter(Boolean);
+
+/**
  * DashieLink: split a full short link ("https://go.brand.com/promo") into
  * its domain and alias so Dub exports can be imported as-is.
  */
@@ -159,10 +168,37 @@ const FileUpload = ({
 								String(item.utmContent || "").trim() ||
 								undefined;
 
+							const tags = Array.isArray(item.tags)
+								? (item.tags as unknown[])
+										.map((tag) =>
+											"object" === typeof tag &&
+											tag !== null
+												? String(
+														(
+															tag as Record<
+																string,
+																unknown
+															>
+														).name ||
+															(
+																tag as Record<
+																	string,
+																	unknown
+																>
+															).id ||
+															""
+													)
+												: String(tag)
+										)
+										.map((tag) => tag.trim())
+										.filter(Boolean)
+								: splitTagList(String(item.tags || ""));
+
 							return {
 								destinationUrl,
 								alias: alias || undefined,
 								domain,
+								tags: tags.length ? tags : undefined,
 								title,
 								password,
 								expiresAt,
@@ -232,6 +268,8 @@ const FileUpload = ({
 						entry.alias = value;
 					} else if (header === "domain") {
 						entry.domain = value;
+					} else if (header === "tags" || header === "tag") {
+						entry.tags = splitTagList(value);
 					} else if (
 						header === "shortlink" ||
 						header === "shorturl" ||
@@ -309,6 +347,7 @@ const FileUpload = ({
 					destinationUrl,
 					alias: alias || undefined,
 					domain: getVal("domain"),
+					tags: splitTagList(getVal("tags") || ""),
 					title: getVal("title"),
 					password: getVal("password"),
 					expiresAt: getVal("expiresAt"),

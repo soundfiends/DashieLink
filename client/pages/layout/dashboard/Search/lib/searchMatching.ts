@@ -243,6 +243,15 @@ function getRouteTargets(
 			isAllowed: Boolean(capabilities.canManageMailDelivery),
 		}),
 		createRouteTarget({
+			id: "settings-tags",
+			href: "/dashboard/settings/tags",
+			label: __("Tags"),
+			description: __("Settings"),
+			section: "pages",
+			terms: [__("Tags"), "tags", "labels", "categories"],
+			isAllowed: Boolean(capabilities.canManageTags),
+		}),
+		createRouteTarget({
 			id: "settings-domains",
 			href: "/dashboard/settings/domains",
 			label: __("Domains"),

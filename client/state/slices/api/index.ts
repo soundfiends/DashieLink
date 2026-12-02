@@ -141,3 +141,14 @@ export type {
 	UserDomains,
 	SaveDomainPayload,
 } from "./domains";
+
+// DashieLink: link tags.
+export { linkTagsApi } from "./linkTags";
+export {
+	useGetLinkTagsQuery,
+	useCreateLinkTagMutation,
+	useUpdateLinkTagMutation,
+	useDeleteLinkTagMutation,
+	useUpdateLinkTagSettingsMutation,
+} from "./linkTags";
+export type { ManagedTag, TagsList, SaveTagPayload } from "./linkTags";

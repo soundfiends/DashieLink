@@ -113,6 +113,8 @@ export function useLinksFilter({
 
 	/* DashieLink: short domain filter ("" = all domains). */
 	const [domainFilter, setDomainFilterState] = useState("");
+	/* DashieLink: tag filter ("" = all tags). */
+	const [tagFilter, setTagFilterState] = useState("");
 
 	const [limit, setLimitState] = useState<number>(() => {
 		if (typeof window !== "undefined") {
@@ -219,6 +221,11 @@ export function useLinksFilter({
 		}
 	};
 
+	const setTagFilter = (newTag: string) => {
+		setTagFilterState(newTag);
+		setCurrentPage(1);
+	};
+
 	const setDomainFilter = (newDomain: string) => {
 		setDomainFilterState(newDomain);
 		setCurrentPage(1);
@@ -252,6 +259,7 @@ export function useLinksFilter({
 			status: statusFilter,
 			search: debouncedSearch,
 			domain: domainFilter || undefined,
+			tag: tagFilter || undefined,
 		};
 
 		if ("custom" === clickRange) {
@@ -282,6 +290,7 @@ export function useLinksFilter({
 		sortOrder,
 		statusFilter,
 		domainFilter,
+		tagFilter,
 	]);
 
 	return {
@@ -293,6 +302,8 @@ export function useLinksFilter({
 		setStatusFilter,
 		domainFilter,
 		setDomainFilter,
+		tagFilter,
+		setTagFilter,
 		isTrashTab,
 		limit,
 		setLimit,

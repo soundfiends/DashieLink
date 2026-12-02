@@ -1,0 +1,55 @@
+@layer components {
+	.settings-tags {
+		@apply space-y-5;
+	}
+
+	.settings-tags-create,
+	.settings-tags-edit {
+		@apply grid w-full gap-4 sm:grid-cols-2;
+	}
+
+	.settings-tags-edit .settings-tags-actions {
+		@apply sm:col-span-2;
+	}
+
+	.settings-tags-actions {
+		@apply flex flex-wrap items-center justify-end gap-2;
+	}
+
+	.settings-tags-swatches {
+		@apply mt-1.5 flex flex-wrap gap-2;
+	}
+
+	.settings-tags-swatch {
+		@apply inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-transparent text-white transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+		background: var(--tag-dot);
+	}
+
+	.settings-tags-swatch-active {
+		@apply border-surface ring-2 ring-heading;
+	}
+
+	.settings-tags-search {
+		@apply w-full sm:w-64;
+	}
+
+	.settings-tags-list {
+		@apply flex flex-col divide-y divide-stroke rounded-lg border border-stroke;
+	}
+
+	.settings-tags-item {
+		@apply flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between;
+	}
+
+	.settings-tags-info {
+		@apply flex min-w-0 items-center gap-3;
+	}
+
+	.settings-tags-count {
+		@apply text-xs text-text-muted;
+	}
+
+	.settings-tags-note {
+		@apply text-sm text-text-muted;
+	}
+}

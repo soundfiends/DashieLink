@@ -50,6 +50,7 @@ import {
 	ApiKeyModals,
 	ApiTab,
 	DomainsTab,
+	TagsTab,
 	EmailDeliveryTab,
 	GeneralTab,
 	IntegrationsTab,
@@ -742,6 +743,8 @@ const Content = ({ activeTab }: ContentProps) => {
 			)}
 
 			{activeTab === "domains" && <DomainsTab />}
+
+			{activeTab === "tags" && <TagsTab />}
 
 			{activeTab === "security" && (
 				<SecurityTab

@@ -4,6 +4,7 @@ import { PageSizeControl, Select, type SelectOption } from "@/components";
 import { __, sprintf } from "@/i18n";
 import { formatCount } from "@/shared/formatting";
 import { useShortDomains } from "../DomainSelect";
+import { useGetLinkTagsQuery } from "@/state/slices/api";
 
 import type {
 	LinksSortBy,
@@ -29,7 +30,25 @@ const TableFooter = ({
 	isAdmin = false,
 	domainFilter = "",
 	setDomainFilter,
+	tagFilter = "",
+	setTagFilter,
 }: TableFooterProps) => {
+	const { data: tagData } = useGetLinkTagsQuery();
+	const tagOptions: SelectOption<string>[] = [
+		{ value: "", label: __("Tag: All") },
+		...(tagData?.items ?? []).map((tag) => ({
+			value: tag.id,
+			label: (
+				<span className="inline-flex items-center gap-2">
+					<span
+						className={`tag-picker-dot tag-color-${tag.color}`}
+						aria-hidden="true"
+					/>
+					{tag.name}
+				</span>
+			),
+		})),
+	];
 	const { domains } = useShortDomains();
 	const domainOptions: SelectOption<string>[] = [
 		{ value: "", label: __("Domain: All") },
@@ -119,6 +138,17 @@ const TableFooter = ({
 					role="group"
 					aria-label={__("Link filters")}
 				>
+					{setTagFilter && (tagData?.items?.length ?? 0) > 0 && (
+						<Select
+							value={tagFilter}
+							onChange={setTagFilter}
+							options={tagOptions}
+							className="links-table-footer-select-wide"
+							ariaLabel={__("Filter links by tag")}
+							buttonClassName="form-control-compact"
+						/>
+					)}
+
 					{setDomainFilter && domains.length > 1 && (
 						<Select
 							value={domainFilter}

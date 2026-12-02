@@ -21,6 +21,7 @@ export interface ApiUserCapabilities {
 	manage_api_keys?: boolean | null;
 	manage_integrations?: boolean | null;
 	manage_mcp?: boolean | null;
+	manage_tags?: boolean | null;
 	view_links?: boolean | null;
 	create_links?: boolean | null;
 	edit_links?: boolean | null;
@@ -45,6 +46,7 @@ export interface UserCapabilities {
 	manageApiKeys: boolean;
 	manageIntegrations: boolean;
 	manageMcp: boolean;
+	manageTags: boolean;
 	viewLinks: boolean;
 	createLinks: boolean;
 	editLinks: boolean;

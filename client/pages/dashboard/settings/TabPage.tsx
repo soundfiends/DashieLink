@@ -18,6 +18,9 @@ function getSettingsDescriptions() {
 		domains: __(
 			"Add the short domains your links can use and choose where each bare domain redirects."
 		),
+		tags: __(
+			"Manage the shared list of link tags, their colours, and whether every link needs one."
+		),
 		security: __(
 			"Manage your password, two-factor authentication, and active sessions."
 		),
