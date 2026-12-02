@@ -116,6 +116,7 @@ class Controller extends BaseController {
 					'range'     => '',
 					'from'      => '',
 					'to'        => '',
+					'domain'    => '',
 				),
 			),
 		);

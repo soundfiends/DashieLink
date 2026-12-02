@@ -327,6 +327,42 @@ class RouteInventoryTest extends TestCase {
 			'coverage'   => array( 'contract', 'e2e' ),
 		),
 
+		// DashieLink domains
+		'GET /api/v1/domains' => array(
+			'area'       => 'Domains',
+			'capability' => 'view_links',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/domains' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/domains/{id}' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/domains/{id}' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'DELETE /api/v1/domains/{id}' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'GET /api/v1/users/{id}/domains' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/users/{id}/domains' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		// Webhooks
 		'GET /api/v1/webhooks'                             => array(
 			'area'       => 'Webhooks',
