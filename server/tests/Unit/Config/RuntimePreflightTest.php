@@ -54,7 +54,7 @@ class RuntimePreflightTest extends TestCase {
 	public function test_json_error_structure(): void {
 		$mock_php_version = '8.2.14';
 		$payload          = array(
-			'error'           => sprintf( 'PeakURL requires PHP 8.3.0 or higher. Your server is currently running PHP %s.', $mock_php_version ),
+			'error'           => sprintf( 'DASHIE Link requires PHP 8.3.0 or higher. Your server is currently running PHP %s.', $mock_php_version ),
 			'requiredVersion' => '8.3.0',
 			'currentVersion'  => $mock_php_version,
 		);
@@ -88,7 +88,7 @@ class RuntimePreflightTest extends TestCase {
 
 		$this->assertSame( 1, $status_code );
 		$combined_output = implode( "\n", $output );
-		$this->assertStringContainsString( 'Error: PeakURL requires PHP 8.3.0 or higher.', $combined_output );
+		$this->assertStringContainsString( 'Error: DASHIE Link requires PHP 8.3.0 or higher.', $combined_output );
 		$this->assertStringContainsString( 'Current version: 8.2.', $combined_output );
 	}
 }

@@ -327,7 +327,7 @@ class ValidatorTest extends TestCase {
 		$this->assertTrue( $validation['valid'] );
 		$this->assertFalse( $validation['compatible'] );
 		$this->assertTrue(
-			$this->errors_contain( $validation['errors'], 'Plugin requires PeakURL 1.9.0, but the installed version is 1.8.0.' )
+			$this->errors_contain( $validation['errors'], 'Plugin requires DASHIE Link 1.9.0, but the installed version is 1.8.0.' )
 		);
 	}
 
@@ -339,7 +339,7 @@ class ValidatorTest extends TestCase {
 		$this->assertTrue( $validation['valid'] );
 		$this->assertFalse( $validation['compatible'] );
 		$this->assertTrue(
-			$this->errors_contain( $validation['errors'], 'Installed PeakURL version could not be determined.' )
+			$this->errors_contain( $validation['errors'], 'Installed DASHIE Link version could not be determined.' )
 		);
 	}
 
@@ -365,7 +365,7 @@ class ValidatorTest extends TestCase {
 		$this->assertTrue( $validation['compatible'] );
 		$this->assertNotEmpty( $validation['warnings'] );
 		$this->assertTrue(
-			$this->errors_contain( $validation['warnings'], 'Plugin has only been tested up to PeakURL 1.7.9 (installed version is 1.8.0).' )
+			$this->errors_contain( $validation['warnings'], 'Plugin has only been tested up to DASHIE Link 1.7.9 (installed version is 1.8.0).' )
 		);
 	}
 

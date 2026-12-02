@@ -320,7 +320,7 @@ PHP;
 		$zip->addFromString( 'social-preview/assets/admin.css', "/* Social Preview CSS v{$version} */ .social-card-badge { display: inline-block; }" );
 
 		// readme files
-		$zip->addFromString( 'social-preview/README.md', "# Social Preview\nOpen graph generator for PeakURL." );
+		$zip->addFromString( 'social-preview/README.md', "# Social Preview\nOpen graph generator for DASHIE Link." );
 		$zip->addFromString( 'social-preview/readme.txt', "=== Social Preview ===\nTested up to: 1.8.0\n" );
 
 		$zip->close();

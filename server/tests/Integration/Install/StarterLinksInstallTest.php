@@ -104,17 +104,17 @@ class StarterLinksInstallTest extends TestCase {
 
 		$expected = array(
 			array(
-				'title'    => 'Welcome to PeakURL',
+				'title'    => 'Welcome to DASHIE Link',
 				'url'      => 'https://peakurl.org/?utm_source=peakurl&utm_medium=installation&utm_campaign=welcome',
 				'campaign' => 'welcome',
 			),
 			array(
-				'title'    => 'PeakURL Documentation',
+				'title'    => 'DASHIE Link Documentation',
 				'url'      => 'https://peakurl.org/docs/?utm_source=peakurl&utm_medium=installation&utm_campaign=documentation',
 				'campaign' => 'documentation',
 			),
 			array(
-				'title'    => 'PeakURL Blog',
+				'title'    => 'DASHIE Link Blog',
 				'url'      => 'https://peakurl.org/blog/?utm_source=peakurl&utm_medium=installation&utm_campaign=blog',
 				'campaign' => 'blog',
 			),
@@ -259,13 +259,13 @@ class StarterLinksInstallTest extends TestCase {
 
 		// Fetch the 'Welcome to PeakURL' starter link via domain repository.
 		$link = $db->get_row(
-			"SELECT * FROM {$this->isolated_prefix}urls WHERE title = 'Welcome to PeakURL' LIMIT 1"
+			"SELECT * FROM {$this->isolated_prefix}urls WHERE title = 'Welcome to DASHIE Link' LIMIT 1"
 		);
 		$this->assertIsArray( $link );
 		$link_id = (string) $link['id'];
 
 		// 1. Edit the link: change title and destination URL through domain repository.
-		$updated_title = 'Welcome to PeakURL (Customized)';
+		$updated_title = 'Welcome to DASHIE Link (Customized)';
 		$updated_dest  = 'https://peakurl.org/welcome-custom';
 		$repository->update_url_fields(
 			$link_id,
@@ -329,7 +329,7 @@ class StarterLinksInstallTest extends TestCase {
 			// First link succeeds
 			$creator->create(
 				array(
-					'title'          => 'Welcome to PeakURL',
+					'title'          => 'Welcome to DASHIE Link',
 					'destinationUrl' => 'https://peakurl.org/?utm_source=peakurl&utm_medium=installation&utm_campaign=welcome',
 				),
 				$owner['id']

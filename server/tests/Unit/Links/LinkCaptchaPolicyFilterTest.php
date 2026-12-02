@@ -320,7 +320,7 @@ class LinkCaptchaPolicyFilterTest extends TestCase {
 
 			$log_content = file_get_contents( $log_file );
 			$this->assertIsString( $log_content );
-			$this->assertStringContainsString( 'PeakURL link_captcha_required filter error: RuntimeException', $log_content );
+			$this->assertStringContainsString( 'DASHIE Link link_captcha_required filter error: RuntimeException', $log_content );
 			$this->assertStringNotContainsString( 'SECRET_CANARY_TOKEN_XYZ_888', $log_content, 'Sensitive exception message must not be logged.' );
 		} finally {
 			if ( is_string( $prev_log ) ) {

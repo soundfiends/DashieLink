@@ -44,8 +44,10 @@ class Logo {
 	 */
 	public static function get_inline_svg( int $size = 34, string $class_name = '' ): string {
 		$svg = self::read_bundled_svg();
-		$svg = preg_replace( '/<g\b[^>]*\bfill="[^"]+"/', '<g fill="var(--logo-foreground, #126e68)"', $svg, 1 ) ?? $svg;
-		$svg = preg_replace( '/(<circle\b[^>]*\bfill=")[^"]+(")/', '$1var(--logo-dot, #17373b)$2', $svg, 1 ) ?? $svg;
+		// DashieLink mark: tile, "D" glyph and accent dot follow the theme tokens.
+		$svg = preg_replace( '/(<rect\b[^>]*\bfill=")[^"]+(")/', '$1var(--logo-foreground, #126e68)$2', $svg, 1 ) ?? $svg;
+		$svg = preg_replace( '/(<path\b[^>]*\bfill=")[^"]+(")/', '$1var(--logo-glyph, #ffffff)$2', $svg, 1 ) ?? $svg;
+		$svg = preg_replace( '/(<circle\b[^>]*\bfill=")[^"]+(")/', '$1var(--logo-accent, #83dccc)$2', $svg, 1 ) ?? $svg;
 
 		return self::prepare_decorative_svg( $svg, $class_name, $size );
 	}

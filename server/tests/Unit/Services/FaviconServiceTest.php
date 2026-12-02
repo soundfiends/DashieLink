@@ -39,8 +39,8 @@ class FaviconServiceTest extends TestCase {
 			->willReturn( null );
 
 		$service  = new Favicon( array( Constants::CONTENT_DIR => $this->temp_content_dir ), $settings_api );
-		$settings = $service->get_settings( 'PeakURL' );
-		$assets   = $service->get_assets( 'PeakURL' );
+		$settings = $service->get_settings( 'DASHIE Link' );
+		$assets   = $service->get_assets( 'DASHIE Link' );
 
 		$this->assertTrue( $settings['configured'] );
 		$this->assertFalse( $settings['isCustom'] );

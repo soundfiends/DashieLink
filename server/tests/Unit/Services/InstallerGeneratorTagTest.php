@@ -23,13 +23,13 @@ class InstallerGeneratorTagTest extends TestCase {
 		$generator_meta = \get_generator_tag( $version );
 
 		$this->assertNotEmpty( $generator_meta );
-		$this->assertMatchesRegularExpression( '/^<meta name="generator" content="PeakURL [^"]+">$/', $generator_meta );
+		$this->assertMatchesRegularExpression( '/^<meta name="generator" content="DASHIE Link [^"]+">$/', $generator_meta );
 	}
 
 	public function test_get_generator_tag_without_parameters_resolves_in_early_bootstrap(): void {
 		$generator_meta = \get_generator_tag();
 
 		$this->assertNotEmpty( $generator_meta );
-		$this->assertMatchesRegularExpression( '/^<meta name="generator" content="PeakURL [^"]+">$/', $generator_meta );
+		$this->assertMatchesRegularExpression( '/^<meta name="generator" content="DASHIE Link [^"]+">$/', $generator_meta );
 	}
 }

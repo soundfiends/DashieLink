@@ -159,7 +159,7 @@ class McpDiscoveryTest extends TestCase {
 
 		$this->assertSame( 200, $response['status'] );
 		$this->assertSame( 'text/html; charset=utf-8', $response['headers']['Content-Type'] );
-		$this->assertStringContainsString( 'Connect to PeakURL', $response['body'] );
+		$this->assertStringContainsString( 'Connect to DASHIE Link', $response['body'] );
 		$this->assertStringContainsString( 'chatgpt', $response['body'] );
 	}
 

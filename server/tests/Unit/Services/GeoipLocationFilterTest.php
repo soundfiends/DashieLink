@@ -648,7 +648,7 @@ class GeoipLocationFilterTest extends TestCase {
 			);
 
 			$log_content = file_exists( $log_file ) ? (string) file_get_contents( $log_file ) : '';
-			$this->assertStringContainsString( 'PeakURL geoip_location filter error: RuntimeException', $log_content );
+			$this->assertStringContainsString( 'DASHIE Link geoip_location filter error: RuntimeException', $log_content );
 			$this->assertStringNotContainsString( '8.8.8.8', $log_content, 'Public IP must not be leaked into error log.' );
 			$this->assertStringNotContainsString( 'Downstream geolocation API timeout', $log_content, 'Exception message must not leak sensitive context.' );
 		} finally {

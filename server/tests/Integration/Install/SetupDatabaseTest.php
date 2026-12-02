@@ -107,9 +107,9 @@ class SetupDatabaseTest extends TestCase {
 		$this->assertCount( 3, $links );
 
 		$titles = array_column( $links, 'title' );
-		$this->assertContains( 'Welcome to PeakURL', $titles );
-		$this->assertContains( 'PeakURL Documentation', $titles );
-		$this->assertContains( 'PeakURL Blog', $titles );
+		$this->assertContains( 'Welcome to DASHIE Link', $titles );
+		$this->assertContains( 'DASHIE Link Documentation', $titles );
+		$this->assertContains( 'DASHIE Link Blog', $titles );
 
 		foreach ( $links as $link ) {
 			$this->assertNotEmpty( $link['short_code'] );
@@ -140,7 +140,7 @@ class SetupDatabaseTest extends TestCase {
 		);
 
 		$this->assertSame( 1, $result['code'] );
-		$this->assertStringContainsString( 'PeakURL is not installed yet', $result['stderr'] );
+		$this->assertStringContainsString( 'DASHIE Link is not installed yet', $result['stderr'] );
 	}
 
 	public function test_generator_still_resolves_canonical_version(): void {
@@ -153,7 +153,7 @@ class SetupDatabaseTest extends TestCase {
 		$canonical_version = trim( (string) file_get_contents( $version_path ) );
 
 		$generator_tag = \get_generator_tag();
-		$this->assertSame( '<meta name="generator" content="PeakURL ' . $canonical_version . '">', $generator_tag );
+		$this->assertSame( '<meta name="generator" content="DASHIE Link ' . $canonical_version . '">', $generator_tag );
 	}
 
 	/**

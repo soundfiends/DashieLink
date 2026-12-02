@@ -131,7 +131,7 @@ class PluginAssetSecurityTest extends TestCase {
 
 	public function test_serve_plugin_asset_enforces_page_permissions_before_revalidating(): void {
 		$js_path = $this->temp_dir . '/plugins/test-plugin/assets/admin.js';
-		file_put_contents( $js_path, 'console.log("PeakURL Plugin");' );
+		file_put_contents( $js_path, 'console.log("DASHIE Link Plugin");' );
 
 		Extensions::get_instance()->register_asset( 'test-plugin', 'admin.js', 'script', array( 'page_id' => 'diagnostics' ) );
 
@@ -143,7 +143,7 @@ class PluginAssetSecurityTest extends TestCase {
 		$this->assertSame( 'application/javascript; charset=utf-8', $response['headers']['Content-Type'] );
 		$this->assertNotEmpty( $response['headers']['ETag'] );
 		$this->assertSame( 'private, no-transform, no-cache', $response['headers']['Cache-Control'] );
-		$this->assertSame( 'console.log("PeakURL Plugin");', $response['body'] );
+		$this->assertSame( 'console.log("DASHIE Link Plugin");', $response['body'] );
 
 		// Test ETag If-None-Match => 304 Not Modified.
 		$etag_request  = $this->create_asset_request( 'test-plugin', 'admin.js', array( 'If-None-Match' => $response['headers']['ETag'] ) );
@@ -165,7 +165,7 @@ class PluginAssetSecurityTest extends TestCase {
 
 	public function test_serve_plugin_asset_requires_authentication(): void {
 		$js_path = $this->temp_dir . '/plugins/test-plugin/assets/admin.js';
-		file_put_contents( $js_path, 'console.log("PeakURL Plugin");' );
+		file_put_contents( $js_path, 'console.log("DASHIE Link Plugin");' );
 
 		Extensions::get_instance()->register_asset( 'test-plugin', 'admin.js', 'script' );
 

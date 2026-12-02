@@ -41,7 +41,7 @@ class SettingsRoundTripIntegrationTest extends TestCase {
 		parent::setUp();
 
 		$this->stored_options = array(
-			'site_name'                => 'Test PeakURL',
+			'site_name'                => 'Test DASHIE Link',
 			'site_tagline'             => 'Shortener',
 			'site_language'            => 'en_US',
 			'site_timezone'            => 'UTC',
@@ -186,7 +186,7 @@ class SettingsRoundTripIntegrationTest extends TestCase {
 			'siteLanguage'           => 'en_US',
 			'siteTimezone'           => 'UTC',
 			'siteTimeFormat'         => '12',
-			'siteName'               => 'Test PeakURL',
+			'siteName'               => 'Test DASHIE Link',
 			'siteTagline'            => 'Shortener',
 			'landingPageMode'        => 'html',
 			'landingPageUrl'         => '',
