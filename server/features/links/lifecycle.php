@@ -26,6 +26,7 @@ use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Features\Domains\Registry;
 use PeakURL\Features\Tags\Store as TagsStore;
+use PeakURL\Features\Targeting\Geo as GeoTargeting;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -455,6 +456,29 @@ class Lifecycle {
 		if ( $domain_changed ) {
 			$updates[]           = 'domain_id = :domain_id';
 			$params['domain_id'] = $target_domain_id;
+		}
+
+		// DashieLink: region targeting rules.
+		if ( array_key_exists( 'geoRules', $payload ) ) {
+			$updates[]           = 'geo_rules = :geo_rules';
+			$params['geo_rules'] = GeoTargeting::encode( GeoTargeting::normalize_rules( $payload['geoRules'] ) );
+		}
+
+		// DashieLink: UTM fields can be edited after creation.
+		foreach (
+			array(
+				'utmSource'   => 'utm_source',
+				'utmMedium'   => 'utm_medium',
+				'utmCampaign' => 'utm_campaign',
+				'utmTerm'     => 'utm_term',
+				'utmContent'  => 'utm_content',
+			) as $utm_key => $utm_column
+		) {
+			if ( array_key_exists( $utm_key, $payload ) ) {
+				$utm_value             = trim( (string) ( $payload[ $utm_key ] ?? '' ) );
+				$updates[]             = $utm_column . ' = :' . $utm_column;
+				$params[ $utm_column ] = '' !== $utm_value ? mb_substr( $utm_value, 0, 120 ) : null;
+			}
 		}
 
 		// DashieLink: tags. Only touched when the payload includes them.

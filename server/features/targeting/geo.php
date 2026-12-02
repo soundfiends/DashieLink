@@ -1,0 +1,287 @@
+<?php
+/**
+ * DashieLink region targeting.
+ *
+ * A link can carry an ordered list of rules. Each rule names a country and,
+ * optionally, a state/region and a city, plus the URL to send matching
+ * visitors to. The first matching rule wins; everyone else gets the link's
+ * normal destination. One short link, different destinations by location.
+ *
+ * @package PeakURL\Features\Targeting
+ * @since DashieLink 1.2.0
+ */
+
+declare(strict_types=1);
+
+namespace PeakURL\Features\Targeting;
+
+use PeakURL\Core\Errors\ApiException;
+use PeakURL\Http\Request;
+use PeakURL\Services\Geoip;
+
+// If this file is called directly, abort.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 'Direct access forbidden.' );
+}
+
+/**
+ * Geo — rule normalisation and per-request destination resolution.
+ */
+final class Geo {
+
+	/** Maximum rules per link. */
+	public const MAX_RULES = 50;
+
+	/**
+	 * GeoIP service.
+	 *
+	 * @var Geoip|null
+	 */
+	private static ?Geoip $geoip = null;
+
+	/**
+	 * Prevent instantiation.
+	 */
+	private function __construct() {}
+
+	/**
+	 * Provide the GeoIP service.
+	 *
+	 * @param Geoip $geoip Service.
+	 * @return void
+	 */
+	public static function set_geoip( Geoip $geoip ): void {
+		self::$geoip = $geoip;
+	}
+
+	/**
+	 * Normalise rules from a request payload.
+	 *
+	 * @param mixed $raw Array of rules or JSON string.
+	 * @return array<int, array<string, string>>
+	 *
+	 * @throws ApiException On invalid rules.
+	 */
+	public static function normalize_rules( mixed $raw ): array {
+		if ( is_string( $raw ) ) {
+			$raw = '' === trim( $raw ) ? array() : json_decode( $raw, true );
+		}
+
+		if ( null === $raw ) {
+			return array();
+		}
+
+		if ( ! is_array( $raw ) ) {
+			throw new ApiException( __( 'Region targeting rules must be a list.', 'peakurl' ), 422 );
+		}
+
+		if ( count( $raw ) > self::MAX_RULES ) {
+			throw new ApiException(
+				sprintf(
+					/* translators: %d is the maximum number of rules. */
+					__( 'A link can have at most %d region targeting rules.', 'peakurl' ),
+					self::MAX_RULES
+				),
+				422
+			);
+		}
+
+		$rules = array();
+		foreach ( array_values( $raw ) as $index => $rule ) {
+			if ( ! is_array( $rule ) ) {
+				continue;
+			}
+
+			$country = strtoupper( trim( (string) ( $rule['country'] ?? '' ) ) );
+			$region  = trim( (string) ( $rule['region'] ?? '' ) );
+			$city    = trim( (string) ( $rule['city'] ?? '' ) );
+			$url     = trim( (string) ( $rule['url'] ?? $rule['destinationUrl'] ?? '' ) );
+
+			if ( '' === $country && '' === $region && '' === $city && '' === $url ) {
+				continue;
+			}
+
+			$number = $index + 1;
+
+			if ( 1 !== preg_match( '/^[A-Z]{2}$/', $country ) ) {
+				throw new ApiException(
+					sprintf(
+						/* translators: %d is the rule number. */
+						__( 'Choose a country for region rule %d.', 'peakurl' ),
+						$number
+					),
+					422
+				);
+			}
+
+			if ( mb_strlen( $region ) > 80 || mb_strlen( $city ) > 120 ) {
+				throw new ApiException(
+					sprintf(
+						/* translators: %d is the rule number. */
+						__( 'The state or city in region rule %d is too long.', 'peakurl' ),
+						$number
+					),
+					422
+				);
+			}
+
+			if (
+				'' === $url ||
+				false === filter_var( $url, FILTER_VALIDATE_URL ) ||
+				! preg_match( '#^https?://#i', $url ) ||
+				strlen( $url ) > 2048
+			) {
+				throw new ApiException(
+					sprintf(
+						/* translators: %d is the rule number. */
+						__( 'Enter a valid destination URL (starting with https://) for region rule %d.', 'peakurl' ),
+						$number
+					),
+					422
+				);
+			}
+
+			$rules[] = array(
+				'country' => $country,
+				'region'  => strtoupper( $region ) === $region || strlen( $region ) <= 3 ? strtoupper( $region ) : $region,
+				'city'    => $city,
+				'url'     => $url,
+			);
+		}
+
+		return $rules;
+	}
+
+	/**
+	 * Decode stored rules.
+	 *
+	 * @param mixed $stored Column value.
+	 * @return array<int, array<string, string>>
+	 */
+	public static function decode( mixed $stored ): array {
+		if ( ! is_string( $stored ) || '' === trim( $stored ) ) {
+			return array();
+		}
+
+		$decoded = json_decode( $stored, true );
+
+		return is_array( $decoded ) ? array_values( array_filter( $decoded, 'is_array' ) ) : array();
+	}
+
+	/**
+	 * Encode rules for storage (null when empty).
+	 *
+	 * @param array<int, array<string, string>> $rules Rules.
+	 * @return string|null
+	 */
+	public static function encode( array $rules ): ?string {
+		return empty( $rules ) ? null : (string) json_encode( array_values( $rules ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+
+	/**
+	 * Visitor location for the current request.
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, string|null>
+	 */
+	public static function visitor_location( Request $request ): array {
+		$location = array(
+			'country_code' => null,
+			'region_code'  => null,
+			'region_name'  => null,
+			'city_name'    => null,
+		);
+
+		// Testing aid: only honoured when the DASHIELINK_GEO_TEST environment variable is 1.
+		if ( '1' === (string) getenv( 'DASHIELINK_GEO_TEST' ) ) {
+			$override = trim( (string) $request->get_header( 'X-DashieLink-Geo', '' ) );
+			if ( '' !== $override ) {
+				$parts = array_map( 'trim', explode( '|', $override ) );
+				return array(
+					'country_code' => strtoupper( $parts[0] ?? '' ) ?: null,
+					'region_code'  => strtoupper( $parts[1] ?? '' ) ?: null,
+					'region_name'  => null,
+					'city_name'    => ( $parts[2] ?? '' ) ?: null,
+				);
+			}
+		}
+
+		if ( null !== self::$geoip ) {
+			try {
+				$location = array_merge( $location, self::$geoip->lookup_targeting( $request->get_ip_address() ) );
+			} catch ( \Throwable $e ) {
+				// Fall back to the default destination.
+				unset( $e );
+			}
+		}
+
+		/**
+		 * Filters the visitor location used for DashieLink region targeting.
+		 *
+		 * @param array<string, string|null> $location country_code, region_code, region_name, city_name.
+		 * @param Request                    $request  Request.
+		 */
+		$filtered = \apply_filters( 'dashielink_targeting_location', $location, $request );
+
+		return is_array( $filtered ) ? $filtered : $location;
+	}
+
+	/**
+	 * Whether a rule matches a location.
+	 *
+	 * @param array<string, string>      $rule     Rule.
+	 * @param array<string, string|null> $location Location.
+	 * @return bool
+	 */
+	public static function matches( array $rule, array $location ): bool {
+		$country = strtoupper( (string) ( $location['country_code'] ?? '' ) );
+
+		if ( '' === $country || strtoupper( (string) ( $rule['country'] ?? '' ) ) !== $country ) {
+			return false;
+		}
+
+		$rule_region = trim( (string) ( $rule['region'] ?? '' ) );
+		if ( '' !== $rule_region ) {
+			$code = strtoupper( (string) ( $location['region_code'] ?? '' ) );
+			$name = mb_strtolower( (string) ( $location['region_name'] ?? '' ) );
+			if ( strtoupper( $rule_region ) !== $code && mb_strtolower( $rule_region ) !== $name ) {
+				return false;
+			}
+		}
+
+		$rule_city = trim( (string) ( $rule['city'] ?? '' ) );
+		if ( '' !== $rule_city ) {
+			if ( mb_strtolower( $rule_city ) !== mb_strtolower( (string) ( $location['city_name'] ?? '' ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Pick the destination for this visitor.
+	 *
+	 * @param array<string, mixed> $row     Raw link row.
+	 * @param Request              $request Request.
+	 * @return string Destination URL.
+	 */
+	public static function resolve_destination( array $row, Request $request ): string {
+		$default = (string) ( $row['destination_url'] ?? '' );
+		$rules   = self::decode( $row['geo_rules'] ?? null );
+
+		if ( empty( $rules ) ) {
+			return $default;
+		}
+
+		$location = self::visitor_location( $request );
+
+		foreach ( $rules as $rule ) {
+			if ( self::matches( $rule, $location ) && '' !== (string) ( $rule['url'] ?? '' ) ) {
+				return (string) $rule['url'];
+			}
+		}
+
+		return $default;
+	}
+}

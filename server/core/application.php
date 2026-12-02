@@ -58,6 +58,8 @@ use PeakURL\Features\Domains\Controller as DomainsController;
 use PeakURL\Features\Domains\Registry as DomainsRegistry;
 use PeakURL\Features\Domains\Service as DomainsService;
 use PeakURL\Features\Tags\Controller as TagsController;
+use PeakURL\Features\Targeting\Controller as TargetingController;
+use PeakURL\Features\Targeting\Geo as GeoTargeting;
 use PeakURL\Features\Tags\Service as TagsService;
 use PeakURL\Features\Tags\Store as TagsStore;
 use PeakURL\Features\Webhooks\Controller as WebhooksController;
@@ -112,6 +114,13 @@ class Application {
 	 * @var TagsController|null
 	 */
 	private ?TagsController $tags_controller = null;
+
+	/**
+	 * DashieLink link builder helpers controller.
+	 *
+	 * @var TargetingController|null
+	 */
+	private ?TargetingController $targeting_controller = null;
 
 	/** @var Connection Database connection manager. */
 	private Connection $connection;
@@ -170,6 +179,7 @@ class Application {
 		$links_api->set_cache( $cache_service );
 		$this->i18n_service     = new I18n( $config, $settings_api );
 		$geoip_service          = new Geoip( $config, $settings_api, $crypto_service );
+		GeoTargeting::set_geoip( $geoip_service );
 		$mailer_service         = new Mailer( $config, $settings_api, $crypto_service );
 		$notifications_service  = new Notifications();
 		$captcha_service        = new Captcha( $config, $settings_api, $crypto_service );
@@ -355,6 +365,7 @@ class Application {
 		$this->tags_controller    = new TagsController(
 			new TagsService( $auth_service, $authorization )
 		);
+		$this->targeting_controller = new TargetingController( $auth_service, $authorization );
 
 		$this->register_routes(
 			$auth_service,
@@ -821,6 +832,15 @@ class Application {
 	 * @since 1.1.1
 	 */
 	private function register_url_routes( LinksController $urls ): void {
+		// DashieLink: must be registered before /urls/{id} so it isn't treated as an ID.
+		if ( null !== $this->targeting_controller ) {
+			$this->add_routes(
+				array(
+					array( 'post', '/urls/metadata', array( $this->targeting_controller, 'metadata' ) ),
+				)
+			);
+		}
+
 		$this->add_routes(
 			array(
 				array( 'get', '/urls', array( $urls, 'index' ) ),

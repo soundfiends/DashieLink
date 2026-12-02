@@ -190,6 +190,10 @@ class SchemaSpecs {
 					'definition' => "VARCHAR(40) NOT NULL DEFAULT ''",
 				),
 				array(
+					'name'       => 'geo_rules',
+					'definition' => 'TEXT DEFAULT NULL',
+				),
+				array(
 					'name'       => 'title',
 					'definition' => 'VARCHAR(191) DEFAULT NULL',
 				),

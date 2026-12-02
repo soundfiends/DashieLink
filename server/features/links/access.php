@@ -205,6 +205,9 @@ class Access {
 			);
 		}
 
+		// DashieLink: send the visitor to their region's destination when rules match.
+		$url['destination_url'] = \PeakURL\Features\Targeting\Geo::resolve_destination( $url, $request );
+
 		$allow_non_get_hit = false;
 		$captcha_access    = $this->get_link_captcha_access( $url, $request );
 		$captcha_protected = ! empty( $captcha_access['protected'] );

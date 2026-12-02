@@ -327,6 +327,12 @@ class RouteInventoryTest extends TestCase {
 			'coverage'   => array( 'contract', 'e2e' ),
 		),
 
+		// DashieLink link builder
+		'POST /api/v1/urls/metadata' => array(
+			'area'       => 'Links',
+			'capability' => 'create_links',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		// DashieLink tags
 		'GET /api/v1/tags' => array(
 			'area'       => 'Tags',

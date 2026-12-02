@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS urls (
     utm_campaign VARCHAR(120) DEFAULT NULL,
     utm_term VARCHAR(120) DEFAULT NULL,
     utm_content VARCHAR(120) DEFAULT NULL,
+    geo_rules TEXT DEFAULT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_urls_domain_short_code (domain_id, short_code),

@@ -123,6 +123,16 @@ class Geoip {
 	}
 
 	/**
+	 * DashieLink: resolve country, region and city for link targeting.
+	 *
+	 * @param string $ip_address Visitor IP address.
+	 * @return array<string, string|null>
+	 */
+	public function lookup_targeting( string $ip_address = '' ): array {
+		return $this->lookup->lookup_targeting( $ip_address );
+	}
+
+	/**
 	 * Build the current GeoIP integration status.
 	 *
 	 * @param string|null $last_downloaded_at Optional download timestamp override.

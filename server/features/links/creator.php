@@ -19,6 +19,7 @@ use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
 use PeakURL\Features\Domains\Registry;
 use PeakURL\Features\Tags\Store as TagsStore;
+use PeakURL\Features\Targeting\Geo as GeoTargeting;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -168,6 +169,9 @@ class Creator {
 		// DashieLink: resolve tags up front so a missing required tag fails fast.
 		$tag_ids = TagsStore::resolve_for_write( $payload, $user, true ) ?? array();
 
+		// DashieLink: region targeting rules.
+		$geo_rules = GeoTargeting::normalize_rules( $payload['geoRules'] ?? null );
+
 		if ( '' === $alias ) {
 			$alias = $this->generate_short_code( $domain_id );
 		}
@@ -275,6 +279,7 @@ class Creator {
 				'utm_campaign'       => $utm_campaign,
 				'utm_term'           => $utm_term,
 				'utm_content'        => $utm_content,
+				'geo_rules'          => GeoTargeting::encode( $geo_rules ),
 				'created_at'         => $now,
 				'updated_at'         => $now,
 			),

@@ -999,6 +999,9 @@ class Service {
 			'domain'         => null !== $link_domain ? (string) $link_domain['hostname'] : null,
 			'domainId'       => $domain_id,
 			'tags'           => TagsStore::for_link( (string) ( $row['id'] ?? '' ) ),
+			'geoRules'       => isset( $row['geo_rules'] )
+				? \PeakURL\Features\Targeting\Geo::decode( $row['geo_rules'] )
+				: ( is_array( $row['geoRules'] ?? null ) ? $row['geoRules'] : array() ),
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )
