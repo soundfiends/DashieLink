@@ -86,6 +86,21 @@ class Controller extends BaseController {
 	}
 
 	/**
+	 * DashieLink: POST /users/{username}/invite — resend an invitation email.
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function resend_invite( Request $request ): array {
+		$result = $this->users_service->resend_invite( $request, $this->route_param( $request, 'username' ) );
+
+		return $this->success_response(
+			$result,
+			! empty( $result['sent'] ) ? __( 'Invitation sent.', 'peakurl' ) : __( 'Invitation link created, but the email could not be sent.', 'peakurl' ),
+		);
+	}
+
+	/**
 	 * Return the currently authenticated user.
 	 *
 	 * @param Request $request Incoming HTTP request (session-authenticated).

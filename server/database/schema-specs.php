@@ -72,6 +72,10 @@ class SchemaSpecs {
 			),
 			'users'              => array(
 				array(
+					'name'       => 'invite_pending',
+					'definition' => 'TINYINT(1) NOT NULL DEFAULT 0',
+				),
+				array(
 					'name'       => 'display_name',
 					'definition' => 'VARCHAR(255) DEFAULT NULL',
 				),

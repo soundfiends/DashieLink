@@ -100,6 +100,54 @@ class Notifications {
 	}
 
 	/**
+	 * DashieLink: email an invitation to a new user.
+	 *
+	 * @param array<string, mixed> $user        New user row.
+	 * @param string               $invite_url  Accept-invite URL containing the token.
+	 * @param string               $inviter     Name of the person who sent the invite.
+	 * @param int                  $expires_days Days until the invite expires.
+	 * @return void
+	 *
+	 * @throws \RuntimeException When email delivery fails.
+	 */
+	public function send_user_invite( array $user, string $invite_url, string $inviter, int $expires_days ): void {
+		$email = $this->get_user_email(
+			$user,
+			__( 'DASHIE Link could not send the invitation because the email address is invalid.', 'peakurl' ),
+		);
+
+		$site_name    = \get_site_name();
+		$display_name = \get_user_display_name( $user );
+		$subject      = sprintf(
+			/* translators: %s: site name. */
+			__( 'You have been invited to join %s', 'peakurl' ),
+			$site_name,
+		);
+		$bodies       = $this->format_email_bodies(
+			'user-invite',
+			array(
+				'recipient'    => $display_name,
+				'site_name'    => $site_name,
+				'invite_url'   => $invite_url,
+				'inviter'      => '' !== trim( $inviter ) ? $inviter : $site_name,
+				'username'     => (string) ( $user['username'] ?? '' ),
+				'expires_days' => (string) $expires_days,
+			),
+		);
+
+		\PeakURL_Mail(
+			$email,
+			$subject,
+			$bodies['html'],
+			array(
+				'to_name'   => $display_name,
+				'text_body' => $bodies['text'],
+				'html'      => true,
+			),
+		);
+	}
+
+	/**
 	 * Send a password-changed security notification.
 	 *
 	 * @param array<string, mixed> $user User database row.

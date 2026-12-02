@@ -1,0 +1,12 @@
+Hello {{recipient}},
+
+{{inviter}} has invited you to join {{site_name}}, where the team creates and tracks short links.
+
+Accept the invitation and choose your password: {{invite_url}}
+
+Your username is {{username}}. You can also sign in with this email address.
+
+This invitation expires in {{expires_days}} days. If you weren't expecting it, you can ignore this email.
+
+Thanks,
+The DASHIE Link team

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
     email_verification_expires_at DATETIME DEFAULT NULL,
     password_reset_token VARCHAR(120) DEFAULT NULL,
     password_reset_expires_at DATETIME DEFAULT NULL,
+    invite_pending TINYINT(1) NOT NULL DEFAULT 0,
     two_factor_enabled TINYINT(1) NOT NULL DEFAULT 0,
     two_factor_secret VARCHAR(64) DEFAULT NULL,
     two_factor_pending_secret VARCHAR(64) DEFAULT NULL,

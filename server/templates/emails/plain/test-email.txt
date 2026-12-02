@@ -9,4 +9,4 @@ Return to Email Configuration: {{dashboard_url}}
 Sent at {{sent_at}}.
 
 Thanks,
-The PeakURL.org Team
+The DASHIE Link team

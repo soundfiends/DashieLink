@@ -842,6 +842,67 @@ class Service {
 		}
 	}
 
+	/** DashieLink: days an invitation link stays valid. */
+	public const INVITE_EXPIRY_DAYS = 7;
+
+	/**
+	 * DashieLink: issue an invitation token and email it to the user.
+	 *
+	 * The invite link opens the normal "choose a password" page; accepting it
+	 * sets the password, verifies the email and clears the pending flag.
+	 *
+	 * @param array<string, mixed> $user    New user row.
+	 * @param array<string, mixed> $inviter Admin sending the invite.
+	 * @return array{sent: bool, url: string, error: string|null, expiresAt: string}
+	 */
+	public function send_invite( array $user, array $inviter ): array {
+		$token      = $this->issue_lookup_token();
+		$expires_at = gmdate( 'Y-m-d H:i:s', time() + self::INVITE_EXPIRY_DAYS * 86400 );
+
+		$this->db->query(
+			'UPDATE users
+			SET password_reset_token = :token_hash,
+				password_reset_expires_at = :expires_at,
+				invite_pending = 1,
+				updated_at = :updated_at
+			WHERE id = :id',
+			array(
+				'token_hash' => $token['hash'],
+				'expires_at' => $expires_at,
+				'updated_at' => Date::now(),
+				'id'         => (string) $user['id'],
+			),
+		);
+
+		$url          = \get_site_url( 'reset-password/' . rawurlencode( $token['raw'] ) . '?invite=1' );
+		$inviter_name = trim( (string) ( $inviter['display_name'] ?? '' ) );
+		if ( '' === $inviter_name ) {
+			$inviter_name = trim( (string) ( $inviter['first_name'] ?? '' ) . ' ' . (string) ( $inviter['last_name'] ?? '' ) );
+		}
+		if ( '' === $inviter_name ) {
+			$inviter_name = (string) ( $inviter['displayName'] ?? trim( (string) ( $inviter['firstName'] ?? '' ) . ' ' . (string) ( $inviter['lastName'] ?? '' ) ) );
+		}
+
+		try {
+			$this->notifications->send_user_invite( $user, $url, $inviter_name, self::INVITE_EXPIRY_DAYS );
+			return array(
+				'sent'      => true,
+				'url'       => $url,
+				'error'     => null,
+				'expiresAt' => Date::to_iso( $expires_at ),
+			);
+		} catch ( \Throwable $exception ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			\error_log( sprintf( 'DASHIE Link invite email failed: %s', $exception->getMessage() ) );
+			return array(
+				'sent'      => false,
+				'url'       => $url,
+				'error'     => __( 'The invitation email could not be sent. Check Settings → Email SMTP, or copy the invite link and send it yourself.', 'peakurl' ),
+				'expiresAt' => Date::to_iso( $expires_at ),
+			);
+		}
+	}
+
 	/**
 	 * Validate a password reset token.
 	 *
@@ -899,13 +960,17 @@ class Service {
 				SET password_hash = :hash,
 					password_reset_token = NULL,
 					password_reset_expires_at = NULL,
+					is_email_verified = CASE WHEN invite_pending = 1 THEN 1 ELSE is_email_verified END,
+					email_verified_at = CASE WHEN invite_pending = 1 THEN :verified_at ELSE email_verified_at END,
+					invite_pending = 0,
 					updated_at = :updated_at
 				WHERE id = :id
 				  AND password_reset_token = :token_hash
 				  AND password_reset_expires_at > :now',
 				array(
-					'hash'       => password_hash( $validated_password, PASSWORD_DEFAULT ),
-					'updated_at' => $now,
+					'hash'        => password_hash( $validated_password, PASSWORD_DEFAULT ),
+					'verified_at' => $now,
+					'updated_at'  => $now,
 					'id'         => (string) $user['id'],
 					'token_hash' => $token_hash,
 					'now'        => $now,
@@ -2270,6 +2335,7 @@ class Service {
 				(string) ( $row['role'] ?? 'editor' ),
 			),
 			'isEmailVerified' => ! empty( $row['is_email_verified'] ),
+			'invitePending'   => ! empty( $row['invite_pending'] ),
 			'emailVerifiedAt' => ! empty( $row['email_verified_at'] )
 				? Date::to_iso( (string) $row['email_verified_at'] )
 				: null,
