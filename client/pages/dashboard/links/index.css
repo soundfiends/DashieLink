@@ -11,3 +11,4 @@
 @import "./components/UrlShorteningForm/index.css";
 @import "./components/LinksTable/index.css";
 @import "./components/StatsDrawer/index.css";
+@import "./components/DomainSelect/domain-select.css";

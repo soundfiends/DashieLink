@@ -15,6 +15,9 @@ function getSettingsDescriptions() {
 		general: __(
 			"Manage your profile, branding, and installation preferences."
 		),
+		domains: __(
+			"Add the short domains your links can use and choose where each bare domain redirects."
+		),
 		security: __(
 			"Manage your password, two-factor authentication, and active sessions."
 		),

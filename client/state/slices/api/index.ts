@@ -124,3 +124,20 @@ export {
 	useTestWebhookMutation,
 	useUpdateWebhookMutation,
 } from "./webhook";
+
+// DashieLink: short domains.
+export { domainsApi } from "./domains";
+export {
+	useGetDomainsQuery,
+	useCreateDomainMutation,
+	useUpdateDomainMutation,
+	useDeleteDomainMutation,
+	useGetUserDomainsQuery,
+	useSetUserDomainsMutation,
+} from "./domains";
+export type {
+	ShortDomain,
+	DomainsList,
+	UserDomains,
+	SaveDomainPayload,
+} from "./domains";

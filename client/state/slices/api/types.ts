@@ -141,7 +141,8 @@ export type ApiTagType =
 	| "McpSettings"
 	| "McpConnections"
 	| "McpTools"
-	| "Plugins";
+	| "Plugins"
+	| "Domains";
 
 /**
  * Ordered list of RTK Query cache tags registered on the base API instance.
@@ -174,6 +175,7 @@ export const API_TAG_TYPES: ApiTagType[] = [
 	"McpConnections",
 	"McpTools",
 	"Plugins",
+	"Domains",
 ];
 
 /**
@@ -318,6 +320,9 @@ export type LinkAnalyticsArgs = {
  * Query arguments accepted by the links list endpoint.
  */
 interface GetUrlsQueryBaseArgs {
+	/** DashieLink: limit the list to one short domain (ID or hostname). */
+	domain?: string;
+
 	/** Page number to request. */
 	page?: number;
 

@@ -19,6 +19,7 @@ const UrlShorteningForm = () => {
 	const direction = isDocumentRtl() ? "rtl" : "ltr";
 	const [destinationUrl, setDestinationUrl] = useState("");
 	const [alias, setAlias] = useState("");
+	const [domainId, setDomainId] = useState("");
 	const [title, setTitle] = useState("");
 	const [error, setError] = useState("");
 	const [success, setSuccess] = useState("");
@@ -157,6 +158,7 @@ const UrlShorteningForm = () => {
 			const payload: CreateUrlPayload = {
 				destinationUrl: urlWithUtm,
 				alias: alias.replace(/\s+/g, "") || undefined,
+				domain: domainId || undefined,
 				title: title.trim() || undefined,
 				socialTitle: socialTitle.trim() || undefined,
 				socialDescription: socialDescription.trim() || undefined,
@@ -232,6 +234,8 @@ const UrlShorteningForm = () => {
 					setDestinationUrl={setDestinationUrl}
 					alias={alias}
 					setAlias={setAlias}
+					domainId={domainId}
+					setDomainId={setDomainId}
 					isLoading={isLoading}
 				/>
 

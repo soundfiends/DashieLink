@@ -123,6 +123,9 @@ export interface UrlExportResponse {
  */
 export interface UpdateUrlPayload {
 	id: string;
+	/** DashieLink: move the link to another short domain (ID or hostname). */
+	domain?: string;
+	alias?: string;
 	title?: string;
 	status: LinkStatus;
 	destinationUrl?: string;
@@ -142,6 +145,8 @@ export interface UpdateUrlPayload {
 export interface CreateUrlPayload {
 	destinationUrl: string;
 	alias?: string;
+	/** DashieLink: short domain ID or hostname (defaults to the user's default). */
+	domain?: string;
 	title?: string;
 	status?: LinkStatus;
 	socialTitle?: string;

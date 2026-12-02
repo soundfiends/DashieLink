@@ -48,6 +48,7 @@ export function useEditLinkForm(
 	const [expiresAt, setExpiresAt] = useState(() =>
 		toLocalDateTimeValue(link.expiresAt)
 	);
+	const [domainId, setDomainId] = useState(() => link.domainId || "");
 	const [error, setError] = useState("");
 	const [selectedTab, setSelectedTab] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -213,6 +214,10 @@ export function useEditLinkForm(
 				payload.socialImageUrl = normalizedSocialImageUrl || null;
 			}
 
+			if (domainId && link.domainId && domainId !== link.domainId) {
+				payload.domain = domainId;
+			}
+
 			if (trimmedDestinationUrl !== link.destinationUrl) {
 				payload.destinationUrl = normalizedDestinationUrl;
 			}
@@ -232,6 +237,8 @@ export function useEditLinkForm(
 	};
 
 	return {
+		domainId,
+		setDomainId,
 		clearPassword,
 		error,
 		expiresAt,

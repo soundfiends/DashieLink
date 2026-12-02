@@ -51,6 +51,9 @@ export interface MainInputsProps {
 	setDestinationUrl: (value: string) => void;
 	alias: string;
 	setAlias: (value: string) => void;
+	/** DashieLink: selected short domain ID. */
+	domainId: string;
+	setDomainId: (value: string) => void;
 	isLoading: boolean;
 }
 
@@ -142,6 +145,9 @@ export interface PaginationProps {
  * Props for the links table footer controls.
  */
 export interface TableFooterProps {
+	/** DashieLink: selected domain filter ("" = all). */
+	domainFilter?: string;
+	setDomainFilter?: (value: string) => void;
 	totalLinks?: number;
 	totalClicks?: number;
 	sortBy?: LinksSortBy;
@@ -235,6 +241,8 @@ export interface QRCodeModalProps {
  */
 export interface EditableLink {
 	id: string;
+	/** DashieLink: short domain ID. */
+	domainId?: string | null;
 	userId?: string | null;
 	title?: string | null;
 	status?: LinkStatus | null;

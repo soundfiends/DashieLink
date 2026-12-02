@@ -75,6 +75,7 @@ export function useSearchResults(query: string, open: boolean) {
 			canManageMcp: access.canManageMcp,
 			canManageMailDelivery: access.canManageMailDelivery,
 			canManageLocationData: access.canManageLocationData,
+			isAdmin: access.isAdmin,
 			canManageUpdates: access.canManageUpdates,
 			canImportLinks: access.canManageUsers,
 			canExportLinks: access.canViewLinks,

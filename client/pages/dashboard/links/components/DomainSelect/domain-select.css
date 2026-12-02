@@ -1,0 +1,21 @@
+@layer components {
+	.links-row-domain {
+		@apply text-text-muted;
+	}
+
+	.links-domain-select {
+		@apply min-w-0;
+	}
+
+	.links-alias-with-domain {
+		@apply flex min-w-0 items-stretch gap-2;
+	}
+
+	.links-alias-with-domain > .links-domain-select {
+		@apply w-1/2 shrink-0;
+	}
+
+	.links-alias-with-domain > :last-child {
+		@apply min-w-0 flex-1;
+	}
+}

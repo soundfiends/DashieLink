@@ -105,6 +105,8 @@ function LinksPage() {
 		setSortOrder,
 		statusFilter,
 		setStatusFilter,
+		domainFilter,
+		setDomainFilter,
 		isTrashTab,
 		limit,
 		setLimit,
@@ -453,6 +455,8 @@ function LinksPage() {
 							setLimit={setLimit}
 							statusFilter={statusFilter}
 							setStatusFilter={setStatusFilter}
+							domainFilter={domainFilter}
+							setDomainFilter={setDomainFilter}
 							trashedCount={trashedLinksCount}
 							expiredCount={expiredLinksCount}
 							canViewAnalytics={canViewAnalytics}

@@ -86,6 +86,7 @@ function getUrlsRoute({
 	sortOrder = "desc",
 	status,
 	search = "",
+	domain,
 	range,
 	from,
 	to,
@@ -97,6 +98,7 @@ function getUrlsRoute({
 		sortOrder,
 		status: status || undefined,
 		search: search || undefined,
+		domain: domain || undefined,
 	});
 
 	if (range === "custom") {

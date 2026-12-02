@@ -12,7 +12,11 @@ import { Button, Input, SelectField, type SelectOption } from "@/components";
 import { __ } from "@/i18n";
 import { isDocumentRtl } from "@/i18n/direction";
 import { getErrorMessage } from "@/shared/errors";
-import { useGetRolesQuery } from "@/state/slices/api";
+import {
+	useGetRolesQuery,
+	useSetUserDomainsMutation,
+} from "@/state/slices/api";
+import { UserDomainsField } from "../UserDomainsField";
 
 import { getInitialFormState, getRoleMeta } from "../../lib";
 import type {
@@ -52,6 +56,9 @@ export function UserDialog({
 		getInitialFormState(mode, initialUser)
 	);
 	const [formError, setFormError] = useState("");
+	const [domainIds, setDomainIds] = useState<string[] | null>(null);
+	const [setUserDomains, { isLoading: isSavingDomains }] =
+		useSetUserDomainsMutation();
 
 	const [prevSyncKey, setPrevSyncKey] = useState(() =>
 		open ? `${mode}-${initialUser?.id ?? "new"}` : ""
@@ -64,6 +71,7 @@ export function UserDialog({
 		if (open) {
 			setForm(getInitialFormState(mode, initialUser));
 			setFormError("");
+			setDomainIds(null);
 		}
 	}
 
@@ -109,6 +117,17 @@ export function UserDialog({
 
 		try {
 			await onSubmit(payload);
+			if (
+				"edit" === mode &&
+				initialUser?.id &&
+				null !== domainIds &&
+				"admin" !== form.role
+			) {
+				await setUserDomains({
+					userId: String(initialUser.id),
+					domainIds,
+				}).unwrap();
+			}
 			onClose();
 		} catch (error) {
 			setFormError(
@@ -292,6 +311,19 @@ export function UserDialog({
 							/>
 						</div>
 
+						{"edit" === mode &&
+							initialUser?.id &&
+							"admin" === currentUser?.role &&
+							"admin" !== form.role && (
+								<div className="users-page-dialog-row">
+									<UserDomainsField
+										userId={String(initialUser.id)}
+										value={domainIds}
+										onChange={setDomainIds}
+									/>
+								</div>
+							)}
+
 						<div
 							className={`users-page-dialog-actions ${
 								isRtl
@@ -306,7 +338,10 @@ export function UserDialog({
 							>
 								{__("Cancel")}
 							</Button>
-							<Button type="submit" loading={isSubmitting}>
+							<Button
+								type="submit"
+								loading={isSubmitting || isSavingDomains}
+							>
 								{"create" === mode
 									? __("Create User")
 									: __("Save Changes")}

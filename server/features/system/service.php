@@ -2509,6 +2509,18 @@ class Service {
 			$last_error,
 		);
 
+		// DashieLink: this is a customised build. Installing an official
+		// PeakURL package would overwrite the multi-domain changes, so updates
+		// are merged into the DashieLink repository and deployed from there.
+		if ( ! defined( 'DASHIELINK_ALLOW_CORE_UPDATES' ) || ! DASHIELINK_ALLOW_CORE_UPDATES ) {
+			$status['canApply']            = false;
+			$status['reinstallAvailable']  = false;
+			$status['applyDisabledReason'] = __(
+				'This is DashieLink, a customised build of PeakURL. One-click updates are switched off so they do not overwrite the multi-domain changes. New PeakURL releases are merged into the DashieLink repository and deployed from there.',
+				'peakurl'
+			);
+		}
+
 		try {
 			$status['database'] = $this->schema_service->inspect();
 		} catch ( \Throwable $exception ) {

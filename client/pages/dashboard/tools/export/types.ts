@@ -52,6 +52,8 @@ export interface LinkExportSourceLink extends ShortUrlLinkLike {
 export interface LinkExportItem {
 	destinationUrl: string;
 	alias: string;
+	/** DashieLink: short domain hostname. */
+	domain: string;
 	title: string;
 	status: string;
 	password: string;

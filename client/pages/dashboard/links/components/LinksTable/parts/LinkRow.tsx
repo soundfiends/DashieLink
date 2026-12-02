@@ -16,6 +16,7 @@ import { formatLocalizedDateTime, formatRelativeTime } from "@/shared/dates";
 import {
 	getLinkDisplayTitle,
 	getLinkExpirationState,
+	getLinkHost,
 	sanitizeUrl,
 } from "@/shared/links";
 
@@ -24,6 +25,7 @@ import {
 	getHealthStatusDisplay,
 } from "../../health-status";
 import type { LinkRowProps } from "../types";
+import { useShortDomains } from "../../DomainSelect";
 
 function LinkRow({
 	link,
@@ -106,6 +108,9 @@ function LinkRow({
 
 	const title = getLinkDisplayTitle(link.title, __("Untitled Link"));
 	const shortCode = `/${link.alias || link.shortCode || ""}`;
+	/* DashieLink: show which short domain the link lives on. */
+	const { domains } = useShortDomains();
+	const linkHost = domains.length > 1 ? getLinkHost(link) : "";
 	const destination = sanitizeUrl(link.destinationUrl);
 	const health = link.health;
 	const healthStatus = health?.status;
@@ -152,8 +157,11 @@ function LinkRow({
 				<div className="links-row-link">
 					<code
 						className="links-row-short-link links-short-url preserve-ltr-value"
-						title={shortCode}
+						title={linkHost ? `${linkHost}${shortCode}` : shortCode}
 					>
+						{linkHost ? (
+							<span className="links-row-domain">{linkHost}</span>
+						) : null}
 						{shortCode}
 					</code>
 					<button

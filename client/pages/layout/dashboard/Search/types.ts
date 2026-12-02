@@ -12,6 +12,9 @@ export type DashboardSearchSection = "pages" | "tools";
  * Capabilities passed to search matching to filter restricted routes.
  */
 export interface DashboardSearchCapabilities {
+	/** DashieLink: whether the current user is an administrator. */
+	isAdmin?: boolean;
+
 	/** Whether the current user can access links and their search results. */
 	canViewLinks?: boolean;
 

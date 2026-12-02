@@ -9,6 +9,7 @@ export function useSettingsAccess() {
 		isLoading: access.isLoading,
 		allowed: {
 			general: true,
+			domains: access.isAdmin,
 			security: true,
 			api: access.canManageApiKeys,
 			integrations: access.canManageIntegrations,

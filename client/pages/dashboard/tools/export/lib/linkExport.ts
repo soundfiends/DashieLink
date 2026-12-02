@@ -1,6 +1,6 @@
 import { downloadBrowserFile } from "@/shared/browser";
 import { serializeCsv } from "@/shared/csv";
-import { getShortUrl } from "@/shared/links";
+import { getLinkHost, getShortUrl } from "@/shared/links";
 import type {
 	LinkExportFile,
 	LinkExportFormat,
@@ -14,6 +14,7 @@ import type {
 const LINK_EXPORT_HEADERS: Array<keyof LinkExportItem> = [
 	"destinationUrl",
 	"alias",
+	"domain",
 	"title",
 	"status",
 	"password",
@@ -66,6 +67,7 @@ export function formatLinkExportItems(
 		return {
 			destinationUrl: link.destinationUrl || "",
 			alias,
+			domain: getLinkHost(link),
 			title: link.title || "",
 			status: link.status || "active",
 			/* Password values are intentionally excluded for security reasons. */
@@ -108,6 +110,7 @@ export function serializeLinkExport(
 				(item) => `  <url>
     <destinationUrl>${escapeXml(item.destinationUrl)}</destinationUrl>
     <alias>${escapeXml(item.alias)}</alias>
+    <domain>${escapeXml(item.domain)}</domain>
     <title>${escapeXml(item.title)}</title>
     <status>${escapeXml(item.status)}</status>
     <password>${escapeXml(item.password)}</password>
