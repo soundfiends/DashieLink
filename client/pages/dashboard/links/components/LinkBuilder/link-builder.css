@@ -325,6 +325,14 @@
 		@apply mb-1 text-xs;
 	}
 
+	.lb-preview-image-url {
+		@apply text-xs font-normal;
+	}
+
+	.links-row-geo {
+		@apply mt-1 inline-flex items-center gap-1 rounded-md bg-surface-alt px-1.5 py-0.5 text-[11px] font-medium text-text-muted;
+	}
+
 	/* Quick create card */
 	.links-quick-create {
 		@apply flex flex-col gap-3 rounded-lg border border-stroke bg-surface p-4 sm:flex-row sm:items-center;

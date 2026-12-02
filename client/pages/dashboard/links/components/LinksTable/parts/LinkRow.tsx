@@ -9,9 +9,10 @@ import {
 	Lock,
 	Clock,
 	RefreshCw,
+	MapPin,
 } from "lucide-react";
 
-import { __, sprintf } from "@/i18n";
+import { __, _n, sprintf } from "@/i18n";
 import { formatLocalizedDateTime, formatRelativeTime } from "@/shared/dates";
 import {
 	getLinkDisplayTitle,
@@ -193,6 +194,24 @@ function LinkRow({
 					{title}
 				</div>
 				<TagList tags={link.tags} />
+				{link.geoRules?.length ? (
+					<span
+						className="links-row-geo"
+						title={link.geoRules
+							.map((rule) =>
+								[rule.city, rule.region, rule.country]
+									.filter(Boolean)
+									.join(", ")
+							)
+							.join(" · ")}
+					>
+						<MapPin size={11} />
+						{sprintf(
+							_n("%d region", "%d regions", link.geoRules.length),
+							link.geoRules.length
+						)}
+					</span>
+				) : null}
 			</td>
 			<td className="links-row-cell">
 				<div className="links-row-destination">

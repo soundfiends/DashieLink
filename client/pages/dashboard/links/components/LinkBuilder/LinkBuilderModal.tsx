@@ -140,6 +140,7 @@ export default function LinkBuilderModal({
 	const [previewFileUrl, setPreviewFileUrl] = useState("");
 	const [removeStoredImage, setRemoveStoredImage] = useState(false);
 	const [metadata, setMetadata] = useState<LinkMetadata | null>(null);
+	const [showImageUrl, setShowImageUrl] = useState(false);
 	const [metadataState, setMetadataState] = useState<
 		"idle" | "loading" | "error"
 	>("idle");
@@ -195,6 +196,7 @@ export default function LinkBuilderModal({
 		setPreviewFileUrl("");
 		setRemoveStoredImage(false);
 		setMetadata(null);
+		setShowImageUrl(false);
 		setMetadataState("idle");
 		setErrors({});
 		setDialog(null);
@@ -914,30 +916,11 @@ export default function LinkBuilderModal({
 															aria-label={__(
 																"Use an image URL"
 															)}
-															onClick={() => {
-																const next =
-																	window.prompt(
-																		__(
-																			"Image URL"
-																		),
-																		preview.image
-																	);
-																if (
-																	next !==
-																	null
-																) {
-																	setPreview({
-																		...preview,
-																		image: next.trim(),
-																	});
-																	setPreviewFile(
-																		null
-																	);
-																	setRemoveStoredImage(
-																		false
-																	);
-																}
-															}}
+															onClick={() =>
+																setShowImageUrl(
+																	(v) => !v
+																)
+															}
 														>
 															<Pencil size={14} />
 														</button>
@@ -989,6 +972,30 @@ export default function LinkBuilderModal({
 													}}
 												/>
 											</div>
+											{customPreview && showImageUrl ? (
+												<input
+													className="lb-preview-title-input lb-preview-image-url"
+													type="url"
+													placeholder={__(
+														"Image URL (https://…)"
+													)}
+													value={
+														previewFile
+															? ""
+															: preview.image
+													}
+													onChange={(event) => {
+														setPreview({
+															...preview,
+															image: event.target.value.trim(),
+														});
+														setPreviewFile(null);
+														setRemoveStoredImage(
+															false
+														);
+													}}
+												/>
+											) : null}
 											{previewHost ? (
 												<span className="lb-preview-host">
 													{previewHost}
