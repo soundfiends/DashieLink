@@ -101,6 +101,12 @@ function FormatRequirements() {
 							{__(" - Custom alias")}
 						</li>
 						<li className="import-format-item">
+							• <code className="import-inline-code">domain</code>{" "}
+							{__(
+								" - Short domain (for example go.example.com). Dub exports with a “Short link” column are also supported."
+							)}
+						</li>
+						<li className="import-format-item">
 							• <code className="import-inline-code">title</code>{" "}
 							{__(" - Link title")}
 						</li>

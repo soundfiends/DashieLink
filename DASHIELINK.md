@@ -1,0 +1,53 @@
+# DashieLink
+
+DashieLink is a customised build of [PeakURL](https://github.com/PeakURL/PeakURL) (MIT).
+It adds **multi-domain support**: one install serves several short domains,
+each with its own links.
+
+## What's different from PeakURL
+
+| Area | Change |
+| --- | --- |
+| Domains | New `domains` table. The **default domain** is always the Site URL host, which is where the dashboard runs. Extra domains are added in **Settings → Domains**. |
+| Links | Every link belongs to one domain (`urls.domain_id`). Short codes only need to be unique **per domain**, so `brand1.com/promo` and `brand2.com/promo` can point to different places. |
+| Redirects | The domain is worked out from the request `Host` header. Unknown hosts fall back to the default domain. Cache keys include the domain. |
+| Root URL | Each domain can have its own **root redirect URL** for visits to the bare domain. If it's empty, the global landing page setting applies. |
+| Dashboard | `/dashboard`, `/login` and `code+` stats links on extra domains redirect to the default domain. |
+| User access | Admins can limit non-admin users to specific domains (**Users → Edit → Short domains**). Users with no domains ticked can use every domain. Limited users only see, create, edit and get analytics for links on their domains. |
+| UI | Domain picker on the create form and the edit drawer, a domain filter in the links list, and the domain shown under each short code. The picker and filter are hidden when there is only one domain. |
+| API | `domain` (hostname or ID) is accepted on `POST /urls`, `POST /urls/bulk`, `PUT /urls/{id}` and `GET /urls?domain=`. Link payloads include `domain` and `domainId`. New endpoints: `GET/POST /domains`, `PUT/DELETE /domains/{id}`, `GET/PUT /users/{id}/domains`. |
+| Import/export | The import accepts a `domain` column, plus Dub exports (`Short link`, `Destination URL`). The `Short link` value is split into domain and alias. Exports include `domain`. |
+| Updates | One-click core updates are **disabled**, because a stock PeakURL package would overwrite these changes. To allow them anyway, add `define( 'DASHIELINK_ALLOW_CORE_UPDATES', true );` to `config.php`. |
+| Schema | `DB_SCHEMA_VERSION` is 12. The upgrade runs automatically on the first request after deploying. It adds the tables and column, swaps the unique indexes and assigns existing links to the default domain. |
+
+Most of the code lives in `server/features/domains/` (`Registry`,
+`Migration`, `Service`, `Controller`). The rest of the changes are small
+and marked with `DashieLink:` comments, which you can find with
+`git grep DashieLink`.
+
+## Deploying to cPanel
+
+1. Build the package: `npm ci && npm run release:build`. This produces
+   `release/peakurl-<version>.zip`.
+2. Upload the zip to the install folder in File Manager and extract it over
+   the existing files. Keep `config.php` and `content/`.
+3. Load any page. The database upgrade runs automatically. You can check it
+   under Settings → Updates → Database Schema.
+4. For each extra short domain:
+   - In cPanel go to **Domains → Create a New Domain**. Untick "Share
+     document root" only if you need to, because the domain **must use the
+     same document root** as the main install.
+   - Run **SSL/TLS Status → Run AutoSSL**.
+   - In DashieLink go to **Settings → Domains → Add domain**.
+
+## Merging new PeakURL releases
+
+```sh
+git remote add upstream https://github.com/PeakURL/PeakURL.git   # once
+git fetch upstream --tags
+git checkout -b merge-upstream-vX.Y.Z
+git merge vX.Y.Z            # resolve conflicts, keeping DashieLink: blocks
+```
+
+If upstream raised `DB_SCHEMA_VERSION`, set DashieLink's to **upstream + 1**
+so the multi-domain migration runs again. It's idempotent.

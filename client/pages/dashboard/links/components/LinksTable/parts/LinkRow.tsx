@@ -159,9 +159,6 @@ function LinkRow({
 						className="links-row-short-link links-short-url preserve-ltr-value"
 						title={linkHost ? `${linkHost}${shortCode}` : shortCode}
 					>
-						{linkHost ? (
-							<span className="links-row-domain">{linkHost}</span>
-						) : null}
 						{shortCode}
 					</code>
 					<button
@@ -184,6 +181,11 @@ function LinkRow({
 						)}
 					</button>
 				</div>
+				{linkHost ? (
+					<div className="links-row-domain" dir="ltr">
+						{linkHost}
+					</div>
+				) : null}
 			</td>
 			<td className="links-row-cell">
 				<div className="links-row-title" title={title}>

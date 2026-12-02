@@ -1,6 +1,6 @@
 @layer components {
 	.links-row-domain {
-		@apply text-text-muted;
+		@apply mt-0.5 truncate text-xs text-text-muted;
 	}
 
 	.links-domain-select {
