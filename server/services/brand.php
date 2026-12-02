@@ -24,7 +24,7 @@ class Brand {
 	public static function get_tagline(): string {
 		$data = json_decode( (string) file_get_contents( __DIR__ . '/brand.json' ), true, 512, JSON_THROW_ON_ERROR );
 		if ( ! is_array( $data ) || ! is_string( $data['tagline'] ?? null ) ) {
-			throw new \RuntimeException( 'The bundled PeakURL brand metadata is invalid.' );
+			throw new \RuntimeException( 'The bundled DASHIE Link brand metadata is invalid.' );
 		}
 
 		// The catalog builder extracts this message from brand.json.
@@ -41,7 +41,7 @@ class Brand {
 		$wordmark = self::get_wordmark_svg( 'powered-by-wordmark' );
 		$label    = htmlspecialchars( function_exists( '__' ) ? __( 'Powered by', 'peakurl' ) : 'Powered by', ENT_QUOTES, 'UTF-8' );
 
-		return '<a class="powered-by" href="https://peakurl.org?utm_source=peakurl_public&amp;utm_medium=public_page&amp;utm_campaign=powered_by" target="_blank" rel="noopener noreferrer"><span>' . $label . '</span><span class="powered-by-brand">' . $logo . $wordmark . '<span class="powered-by-sr">PeakURL</span></span></a>';
+		return '<a class="powered-by" href="https://peakurl.org?utm_source=peakurl_public&amp;utm_medium=public_page&amp;utm_campaign=powered_by" target="_blank" rel="noopener noreferrer"><span>' . $label . '</span><span class="powered-by-brand">' . $logo . $wordmark . '<span class="powered-by-sr">DASHIE Link</span></span></a>';
 	}
 
 	/**
@@ -89,7 +89,7 @@ class Brand {
 			$class_attr = '' !== trim( $class_name )
 				? ' class="' . htmlspecialchars( trim( $class_name ), ENT_QUOTES, 'UTF-8' ) . '"'
 				: '';
-			return '<span' . $class_attr . '>PeakURL</span>';
+			return '<span' . $class_attr . '>DASHIE Link</span>';
 		}
 
 		return Logo::prepare_decorative_svg( $svg, $class_name );

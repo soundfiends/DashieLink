@@ -18,7 +18,7 @@ export function CompletionNotice({ source }: { source: AboutSource }) {
 			title: __("Update complete."),
 			description: sprintf(
 				__(
-					"You're running PeakURL %s. Your links and settings are still in place."
+					"You're running DASHIE Link %s. Your links and settings are still in place."
 				),
 				version || __("Unknown")
 			),

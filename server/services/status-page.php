@@ -79,7 +79,7 @@ class StatusPage {
 		} elseif ( $status >= 500 ) {
 			$illustration = 'server-error';
 			$title        = __( 'Unable to complete your request', 'peakurl' );
-			$description  = __( 'PeakURL encountered a server error. Please try again. If the problem persists, contact the site administrator.', 'peakurl' );
+			$description  = __( 'DASHIE Link encountered a server error. Please try again. If the problem persists, contact the site administrator.', 'peakurl' );
 		} else {
 			$illustration = 'request-error';
 			$title        = __( 'Unable to open this page', 'peakurl' );
@@ -141,13 +141,13 @@ class StatusPage {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 {$generator}
-<title>{$title} — PeakURL</title>
+<title>{$title} — DASHIE Link</title>
 <style>{$styles}</style>
 <script>{$artwork_script}</script>
 </head>
 <body class="{$page_class}">
 <div class="status-container">
-<header class="status-header"><div class="status-brand-group"><div class="status-brand">{$logo}{$wordmark}<span class="powered-by-sr">PeakURL</span></div><span class="status-tagline">{$tagline}</span></div>{$theme_toggle}</header>
+<header class="status-header"><div class="status-brand-group"><div class="status-brand">{$logo}{$wordmark}<span class="powered-by-sr">DASHIE Link</span></div><span class="status-tagline">{$tagline}</span></div>{$theme_toggle}</header>
 <main class="status-main"><section class="status-hero" aria-labelledby="page-heading"><div class="status-copy">{$access_artwork}{$content_html}</div>{$hero_artwork}</section>{$support_html}</main>
 <footer class="status-footer">{$powered}</footer>
 </div>

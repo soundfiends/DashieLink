@@ -63,7 +63,7 @@ class Initializer {
 			$schema_service->upgrade();
 		} catch ( \Throwable $exception ) {
 			throw new \RuntimeException(
-				__( 'Unable to connect to the database or create the PeakURL tables. ', 'peakurl' ) . $exception->getMessage(),
+				__( 'Unable to connect to the database or create the DASHIE Link tables. ', 'peakurl' ) . $exception->getMessage(),
 				0,
 				$exception,
 			);
@@ -104,7 +104,7 @@ class Initializer {
 		} catch ( \Throwable $exception ) {
 			throw new ApiException(
 				__(
-					'PeakURL could not finish the database upgrade. Verify the database user can alter tables, then retry.',
+					'DASHIE Link could not finish the database upgrade. Verify the database user can alter tables, then retry.',
 					'peakurl'
 				),
 				500
@@ -169,7 +169,7 @@ class Initializer {
 				if ( ! $has_install_data ) {
 					throw new ApiException(
 						__(
-							'PeakURL is not installed yet. Run install.php to finish setup.',
+							'DASHIE Link is not installed yet. Run install.php to finish setup.',
 							'peakurl'
 						),
 						503
@@ -192,8 +192,8 @@ class Initializer {
 						'role'              => 'admin',
 						'is_email_verified' => 1,
 						'email_verified_at' => $now,
-						'company'           => 'PeakURL',
-						'bio'               => 'PeakURL site owner.',
+						'company'           => 'DASHIE Link',
+						'bio'               => 'DASHIE Link site owner.',
 						'created_at'        => $now,
 						'updated_at'        => $now,
 					)
@@ -323,7 +323,7 @@ class Initializer {
 
 		$starter_links = array(
 			array(
-				'title'          => 'Welcome to PeakURL',
+				'title'          => 'Welcome to DASHIE Link',
 				'destinationUrl' => 'https://peakurl.org/?utm_source=peakurl&utm_medium=installation&utm_campaign=welcome',
 				'utmSource'      => 'peakurl',
 				'utmMedium'      => 'installation',
@@ -405,7 +405,7 @@ class Initializer {
 		} catch ( \Throwable $exception ) {
 			error_log(
 				sprintf(
-					'PeakURL mail error for install welcome (%s): %s',
+					'DASHIE Link mail error for install welcome (%s): %s',
 					(string) ( $owner['email'] ?? 'unknown-email' ),
 					$exception->getMessage()
 				)
@@ -497,7 +497,7 @@ class Initializer {
 			}
 		} catch ( \Throwable $exception ) {
 			error_log(
-				sprintf( 'PeakURL install: GeoIP bootstrap request failed: %s', $exception->getMessage() )
+				sprintf( 'DASHIE Link install: GeoIP bootstrap request failed: %s', $exception->getMessage() )
 			);
 		}
 	}

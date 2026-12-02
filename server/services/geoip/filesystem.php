@@ -49,7 +49,7 @@ class Filesystem {
 	public function mkdir_p( string $path ): void {
 		if ( ! File::mkdir_p( $path, 0755 ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not create the required directory: ', 'peakurl' ) . $path,
+				__( 'DASHIE Link could not create the required directory: ', 'peakurl' ) . $path,
 			);
 		}
 	}
@@ -79,7 +79,7 @@ class Filesystem {
 		$tar_path = preg_replace( '/\.gz$/', '', $archive_path );
 
 		if ( ! is_string( $tar_path ) || '' === $tar_path ) {
-			throw new \RuntimeException( __( 'PeakURL could not prepare the GeoLite2 archive for extraction.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link could not prepare the GeoLite2 archive for extraction.', 'peakurl' ) );
 		}
 
 		$this->delete( $tar_path );
@@ -93,7 +93,7 @@ class Filesystem {
 			$tar->extractTo( $extract_path, null, true );
 		} catch ( \Throwable $exception ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not unpack the GeoLite2 archive. ', 'peakurl' ) . $exception->getMessage(),
+				__( 'DASHIE Link could not unpack the GeoLite2 archive. ', 'peakurl' ) . $exception->getMessage(),
 				0,
 				$exception,
 			);
@@ -323,7 +323,7 @@ class Filesystem {
 			// Stage file into destination directory to ensure same filesystem for atomic rename.
 			if ( ! File::copy( $source_path, $staging_path ) ) {
 				throw new \RuntimeException(
-					__( 'PeakURL could not stage the downloaded GeoLite2 database into place.', 'peakurl' ),
+					__( 'DASHIE Link could not stage the downloaded GeoLite2 database into place.', 'peakurl' ),
 				);
 			}
 
@@ -340,7 +340,7 @@ class Filesystem {
 			// If rename fails, the existing target database is completely preserved.
 			if ( ! @rename( $staging_path, $target_path ) ) {
 				throw new \RuntimeException(
-					__( 'PeakURL could not activate the downloaded GeoLite2 database file.', 'peakurl' ),
+					__( 'DASHIE Link could not activate the downloaded GeoLite2 database file.', 'peakurl' ),
 				);
 			}
 		} finally {

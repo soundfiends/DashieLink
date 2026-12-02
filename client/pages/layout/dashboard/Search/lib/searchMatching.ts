@@ -129,12 +129,12 @@ function getRouteTargets(
 		createRouteTarget({
 			id: "about",
 			href: "/dashboard/about",
-			label: __("About PeakURL"),
+			label: __("About DASHIE Link"),
 			description: __("About"),
 			section: "pages",
 			terms: [
 				__("About"),
-				__("About PeakURL"),
+				__("About DASHIE Link"),
 				"about",
 				"version",
 				"peakurl",

@@ -44,7 +44,7 @@ if ( ! function_exists( 'get_site_name' ) ) {
 		$config    = get_peakurl_config();
 		$settings  = get_settings_api( $config );
 		$site_name = trim( (string) $settings->get_option( 'site_name' ) );
-		$site_name = '' !== $site_name ? $site_name : 'PeakURL';
+		$site_name = '' !== $site_name ? $site_name : 'DASHIE Link';
 
 		return (string) apply_filters(
 			'site_name',
@@ -297,7 +297,7 @@ if ( ! function_exists( 'get_peakurl_data' ) ) {
 		$site_name = array_key_exists( 'site_name', $args )
 			? trim( (string) $args['site_name'] )
 			: $option( 'site_name' );
-		$site_name = '' !== $site_name ? $site_name : 'PeakURL';
+		$site_name = '' !== $site_name ? $site_name : 'DASHIE Link';
 
 		$site_url = array_key_exists( 'site_url', $args )
 			? trim( (string) $args['site_url'] )
@@ -460,7 +460,7 @@ if ( ! function_exists( 'get_generator_tag' ) ) {
 			return '';
 		}
 
-		return '<meta name="generator" content="PeakURL ' . $version . '">';
+		return '<meta name="generator" content="DASHIE Link ' . $version . '">';
 	}
 }
 

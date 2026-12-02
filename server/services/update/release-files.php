@@ -85,7 +85,7 @@ class ReleaseFiles {
 
 		if ( false === $scan_results ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the release package contents.', 'peakurl' ),
+				__( 'DASHIE Link could not read the release package contents.', 'peakurl' ),
 			);
 		}
 
@@ -228,7 +228,7 @@ class ReleaseFiles {
 
 		if ( false === $scan_results ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the packaged content directory.', 'peakurl' ),
+				__( 'DASHIE Link could not read the packaged content directory.', 'peakurl' ),
 			);
 		}
 

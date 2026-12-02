@@ -79,7 +79,7 @@ class Favicon {
 	 * @return array<string, mixed>
 	 * @since 1.0.14
 	 */
-	public function get_settings( string $site_name = 'PeakURL' ): array {
+	public function get_settings( string $site_name = 'DASHIE Link' ): array {
 		$icon = $this->current_icon();
 
 		if ( array() === $icon ) {
@@ -143,7 +143,7 @@ class Favicon {
 	 * @return array<string, mixed>
 	 * @since 1.0.14
 	 */
-	public function get_assets( string $site_name = 'PeakURL' ): array {
+	public function get_assets( string $site_name = 'DASHIE Link' ): array {
 		$icon = $this->current_icon();
 
 		if ( array() === $icon ) {
@@ -203,7 +203,7 @@ class Favicon {
 	public function save(
 		?array $file,
 		bool $remove_favicon,
-		string $site_name = 'PeakURL'
+		string $site_name = 'DASHIE Link'
 	): array {
 		if ( $this->has_uploaded_file( $file ) ) {
 			$metadata = $this->store_uploaded_file( $file );
@@ -298,21 +298,21 @@ class Favicon {
 
 		if ( ! move_uploaded_file( $tmp_path, $temp_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not store the uploaded favicon.', 'peakurl' ),
+				__( 'DASHIE Link could not store the uploaded favicon.', 'peakurl' ),
 			);
 		}
 
 		if ( ! File::delete( $final_path, true ) ) {
 			File::delete( $temp_path, true );
 			throw new \RuntimeException(
-				__( 'PeakURL could not replace the current favicon.', 'peakurl' ),
+				__( 'DASHIE Link could not replace the current favicon.', 'peakurl' ),
 			);
 		}
 
 		if ( ! File::move( $temp_path, $final_path ) ) {
 			File::delete( $temp_path, true );
 			throw new \RuntimeException(
-				__( 'PeakURL could not activate the uploaded favicon.', 'peakurl' ),
+				__( 'DASHIE Link could not activate the uploaded favicon.', 'peakurl' ),
 			);
 		}
 
@@ -345,7 +345,7 @@ class Favicon {
 
 		if ( '' === $tmp_path || ! is_uploaded_file( $tmp_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not verify the uploaded favicon.', 'peakurl' ),
+				__( 'DASHIE Link could not verify the uploaded favicon.', 'peakurl' ),
 			);
 		}
 	}
@@ -399,7 +399,7 @@ class Favicon {
 			return __( 'A PHP extension stopped the favicon upload.', 'peakurl' );
 		}
 
-		return __( 'PeakURL could not upload the favicon.', 'peakurl' );
+		return __( 'DASHIE Link could not upload the favicon.', 'peakurl' );
 	}
 
 	/**
@@ -516,7 +516,7 @@ class Favicon {
 	private function mkdir_p( string $path ): void {
 		if ( ! File::mkdir_p( $path, 0755 ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not create the favicon uploads directory.', 'peakurl' ),
+				__( 'DASHIE Link could not create the favicon uploads directory.', 'peakurl' ),
 			);
 		}
 	}

@@ -31,14 +31,14 @@ class Page {
 		$steps         = array( __( 'Welcome', 'peakurl' ), __( 'Database', 'peakurl' ), __( 'Admin account', 'peakurl' ) );
 		$illustrations = array( 'installation', 'database-setup', 'administrator' );
 		$headings      = array(
-			__( 'Install PeakURL', 'peakurl' ),
+			__( 'Install DASHIE Link', 'peakurl' ),
 			__( 'Connect your database', 'peakurl' ),
 			__( 'Set up your site', 'peakurl' ),
 		);
 		$descriptions  = array(
 			__( 'Connect your database, then create the administrator account for this installation.', 'peakurl' ),
-			__( 'PeakURL uses this database to store your links, accounts, and analytics.', 'peakurl' ),
-			__( 'Choose a site title and create the account you’ll use to manage PeakURL.', 'peakurl' ),
+			__( 'DASHIE Link uses this database to store your links, accounts, and analytics.', 'peakurl' ),
+			__( 'Choose a site title and create the account you’ll use to manage DASHIE Link.', 'peakurl' ),
 		);
 		$illustration  = $illustrations[ $step ];
 		$artwork       = Illustration::get_data_url( $illustration );

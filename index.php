@@ -84,7 +84,7 @@ $send_maintenance = static function (
 		: array(
 			'htmlLang'      => 'en-US',
 			'textDirection' => 'ltr',
-			'apiMessage'    => 'PeakURL is briefly unavailable right now. Please try again in a moment.',
+			'apiMessage'    => 'DASHIE Link is briefly unavailable right now. Please try again in a moment.',
 		);
 
 	http_response_code( 503 );
@@ -104,7 +104,7 @@ $send_maintenance = static function (
 			: json_encode(
 				array(
 					'success' => false,
-					'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'PeakURL is briefly unavailable right now. Please try again in a moment.' ),
+					'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'DASHIE Link is briefly unavailable right now. Please try again in a moment.' ),
 					'data'    => array(
 						'maintenance' => true,
 					),
@@ -124,7 +124,7 @@ $send_maintenance = static function (
 		}
 		echo \PeakURL\Services\StatusPage::render(
 			'Update in progress',
-			'PeakURL is finishing an update. Please refresh this page in a moment.',
+			'DASHIE Link is finishing an update. Please refresh this page in a moment.',
 			'503 · Maintenance',
 			illustration: 'maintenance',
 		);
@@ -337,7 +337,7 @@ $prepare_html = static function (
 ) use ( $favicon_markup ): string {
 	$base_path      = trim( (string) ( $peakurl_data['basePath'] ?? '' ) );
 	$base_href      = '' === $base_path ? '/' : $base_path . '/';
-	$site_name      = trim( (string) ( $peakurl_data['siteName'] ?? 'PeakURL' ) );
+	$site_name      = trim( (string) ( $peakurl_data['siteName'] ?? 'DASHIE Link' ) );
 	$html_lang      = htmlspecialchars(
 		(string) ( $peakurl_data['htmlLang'] ?? 'en-US' ),
 		ENT_QUOTES,
@@ -540,7 +540,7 @@ if ( ! file_exists( $autoload ) ) {
 		echo json_encode(
 			array(
 				'success' => false,
-				'message' => 'PeakURL dependencies are missing. Upload the complete release package before continuing.',
+				'message' => 'DASHIE Link dependencies are missing. Upload the complete release package before continuing.',
 			)
 		);
 		exit();
@@ -552,7 +552,7 @@ if ( ! file_exists( $autoload ) ) {
 	require_once $runtime_path . '/services/brand.php';
 	require_once $runtime_path . '/services/illustration.php';
 	echo \PeakURL\Services\StatusPage::render(
-		'PeakURL couldn’t start',
+		'DASHIE Link couldn’t start',
 		'The server couldn’t complete this request. Please contact your site administrator.',
 		'500 · Server error',
 		illustration: 'server-error',
@@ -574,11 +574,11 @@ if ( $is_favicon( $relative_path ) ) {
 	$connection      = new Connection( $app_config );
 	$settings_api    = new SettingsApi( new PeakURL_DB( $connection ) );
 	$site_name       = trim(
-		(string) ( $settings_api->get_option( 'site_name' ) ?? 'PeakURL' ),
+		(string) ( $settings_api->get_option( 'site_name' ) ?? 'DASHIE Link' ),
 	);
 	$favicon_service = new Favicon( $app_config, $settings_api );
 	$favicon_assets  = $favicon_service->get_assets(
-		'' !== $site_name ? $site_name : 'PeakURL'
+		'' !== $site_name ? $site_name : 'DASHIE Link'
 	);
 
 	if ( empty( $favicon_assets['configured'] ) ) {
@@ -640,10 +640,10 @@ if ( $is_api_request ) {
 			array(
 				'success' => false,
 				'message' => InstallationState::NOT_INSTALLED === $install_state
-					? 'PeakURL needs installation.'
+					? 'DASHIE Link needs installation.'
 					: ( InstallationState::DATABASE_UNAVAILABLE === $install_state
-						? 'PeakURL could not connect to the configured database.'
-						: 'PeakURL needs database configuration.' ),
+						? 'DASHIE Link could not connect to the configured database.'
+						: 'DASHIE Link needs database configuration.' ),
 				'data'    => array(
 					'setupConfigUrl'             => $setup_path,
 					'installUrl'                 => $install_path,
@@ -834,7 +834,7 @@ if ( ! file_exists( $dashboard_html_path ) ) {
 	echo \PeakURL\Services\StatusPage::render_http_error(
 		500,
 		$base_path,
-		$debug_enabled ? 'PeakURL build output is missing. Upload the full release package and try again.' : '',
+		$debug_enabled ? 'DASHIE Link build output is missing. Upload the full release package and try again.' : '',
 	);
 	exit();
 }
@@ -852,7 +852,7 @@ if ( false === $dashboard_html ) {
 	echo \PeakURL\Services\StatusPage::render_http_error(
 		500,
 		$base_path,
-		$debug_enabled ? 'PeakURL build output could not be read.' : '',
+		$debug_enabled ? 'DASHIE Link build output could not be read.' : '',
 	);
 	exit();
 }

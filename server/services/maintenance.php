@@ -36,7 +36,7 @@ if ( ! function_exists( 'get_maintenance_view_data' ) ) {
 	): array {
 		$app_config     = $config ?? get_peakurl_config();
 		$app_connection = $connection;
-		$site_name      = 'PeakURL';
+		$site_name      = 'DASHIE Link';
 		$locale         = Constants::DEFAULT_LOCALE;
 		$html_lang      = 'en-US';
 		$text_direction = 'ltr';
@@ -122,7 +122,7 @@ if ( ! function_exists( 'get_maintenance_api_payload' ) ) {
 	function get_maintenance_api_payload( array $maintenance_view_data ): array {
 		return array(
 			'success' => false,
-			'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'PeakURL is updating. Please try again in a moment.' ),
+			'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'DASHIE Link is updating. Please try again in a moment.' ),
 			'data'    => array(
 				'maintenance' => true,
 			),

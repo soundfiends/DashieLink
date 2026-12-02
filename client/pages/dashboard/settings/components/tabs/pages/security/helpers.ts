@@ -14,7 +14,7 @@ export const BACKUP_CODES_FILENAME = "peakurl-backup-codes.txt";
  */
 export function createBackupCodesFile(codes: string[]): string {
 	return [
-		__("PeakURL Backup Codes"),
+		__("DASHIE Link Backup Codes"),
 		"",
 		__("Keep these codes safe. Each code can be used once."),
 		"",

@@ -106,7 +106,7 @@ class Crypto {
 		);
 
 		if ( false === $ciphertext ) {
-			throw new \RuntimeException( __( 'PeakURL could not encrypt the stored credential.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link could not encrypt the stored credential.', 'peakurl' ) );
 		}
 
 		return 'enc:v1:' . base64_encode( $iv . $tag . $ciphertext );
@@ -137,7 +137,7 @@ class Crypto {
 		$decoded = base64_decode( substr( $value, 7 ), true );
 
 		if ( false === $decoded || strlen( $decoded ) <= 28 ) {
-			throw new \RuntimeException( __( 'PeakURL could not decode the stored credential payload.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link could not decode the stored credential payload.', 'peakurl' ) );
 		}
 
 		$iv         = substr( $decoded, 0, 12 );
@@ -153,7 +153,7 @@ class Crypto {
 		);
 
 		if ( false === $plaintext ) {
-			throw new \RuntimeException( __( 'PeakURL could not decrypt the stored credential.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link could not decrypt the stored credential.', 'peakurl' ) );
 		}
 
 		return $plaintext;
@@ -234,7 +234,7 @@ class Crypto {
 		$auth_salt = trim( (string) ( $this->config[ Constants::AUTH_SALT ] ?? '' ) );
 
 		if ( '' === $auth_key || '' === $auth_salt ) {
-			throw new \RuntimeException( __( 'PeakURL is missing PEAKURL_AUTH_KEY or PEAKURL_AUTH_SALT.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link is missing PEAKURL_AUTH_KEY or PEAKURL_AUTH_SALT.', 'peakurl' ) );
 		}
 
 		return hash(

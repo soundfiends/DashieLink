@@ -164,7 +164,7 @@ class Schema {
 
 			if ( ! $acquired ) {
 				throw new \RuntimeException(
-					__( 'PeakURL could not acquire the database schema repair lock.', 'peakurl' ),
+					__( 'DASHIE Link could not acquire the database schema repair lock.', 'peakurl' ),
 				);
 			}
 
@@ -210,7 +210,7 @@ class Schema {
 
 			if ( ! empty( $remaining_issues ) ) {
 				throw new \RuntimeException(
-					__( 'PeakURL could not fully repair the database schema.', 'peakurl' ),
+					__( 'DASHIE Link could not fully repair the database schema.', 'peakurl' ),
 				);
 			}
 

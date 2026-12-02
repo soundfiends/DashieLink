@@ -82,6 +82,8 @@ html[data-status-theme="dark"] {
 
 	--logo-foreground: var(--jade);
 	--logo-dot: #ffffff;
+	--logo-glyph: #102321;
+	--logo-accent: #126e68;
 
 	--background: #0e1312;
 	--dashboard-background: #0e1312;
@@ -154,6 +156,8 @@ html[data-status-theme="dark"] {
 
 		--logo-foreground: var(--jade);
 		--logo-dot: #ffffff;
+	--logo-glyph: #102321;
+	--logo-accent: #126e68;
 
 		--background: #0e1312;
 		--surface: #141d1b;

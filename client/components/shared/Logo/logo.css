@@ -18,6 +18,8 @@
 	.logo-dark {
 		--logo-foreground: #83dccc;
 		--logo-dot: #ffffff;
+		--logo-glyph: #102321;
+		--logo-accent: #126e68;
 		@apply text-white;
 	}
 	.logo-sm .logo-mark {

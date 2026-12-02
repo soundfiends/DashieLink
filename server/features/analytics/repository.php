@@ -1496,7 +1496,7 @@ class Repository {
 				}
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL click_tracking_options filter error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link click_tracking_options filter error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1611,7 +1611,7 @@ class Repository {
 				}
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL click_attribution filter error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link click_attribution filter error: %s', get_class( $e ) ) );
 			}
 		}
 

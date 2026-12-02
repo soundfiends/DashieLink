@@ -79,10 +79,10 @@ export function McpTab({ notification }: McpTabProps) {
 					: __("MCP Server Disabled"),
 				!isEnabled
 					? __(
-							"PeakURL MCP Server is active and accepting connections."
+							"DASHIE Link MCP Server is active and accepting connections."
 						)
 					: __(
-							"PeakURL MCP Server is disabled. Incoming requests will receive 503 Service Unavailable."
+							"DASHIE Link MCP Server is disabled. Incoming requests will receive 503 Service Unavailable."
 						)
 			);
 		} catch (err) {
@@ -254,12 +254,12 @@ export function McpTab({ notification }: McpTabProps) {
 					<div className="mcp-card-title-group">
 						<div className="mcp-card-title-row">
 							<h2 className="mcp-card-title">
-								{__("PeakURL MCP Server")}
+								{__("DASHIE Link MCP Server")}
 							</h2>
 						</div>
 						<p className="mcp-card-description">
 							{__(
-								"Connect ChatGPT, Claude, and other MCP clients to this PeakURL installation."
+								"Connect ChatGPT, Claude, and other MCP clients to this DASHIE Link installation."
 							)}
 						</p>
 					</div>

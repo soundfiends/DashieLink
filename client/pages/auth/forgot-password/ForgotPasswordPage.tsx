@@ -69,7 +69,7 @@ function ForgotPasswordPage() {
 			setFormError(
 				getErrorMessage(
 					error,
-					__("PeakURL could not process the password reset request.")
+					__("DASHIE Link could not process the password reset request.")
 				)
 			);
 		}
@@ -91,7 +91,7 @@ function ForgotPasswordPage() {
 			)}
 			cardTitle={__("Forgot your password?")}
 			cardCopy={__(
-				"Enter your account email or username and PeakURL will send a secure password reset link."
+				"Enter your account email or username and DASHIE Link will send a secure password reset link."
 			)}
 		>
 			{isSubmitted ? (
@@ -109,7 +109,7 @@ function ForgotPasswordPage() {
 							<p className="auth-page-status-copy">
 								{sprintf(
 									__(
-										"If an account exists for %s, PeakURL has sent a password reset link."
+										"If an account exists for %s, DASHIE Link has sent a password reset link."
 									),
 									submittedIdentifier
 								)}

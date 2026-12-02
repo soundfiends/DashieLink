@@ -35,7 +35,7 @@ $peakurl_runtime_root = $is_peakurl_dev ? $peakurl_source_root . '/server' : $pe
 if ( PHP_VERSION_ID < 80300 ) {
 	$current_php = PHP_VERSION;
 	if ( 'cli' === PHP_SAPI ) {
-		fwrite( STDERR, sprintf( "Error: PeakURL requires PHP 8.3.0 or higher. Current version: %s\n", $current_php ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+		fwrite( STDERR, sprintf( "Error: DASHIE Link requires PHP 8.3.0 or higher. Current version: %s\n", $current_php ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 		exit( 1 );
 	}
 
@@ -49,7 +49,7 @@ if ( PHP_VERSION_ID < 80300 ) {
 		header( 'Content-Type: application/json; charset=utf-8' );
 		echo (string) json_encode(
 			array(
-				'error'           => sprintf( 'PeakURL requires PHP 8.3.0 or higher. Your server is currently running PHP %s.', $current_php ),
+				'error'           => sprintf( 'DASHIE Link requires PHP 8.3.0 or higher. Your server is currently running PHP %s.', $current_php ),
 				'requiredVersion' => '8.3.0',
 				'currentVersion'  => $current_php,
 			),
@@ -86,7 +86,7 @@ if ( PHP_VERSION_ID < 80300 ) {
 	$wordmark_svg  = is_readable( $wordmark_path ) ? (string) file_get_contents( $wordmark_path ) : '';
 	if ( '' !== $wordmark_svg ) {
 		$wordmark_svg = preg_replace( '/<title>.*?<\/title>\s*/s', '', $wordmark_svg ) ?? $wordmark_svg;
-		$wordmark_svg = preg_replace( '/ role="img" aria-label="PeakURL">/', ' class="status-brand-wordmark" aria-hidden="true" focusable="false">', $wordmark_svg, 1 ) ?? $wordmark_svg;
+		$wordmark_svg = preg_replace( '/ role="img" aria-label="(?:PeakURL|DASHIE Link)">/', ' class="status-brand-wordmark" aria-hidden="true" focusable="false">', $wordmark_svg, 1 ) ?? $wordmark_svg;
 	}
 
 	$artwork_path = $services_dir . '/status-illustrations/server-error.svg';
@@ -105,9 +105,9 @@ if ( PHP_VERSION_ID < 80300 ) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Unsupported PHP Version — PeakURL</title>
+<title>Unsupported PHP Version — DASHIE Link</title>
 	<?php if ( '' !== $version ) : ?>
-<meta name="generator" content="PeakURL <?php echo htmlspecialchars( $version, ENT_QUOTES, 'UTF-8' ); ?>">
+<meta name="generator" content="DASHIE Link <?php echo htmlspecialchars( $version, ENT_QUOTES, 'UTF-8' ); ?>">
 	<?php endif; ?>
 <style><?php echo $styles; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></style>
 <script><?php echo $theme_script; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static runtime asset. ?></script>
@@ -120,9 +120,9 @@ if ( PHP_VERSION_ID < 80300 ) {
 			<img src="<?php echo htmlspecialchars( $logo_data, ENT_QUOTES, 'UTF-8' ); ?>" alt="" width="34" height="34">
 		<?php endif; ?>
 		<?php if ( '' !== $wordmark_svg ) : ?>
-			<?php echo $wordmark_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static bundled wordmark SVG. ?><span class="powered-by-sr">PeakURL</span>
+			<?php echo $wordmark_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static bundled wordmark SVG. ?><span class="powered-by-sr">DASHIE Link</span>
 		<?php else : ?>
-			<span>PeakURL</span>
+			<span>DASHIE Link</span>
 		<?php endif; ?>
 	</div>
 	<span class="status-tagline">Self-hosted link management platform</span>
@@ -133,13 +133,13 @@ if ( PHP_VERSION_ID < 80300 ) {
 			<p class="status-eyebrow">500 · Unsupported PHP version</p>
 			<h1 id="page-heading" class="status-title">PHP 8.3 or higher is required</h1>
 			<p class="status-description">
-				PeakURL requires <strong>PHP 8.3.0 or higher</strong> to run safely and reliably. Your server is currently running <strong>PHP <?php echo $escaped_php; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>.
+				DASHIE Link requires <strong>PHP 8.3.0 or higher</strong> to run safely and reliably. Your server is currently running <strong>PHP <?php echo $escaped_php; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>.
 			</p>
 			<div class="status-actions">
 				<a class="status-button" href="https://peakurl.org/docs/getting-started#installation" target="_blank" rel="noopener noreferrer">PHP upgrade guide</a>
 			</div>
 			<p class="status-note">
-				Please update your server’s PHP version in cPanel, Plesk, Docker, or your hosting control panel to PHP 8.3 or later before running PeakURL.
+				Please update your server’s PHP version in cPanel, Plesk, Docker, or your hosting control panel to PHP 8.3 or later before running DASHIE Link.
 			</p>
 		</div>
 		<?php if ( '' !== $artwork_data ) : ?>
@@ -159,9 +159,9 @@ if ( PHP_VERSION_ID < 80300 ) {
 				<img src="<?php echo htmlspecialchars( $logo_data, ENT_QUOTES, 'UTF-8' ); ?>" alt="" width="22" height="22">
 			<?php endif; ?>
 			<?php if ( '' !== $badge_wordmark ) : ?>
-				<?php echo $badge_wordmark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static bundled wordmark SVG. ?><span class="powered-by-sr">PeakURL</span>
+				<?php echo $badge_wordmark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static bundled wordmark SVG. ?><span class="powered-by-sr">DASHIE Link</span>
 			<?php else : ?>
-				PeakURL
+				DASHIE Link
 			<?php endif; ?>
 		</span>
 	</a>

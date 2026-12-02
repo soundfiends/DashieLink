@@ -268,7 +268,7 @@ class Mailer {
 			$mailer->send();
 		} catch ( PHPMailer_Exception $exception ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not send the email. ', 'peakurl' ) . $exception->getMessage(),
+				__( 'DASHIE Link could not send the email. ', 'peakurl' ) . $exception->getMessage(),
 				0,
 				$exception,
 			);
@@ -627,7 +627,7 @@ class Mailer {
 
 		$site_name = trim( (string) $this->settings_api->get_option( 'site_name' ) );
 
-		return '' !== $site_name ? $site_name : 'PeakURL';
+		return '' !== $site_name ? $site_name : 'DASHIE Link';
 	}
 
 	/**

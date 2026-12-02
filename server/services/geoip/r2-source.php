@@ -444,7 +444,7 @@ class R2Source {
 						);
 					} catch ( \Throwable $e ) {
 						// Non-fatal if timestamp persistence fails.
-						error_log( 'PeakURL GeoIP: Failed to persist geoip_last_checked_at setting: ' . $e->getMessage() );
+						error_log( 'DASHIE Link GeoIP: Failed to persist geoip_last_checked_at setting: ' . $e->getMessage() );
 					}
 
 					return array(
@@ -474,7 +474,7 @@ class R2Source {
 					);
 				} catch ( \Throwable $e ) {
 					// Non-fatal if timestamp persistence fails after successful activation.
-					error_log( 'PeakURL GeoIP: Failed to persist geoip_last_checked_at setting: ' . $e->getMessage() );
+					error_log( 'DASHIE Link GeoIP: Failed to persist geoip_last_checked_at setting: ' . $e->getMessage() );
 				}
 
 				return array(

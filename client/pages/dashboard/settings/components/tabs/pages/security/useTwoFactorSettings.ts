@@ -119,7 +119,7 @@ export function useTwoFactorSettings({
 			notification?.success(
 				__("Backup codes downloaded"),
 				__(
-					"PeakURL downloaded the visible backup codes for this account."
+					"DASHIE Link downloaded the visible backup codes for this account."
 				)
 			);
 			return;
@@ -258,7 +258,7 @@ export function useTwoFactorSettings({
 				notification?.success(
 					__("Backup codes downloaded"),
 					__(
-						"PeakURL downloaded the latest backup codes for this account."
+						"DASHIE Link downloaded the latest backup codes for this account."
 					)
 				);
 			}

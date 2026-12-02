@@ -671,7 +671,7 @@ export function WebhookDeliveryDrawer({
 										</h4>
 										<p className="webhook-drawer-empty-copy">
 											{__(
-												"When PeakURL delivers outbound events to this endpoint, each attempt and response will appear here."
+												"When DASHIE Link delivers outbound events to this endpoint, each attempt and response will appear here."
 											)}
 										</p>
 									</div>

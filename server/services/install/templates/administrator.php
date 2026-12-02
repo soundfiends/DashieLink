@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <header class="installer-form-heading">
 	<h1 id="page-heading"><?php echo esc_html__( 'Create your account', 'peakurl' ); ?></h1>
 	<p class="desc">
-		<?php echo esc_html__( 'Enter a site title and administrator credentials. PeakURL will sign you in when installation is complete.', 'peakurl' ); ?>
+		<?php echo esc_html__( 'Enter a site title and administrator credentials. DASHIE Link will sign you in when installation is complete.', 'peakurl' ); ?>
 	</p>
 </header>
 
@@ -61,7 +61,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p class="actions-note"><?php echo esc_html__( 'Your database connection is configured.', 'peakurl' ); ?></p>
 			<button class="btn btn-primary" type="submit">
 				<?php /* translators: %s: Application name. */ ?>
-				<?php echo sprintf( esc_html__( 'Install %s', 'peakurl' ), 'PeakURL' ); ?>
+				<?php echo sprintf( esc_html__( 'Install %s', 'peakurl' ), 'DASHIE Link' ); ?>
 				<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 			</button>
 		</div>

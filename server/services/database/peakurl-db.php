@@ -264,7 +264,7 @@ class PeakURL_DB {
 
 		if ( empty( $assignments ) ) {
 			throw new \InvalidArgumentException(
-				'PeakURL upsert columns cannot be empty.',
+				'DASHIE Link upsert columns cannot be empty.',
 			);
 		}
 
@@ -466,7 +466,7 @@ class PeakURL_DB {
 	): int {
 		if ( empty( $data ) ) {
 			throw new \InvalidArgumentException(
-				'PeakURL update data cannot be empty.',
+				'DASHIE Link update data cannot be empty.',
 			);
 		}
 

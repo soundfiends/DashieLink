@@ -127,7 +127,7 @@ class Upgrade {
 
 		if ( false === $schema ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the bundled database schema file.', 'peakurl' ),
+				__( 'DASHIE Link could not read the bundled database schema file.', 'peakurl' ),
 			);
 		}
 
@@ -244,7 +244,7 @@ class Upgrade {
 
 		if ( $missing_values > 0 ) {
 			throw new \RuntimeException(
-				__( 'PeakURL found API keys that could not be repaired to the hashed-key schema.', 'peakurl' ),
+				__( 'DASHIE Link found API keys that could not be repaired to the hashed-key schema.', 'peakurl' ),
 			);
 		}
 

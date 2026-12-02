@@ -41,7 +41,7 @@ $runtime_root = $environment->get_runtime_root();
 if ( file_exists( ABSPATH . '.maintenance' ) ) {
 	$maintenance_view_data = array(
 		'htmlLang'   => 'en-US',
-		'apiMessage' => 'PeakURL is briefly unavailable right now. Please try again in a moment.',
+		'apiMessage' => 'DASHIE Link is briefly unavailable right now. Please try again in a moment.',
 	);
 	$autoload_path         = $environment->get_vendor_autoload_path();
 
@@ -54,7 +54,7 @@ if ( file_exists( ABSPATH . '.maintenance' ) ) {
 			} catch ( Throwable $exception ) {
 				$maintenance_view_data = array(
 					'htmlLang'   => 'en-US',
-					'apiMessage' => 'PeakURL is briefly unavailable right now. Please try again in a moment.',
+					'apiMessage' => 'DASHIE Link is briefly unavailable right now. Please try again in a moment.',
 				);
 			}
 		}
@@ -75,7 +75,7 @@ if ( file_exists( ABSPATH . '.maintenance' ) ) {
 		: json_encode(
 			array(
 				'success' => false,
-				'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'PeakURL is briefly unavailable right now. Please try again in a moment.' ),
+				'message' => (string) ( $maintenance_view_data['apiMessage'] ?? 'DASHIE Link is briefly unavailable right now. Please try again in a moment.' ),
 				'data'    => array(
 					'maintenance' => true,
 				),

@@ -86,6 +86,8 @@
 .powered-by-inverse {
 	--logo-foreground: #83dccc;
 	--logo-dot: #ffffff;
+	--logo-glyph: #102321;
+	--logo-accent: #126e68;
 	--color-stroke: #2b3834;
 	--color-surface: #141d1b;
 	--color-text-muted: #a9c1bb;

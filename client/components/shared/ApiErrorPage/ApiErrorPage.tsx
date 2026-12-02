@@ -34,7 +34,7 @@ function getDetailText(error: unknown): string {
 	if (null !== status) {
 		return sprintf(
 			__(
-				"The session check returned HTTP %s before PeakURL could confirm the current user."
+				"The session check returned HTTP %s before DASHIE Link could confirm the current user."
 			),
 			String(status)
 		);
@@ -69,7 +69,7 @@ function getChecks() {
 			icon: Route,
 			title: __("API route"),
 			description: sprintf(
-				__("Make sure requests to %s route to the PeakURL backend."),
+				__("Make sure requests to %s route to the DASHIE Link backend."),
 				API_CLIENT_BASE_URL
 			),
 		},
@@ -82,7 +82,7 @@ export function ApiErrorPage({
 	isRetrying = false,
 	title = __("Unable to connect to the backend"),
 	description = __(
-		"PeakURL couldn’t complete the connection to your server. Please try again."
+		"DASHIE Link couldn’t complete the connection to your server. Please try again."
 	),
 }: ApiErrorPageProps) {
 	const retryInFlight = useRef(false);

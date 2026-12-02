@@ -333,7 +333,7 @@ class Loader {
 		if ( null === $this->settings_api ) {
 			$this->settings_available = false;
 			$this->settings_error     = 'Settings API helper is unavailable.';
-			error_log( 'PeakURL Plugin Loader: Settings API helper is unavailable; regular plugins skipped.' );
+			error_log( 'DASHIE Link Plugin Loader: Settings API helper is unavailable; regular plugins skipped.' );
 			return array();
 		}
 
@@ -342,7 +342,7 @@ class Loader {
 		} catch ( \Throwable $e ) {
 			$this->settings_available = false;
 			$this->settings_error     = $e->getMessage();
-			error_log( sprintf( 'PeakURL Plugin Loader: Failed to query active_plugins option: %s', $e->getMessage() ) );
+			error_log( sprintf( 'DASHIE Link Plugin Loader: Failed to query active_plugins option: %s', $e->getMessage() ) );
 			return array();
 		}
 

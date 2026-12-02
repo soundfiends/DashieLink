@@ -105,7 +105,7 @@ export default function SearchDialog({
 									aria-label={__(
 										"Search links, people, and pages"
 									)}
-									placeholder={__("Search PeakURL…")}
+									placeholder={__("Search DASHIE Link…")}
 									dir={query ? "auto" : direction}
 									autoComplete="off"
 									spellCheck={false}
@@ -149,7 +149,7 @@ export default function SearchDialog({
 								{isSearching
 									? __("Searching…")
 									: query.trim()
-										? __("Search across PeakURL")
+										? __("Search across DASHIE Link")
 										: __(
 												"Jump to a page or start typing to search"
 											)}

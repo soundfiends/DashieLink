@@ -289,7 +289,7 @@ class LinkCollection {
 				\do_action( 'link_export_prepared', $export, $actor );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_export_prepared observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_export_prepared observer error: %s', get_class( $e ) ) );
 			}
 		}
 

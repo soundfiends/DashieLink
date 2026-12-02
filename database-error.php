@@ -57,7 +57,7 @@ header( 'Content-Type: text/html; charset=utf-8' );
 
 echo \PeakURL\Services\StatusPage::render(
 	__( 'Unable to connect to the database', 'peakurl' ),
-	__( 'PeakURL couldn’t establish a connection to its database. Please try again. If the problem persists, contact your site administrator.', 'peakurl' ),
+	__( 'DASHIE Link couldn’t establish a connection to its database. Please try again. If the problem persists, contact your site administrator.', 'peakurl' ),
 	__( '503 · Database connection error', 'peakurl' ),
 	'',
 	$retry_url,

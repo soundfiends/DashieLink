@@ -104,7 +104,7 @@ class Loader {
 
 		return array(
 			'translation-revision-date' => gmdate( 'Y-m-d H:iO' ),
-			'generator'                 => 'PeakURL',
+			'generator'                 => 'DASHIE Link',
 			'domain'                    => $this->paths->get_text_domain(),
 			'locale_data'               => array(
 				'messages' => array(

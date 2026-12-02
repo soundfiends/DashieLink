@@ -35,10 +35,10 @@ export function Overview() {
 
 	return (
 		<section className="about-overview">
-			<h2>{__("About PeakURL")}</h2>
+			<h2>{__("About DASHIE Link")}</h2>
 			<p className="about-section-intro">
 				{__(
-					"PeakURL brings short links and click analytics into one dashboard. Install it on your own hosting and keep control of the addresses you share and the data behind them."
+					"DASHIE Link brings short links and click analytics into one dashboard. Install it on your own hosting and keep control of the addresses you share and the data behind them."
 				)}
 			</p>
 			<ul className="about-capabilities">
@@ -60,7 +60,7 @@ export function Overview() {
 				<h3>{__("MIT License")}</h3>
 				<p>
 					{__(
-						"PeakURL is released under the MIT License. You can use it for personal or commercial work, read the source, and make changes to suit your installation."
+						"DASHIE Link is built on PeakURL, which is released under the MIT License. The source is open, and this installation is a customised version of it."
 					)}
 				</p>
 				<a

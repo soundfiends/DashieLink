@@ -123,7 +123,7 @@ class Installer {
 
 		if ( PHP_VERSION_ID < 80300 ) {
 			throw new \RuntimeException(
-				__( 'PeakURL requires PHP 8.3.0 or higher. Please upgrade your PHP runtime before applying updates.', 'peakurl' ),
+				__( 'DASHIE Link requires PHP 8.3.0 or higher. Please upgrade your PHP runtime before applying updates.', 'peakurl' ),
 			);
 		}
 
@@ -132,7 +132,7 @@ class Installer {
 			throw new \RuntimeException(
 				sprintf(
 					/* translators: 1: target release version, 2: required PHP version, 3: current PHP version */
-					__( 'PeakURL %1$s requires PHP %2$s or higher. Your server is currently running PHP %3$s.', 'peakurl' ),
+					__( 'DASHIE Link %1$s requires PHP %2$s or higher. Your server is currently running PHP %3$s.', 'peakurl' ),
 					$version,
 					$minimum_php,
 					PHP_VERSION,
@@ -229,7 +229,7 @@ class Installer {
 					$this->filesystem->delete( $backup_dir );
 				} catch ( \Throwable $rollback_exception ) {
 					throw new \RuntimeException(
-						__( 'PeakURL could not apply the update and the rollback failed. ', 'peakurl' ) .
+						__( 'DASHIE Link could not apply the update and the rollback failed. ', 'peakurl' ) .
 						$rollback_exception->getMessage(),
 						0,
 						$rollback_exception,
@@ -238,7 +238,7 @@ class Installer {
 			}
 
 			throw new \RuntimeException(
-				__( 'PeakURL could not apply the update. ', 'peakurl' ) . $exception->getMessage(),
+				__( 'DASHIE Link could not apply the update. ', 'peakurl' ) . $exception->getMessage(),
 				0,
 				$exception,
 			);
@@ -265,7 +265,7 @@ class Installer {
 
 		if ( false === file_put_contents( $target_path, $body, LOCK_EX ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not store the downloaded release package.', 'peakurl' ),
+				__( 'DASHIE Link could not store the downloaded release package.', 'peakurl' ),
 			);
 		}
 	}
@@ -296,7 +296,7 @@ class Installer {
 
 		if ( false === $actual_checksum ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not verify the downloaded release checksum.', 'peakurl' ),
+				__( 'DASHIE Link could not verify the downloaded release checksum.', 'peakurl' ),
 			);
 		}
 
@@ -322,7 +322,7 @@ class Installer {
 
 		if ( true !== $zip->open( $zip_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not open the downloaded release archive.', 'peakurl' ),
+				__( 'DASHIE Link could not open the downloaded release archive.', 'peakurl' ),
 			);
 		}
 
@@ -331,7 +331,7 @@ class Installer {
 
 			if ( ! $zip->extractTo( $extract_path ) ) {
 				throw new \RuntimeException(
-					__( 'PeakURL could not extract the downloaded release archive.', 'peakurl' ),
+					__( 'DASHIE Link could not extract the downloaded release archive.', 'peakurl' ),
 				);
 			}
 		} finally {
@@ -406,7 +406,7 @@ class Installer {
 
 		if ( 1 !== count( $entries ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not determine the extracted package root.', 'peakurl' ),
+				__( 'DASHIE Link could not determine the extracted package root.', 'peakurl' ),
 			);
 		}
 
@@ -417,7 +417,7 @@ class Installer {
 		}
 
 		throw new \RuntimeException(
-			__( 'PeakURL could not validate the extracted package structure.', 'peakurl' ),
+			__( 'DASHIE Link could not validate the extracted package structure.', 'peakurl' ),
 		);
 	}
 

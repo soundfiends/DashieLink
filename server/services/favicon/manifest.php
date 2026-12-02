@@ -100,7 +100,7 @@ class Manifest {
 
 		if ( ! is_string( $json ) || false === file_put_contents( $this->paths->get_manifest_path(), $json, LOCK_EX ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not write the favicon web manifest.', 'peakurl' ),
+				__( 'DASHIE Link could not write the favicon web manifest.', 'peakurl' ),
 			);
 		}
 	}
@@ -184,7 +184,7 @@ class Manifest {
 	private function mkdir_p(): void {
 		if ( ! File::mkdir_p( $this->paths->get_directory_path(), 0755 ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not create the favicon uploads directory.', 'peakurl' ),
+				__( 'DASHIE Link could not create the favicon uploads directory.', 'peakurl' ),
 			);
 		}
 	}

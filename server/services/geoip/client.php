@@ -333,12 +333,12 @@ class Client {
 		}
 
 		if ( 0 === $status ) {
-			return __( 'PeakURL could not download the GeoLite2 City database from MaxMind.', 'peakurl' );
+			return __( 'DASHIE Link could not download the GeoLite2 City database from MaxMind.', 'peakurl' );
 		}
 
 		return sprintf(
 			/* translators: %d: HTTP status code. */
-			__( 'PeakURL could not download the GeoLite2 City database from MaxMind. HTTP %d.', 'peakurl' ),
+			__( 'DASHIE Link could not download the GeoLite2 City database from MaxMind. HTTP %d.', 'peakurl' ),
 			$status,
 		);
 	}

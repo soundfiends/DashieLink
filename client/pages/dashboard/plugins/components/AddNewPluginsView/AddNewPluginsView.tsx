@@ -514,7 +514,7 @@ export function AddNewPluginsView({
 						<AlertCircle size={18} />
 					</div>
 					<h3 className="text-sm font-semibold text-heading">
-						{__("Unable to connect to the PeakURL.org directory.")}
+						{__("Unable to connect to the DASHIE Link.org directory.")}
 					</h3>
 					<p className="mt-1 text-xs text-text-muted leading-relaxed">
 						{__(

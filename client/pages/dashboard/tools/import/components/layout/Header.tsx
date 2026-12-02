@@ -8,7 +8,7 @@ export default function Header() {
 		<PageHeader
 			title={__("Import")}
 			description={__(
-				"Bulk import short links into PeakURL from CSV, JSON, or XML files, pasted URL lists, or automated API payloads."
+				"Bulk import short links into DASHIE Link from CSV, JSON, or XML files, pasted URL lists, or automated API payloads."
 			)}
 			docsLink={
 				<a

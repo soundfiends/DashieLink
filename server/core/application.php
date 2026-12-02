@@ -1096,7 +1096,7 @@ class Application {
 				'status'   => 'ok',
 				'database' => 'connected',
 			),
-			'PeakURL PHP app is running.',
+			'DASHIE Link PHP app is running.',
 		);
 	}
 

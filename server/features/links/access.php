@@ -183,7 +183,7 @@ class Access {
 						\do_action( 'link_status_changed', $formatted_link, $old_status, 'expired', null, $request );
 					} catch ( \Throwable $e ) {
 						// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-						\error_log( sprintf( 'PeakURL link_status_changed observer error: %s', get_class( $e ) ) );
+						\error_log( sprintf( 'DASHIE Link link_status_changed observer error: %s', get_class( $e ) ) );
 					}
 					$this->webhooks_service->dispatch_link_event(
 						'link.expired',
@@ -361,7 +361,7 @@ class Access {
 				}
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_captcha_required filter error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_captcha_required filter error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -625,7 +625,7 @@ class Access {
 			\do_action( $action, $safe_link, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL %s observer error: %s', $action, get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link %s observer error: %s', $action, get_class( $e ) ) );
 		}
 	}
 }

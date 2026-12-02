@@ -237,7 +237,7 @@ class Config {
 
 		if ( ! is_writable( $root_path ) ) {
 			throw new \RuntimeException(
-				__( 'The release root directory is not writable. PeakURL could not create config.php.', 'peakurl' ),
+				__( 'The release root directory is not writable. DASHIE Link could not create config.php.', 'peakurl' ),
 			);
 		}
 

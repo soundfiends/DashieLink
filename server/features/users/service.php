@@ -1121,7 +1121,7 @@ class Service {
 			\do_action( 'user_updated', $payload, $previous, $actor );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL user_updated observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link user_updated observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -1161,7 +1161,7 @@ class Service {
 			\do_action( 'user_role_changed', $payload, $new_role, $old_role, $actor );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL user_role_changed observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link user_role_changed observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -1206,7 +1206,7 @@ class Service {
 			\do_action( 'user_deleted', $payload, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL user_deleted observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link user_deleted observer error: %s', get_class( $e ) ) );
 		}
 	}
 }

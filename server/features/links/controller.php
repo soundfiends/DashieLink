@@ -464,7 +464,7 @@ class Controller extends BaseController {
 						$preview  = $this->validate_social_preview( $filtered, $preview );
 					} catch ( \Throwable $e ) {
 						// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-						\error_log( sprintf( 'PeakURL link_social_metadata filter failed (%s).', get_class( $e ) ) );
+						\error_log( sprintf( 'DASHIE Link link_social_metadata filter failed (%s).', get_class( $e ) ) );
 					}
 				}
 
@@ -514,7 +514,7 @@ class Controller extends BaseController {
 					\do_action( 'link_redirect_prepared', $location, $safe_link, $request_context );
 				} catch ( \Throwable $e ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					\error_log( sprintf( 'PeakURL link_redirect_prepared observer error: %s', get_class( $e ) ) );
+					\error_log( sprintf( 'DASHIE Link link_redirect_prepared observer error: %s', get_class( $e ) ) );
 				}
 			}
 
@@ -551,7 +551,7 @@ class Controller extends BaseController {
 					\do_action( 'link_access_denied', $status, $safe_link, $request_context );
 				} catch ( \Throwable $e ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					\error_log( sprintf( 'PeakURL link_access_denied observer error: %s', get_class( $e ) ) );
+					\error_log( sprintf( 'DASHIE Link link_access_denied observer error: %s', get_class( $e ) ) );
 				}
 			}
 		}
@@ -948,13 +948,13 @@ class Controller extends BaseController {
 	 */
 	private function format_social_preview_page( array $preview ): string {
 		$title          = $this->escape_meta_text(
-			(string) ( $preview['title'] ?? 'PeakURL' ),
+			(string) ( $preview['title'] ?? 'DASHIE Link' ),
 		);
 		$description    = $this->escape_meta_text(
 			(string) ( $preview['description'] ?? '' ),
 		);
 		$site_name      = $this->escape_meta_text(
-			(string) ( $preview['siteName'] ?? 'PeakURL' ),
+			(string) ( $preview['siteName'] ?? 'DASHIE Link' ),
 		);
 		$url            = esc_url( (string) ( $preview['url'] ?? '' ) );
 		$image_url      = esc_url( (string) ( $preview['imageUrl'] ?? '' ) );
@@ -1041,11 +1041,11 @@ HTML;
 		$image_url = trim( $image_url );
 
 		if ( '' === $title ) {
-			$title = (string) ( $fallback['title'] ?? 'PeakURL' );
+			$title = (string) ( $fallback['title'] ?? 'DASHIE Link' );
 		}
 
 		if ( '' === $site_name ) {
-			$site_name = (string) ( $fallback['siteName'] ?? 'PeakURL' );
+			$site_name = (string) ( $fallback['siteName'] ?? 'DASHIE Link' );
 		}
 
 		if ( '' !== $image_url ) {

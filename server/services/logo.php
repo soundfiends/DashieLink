@@ -101,7 +101,7 @@ class Logo {
 		$svg  = is_readable( $path ) ? file_get_contents( $path ) : false;
 
 		if ( false === $svg || '' === trim( $svg ) ) {
-			throw new \RuntimeException( 'The bundled PeakURL logo is missing.' );
+			throw new \RuntimeException( 'The bundled DASHIE Link logo is missing.' );
 		}
 
 		return $svg;

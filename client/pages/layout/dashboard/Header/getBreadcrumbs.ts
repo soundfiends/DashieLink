@@ -51,7 +51,7 @@ export function getBreadcrumbs({
 	}
 
 	if (pathname === `${dashboardRoot}/about`) {
-		return [root, { label: __("About PeakURL") }];
+		return [root, { label: __("About DASHIE Link") }];
 	}
 
 	if (pathname === dashboardRoot + pluginAdd.path) {

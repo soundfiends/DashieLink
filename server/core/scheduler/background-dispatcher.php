@@ -178,7 +178,7 @@ class BackgroundDispatcher {
 			$runner->enqueue_webhooks();
 			$runner->dispatch_post_response( true, true );
 		} catch ( \Throwable $exception ) {
-			error_log( sprintf( 'PeakURL BackgroundDispatcher error: %s', $exception->getMessage() ) );
+			error_log( sprintf( 'DASHIE Link BackgroundDispatcher error: %s', $exception->getMessage() ) );
 		}
 	}
 

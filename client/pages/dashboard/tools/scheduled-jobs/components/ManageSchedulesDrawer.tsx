@@ -385,7 +385,7 @@ export function ManageSchedulesDrawer({
 										</div>
 										<p className="text-xs text-text-muted leading-relaxed">
 											{__(
-												"Recommended schedules are based on PeakURL's default maintenance cadence. You can customize any job and restore its recommended schedule at any time."
+												"Recommended schedules are based on DASHIE Link's default maintenance cadence. You can customize any job and restore its recommended schedule at any time."
 											)}
 										</p>
 									</div>
@@ -961,7 +961,7 @@ export function ManageSchedulesDrawer({
 				description={sprintf(
 					/* translators: 1: job title, 2: recommended cadence */
 					__(
-						"Restore the recommended PeakURL schedule for [%1$s] (%2$s)? Any customized interval, preferred run time, and enable state will be restored to the built-in recommendation. Past execution history will remain preserved."
+						"Restore the recommended DASHIE Link schedule for [%1$s] (%2$s)? Any customized interval, preferred run time, and enable state will be restored to the built-in recommendation. Past execution history will remain preserved."
 					),
 					jobToReset ? __(jobToReset.title) : "",
 					jobToReset

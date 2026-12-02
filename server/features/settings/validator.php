@@ -40,7 +40,7 @@ class Validator {
 		$tagline = trim( (string) $value );
 
 		if ( '' === $tagline ) {
-			return __( 'Shorten, track, and own every link - PeakURL', 'peakurl' );
+			return __( 'Shorten, track, and own every link - DASHIE Link', 'peakurl' );
 		}
 
 		if ( function_exists( 'mb_strlen' ) && mb_strlen( $tagline, 'UTF-8' ) > 300 ) {
@@ -100,7 +100,7 @@ class Validator {
 		}
 
 		throw new ApiException(
-			__( 'PeakURL could not find that timezone.', 'peakurl' ),
+			__( 'DASHIE Link could not find that timezone.', 'peakurl' ),
 			422,
 		);
 	}
@@ -163,7 +163,7 @@ class Validator {
 
 		if ( '' === $site_language || ! $i18n_service->is_locale_available( $site_language ) ) {
 			throw new ApiException(
-				__( 'PeakURL could not find that language pack.', 'peakurl' ),
+				__( 'DASHIE Link could not find that language pack.', 'peakurl' ),
 				422,
 			);
 		}

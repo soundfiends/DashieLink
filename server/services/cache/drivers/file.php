@@ -411,7 +411,7 @@ class FileCache implements CacheInterface {
 				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Writing htaccess guard.
 				@file_put_contents(
 					$htaccess,
-					"# Protect PeakURL cache directory\n<IfModule authz_core_module>\n    Require all denied\n</IfModule>\n<IfModule !authz_core_module>\n    Deny from all\n</IfModule>\n"
+					"# Protect DASHIE Link cache directory\n<IfModule authz_core_module>\n    Require all denied\n</IfModule>\n<IfModule !authz_core_module>\n    Deny from all\n</IfModule>\n"
 				);
 			}
 

@@ -9,7 +9,7 @@ import {
 	isValidSettingsTab,
 } from "./tabs";
 
-const DEFAULT_SITE_TITLE = "PeakURL";
+const DEFAULT_SITE_TITLE = "DASHIE Link";
 
 function getSiteTitle(): string {
 	const siteTitle = PEAKURL_SITE_NAME.trim();

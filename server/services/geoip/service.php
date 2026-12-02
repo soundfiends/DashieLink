@@ -194,7 +194,7 @@ class Geoip {
 				);
 			} catch ( \Throwable $e ) {
 				// Settings timestamp update failure must not invalidate the successful activation.
-				error_log( 'PeakURL GeoIP: Failed to persist geoip_last_downloaded_at setting: ' . $e->getMessage() );
+				error_log( 'DASHIE Link GeoIP: Failed to persist geoip_last_downloaded_at setting: ' . $e->getMessage() );
 			}
 		}
 

@@ -8,5 +8,5 @@
   "license": "MIT",
   "textDomain": "example-plugin",
   "domainPath": "/languages",
-  "description": "Demonstrates standard regular plugin packaging for PeakURL."
+  "description": "Demonstrates standard regular plugin packaging for DASHIE Link."
 }

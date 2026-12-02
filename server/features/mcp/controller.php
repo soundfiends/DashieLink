@@ -121,7 +121,7 @@ class Controller extends BaseController {
 	 */
 	public function handle_mcp_get( Request $request ): array {
 		if ( ! $this->authorization->is_enabled() ) {
-			return JsonResponse::error( __( 'PeakURL MCP Server is disabled on this instance.', 'peakurl' ), 503 );
+			return JsonResponse::error( __( 'DASHIE Link MCP Server is disabled on this instance.', 'peakurl' ), 503 );
 		}
 
 		$headers = array(
@@ -199,7 +199,7 @@ class Controller extends BaseController {
 	 */
 	public function oauth_authorize( Request $request ): array {
 		if ( ! $this->authorization->is_enabled() ) {
-			return JsonResponse::error( __( 'PeakURL MCP Server is currently disabled.', 'peakurl' ), 503 );
+			return JsonResponse::error( __( 'DASHIE Link MCP Server is currently disabled.', 'peakurl' ), 503 );
 		}
 
 		$response_type         = (string) $request->get_query_param( 'response_type', '' );
@@ -282,7 +282,7 @@ class Controller extends BaseController {
 	 */
 	public function oauth_authorize_submit( Request $request ): array {
 		if ( ! $this->authorization->is_enabled() ) {
-			return JsonResponse::error( __( 'PeakURL MCP Server is currently disabled.', 'peakurl' ), 503 );
+			return JsonResponse::error( __( 'DASHIE Link MCP Server is currently disabled.', 'peakurl' ), 503 );
 		}
 
 		$user = $this->auth_service->current_user( $request );
@@ -346,7 +346,7 @@ class Controller extends BaseController {
 			return JsonResponse::raw(
 				array(
 					'error'             => 'temporarily_unavailable',
-					'error_description' => 'PeakURL MCP Server is currently disabled.',
+					'error_description' => 'DASHIE Link MCP Server is currently disabled.',
 				),
 				503
 			);
@@ -408,7 +408,7 @@ class Controller extends BaseController {
 			return JsonResponse::raw(
 				array(
 					'error'             => 'temporarily_unavailable',
-					'error_description' => 'PeakURL MCP Server is currently disabled.',
+					'error_description' => 'DASHIE Link MCP Server is currently disabled.',
 				),
 				503
 			);
@@ -684,9 +684,9 @@ class Controller extends BaseController {
 
 		$content_html = <<<HTML
 <p class="status-eyebrow">OAuth 2.0 Authorization</p>
-<h1 id="page-heading" class="status-title">Connect to PeakURL</h1>
+<h1 id="page-heading" class="status-title">Connect to DASHIE Link</h1>
 <p class="status-description">
-	<strong>{$client_title}</strong> is requesting authorization to access your PeakURL instance.
+	<strong>{$client_title}</strong> is requesting authorization to access your DASHIE Link instance.
 </p>
 
 <div style="margin: 24px 0; padding: 16px 20px; background: var(--status-surface); border: 1px solid var(--status-line); border-radius: 8px;">
@@ -714,7 +714,7 @@ class Controller extends BaseController {
 </form>
 HTML;
 
-		$support_html = '<section class="status-support"><h2 class="status-support-title">Security note</h2><p>Only authorize clients you trust. You can inspect or revoke authorized connections at any time from your PeakURL dashboard under Settings &rarr; MCP Server.</p></section>';
+		$support_html = '<section class="status-support"><h2 class="status-support-title">Security note</h2><p>Only authorize clients you trust. You can inspect or revoke authorized connections at any time from your DASHIE Link dashboard under Settings &rarr; MCP Server.</p></section>';
 
 		return \PeakURL\Services\StatusPage::render_document(
 			sprintf( 'Authorize %s', $client_title ),

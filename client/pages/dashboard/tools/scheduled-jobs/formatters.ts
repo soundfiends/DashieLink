@@ -118,7 +118,7 @@ export const BUILTIN_JOB_TITLES: readonly string[] = [
 	__("Expired Links Processing"),
 	__("Cache Cleanup"),
 	__("Analytics & Trash Retention"),
-	__("PeakURL Version Check"),
+	__("DASHIE Link Version Check"),
 	__("Webhook Delivery & Health"),
 	__("Import & Export Scratch Cleanup"),
 	__("Link Destination Health Check"),

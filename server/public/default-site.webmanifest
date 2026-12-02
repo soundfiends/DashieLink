@@ -1,6 +1,6 @@
 {
-	"name": "PeakURL",
-	"short_name": "PeakURL",
+	"name": "DASHIE Link",
+	"short_name": "DASHIE Link",
 	"start_url": "./dashboard",
 	"scope": "./",
 	"display": "standalone",

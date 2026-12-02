@@ -71,12 +71,12 @@ class Manager {
 		unset( $request );
 
 		if ( InstallationState::is_installed( $app_path ) ) {
-			throw new \RuntimeException( __( 'PeakURL is already installed.', 'peakurl' ) );
+			throw new \RuntimeException( __( 'DASHIE Link is already installed.', 'peakurl' ) );
 		}
 
 		if ( ! InstallationState::config_exists( $app_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL still needs database configuration. Run setup-config.php first.', 'peakurl' ),
+				__( 'DASHIE Link still needs database configuration. Run setup-config.php first.', 'peakurl' ),
 			);
 		}
 
@@ -158,7 +158,7 @@ class Manager {
 
 		if ( '' === $workspace_slug ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not generate a workspace slug from the site title.', 'peakurl' ),
+				__( 'DASHIE Link could not generate a workspace slug from the site title.', 'peakurl' ),
 			);
 		}
 

@@ -46,9 +46,9 @@ $database_step_url = htmlspecialchars(
 
 	<header class="installer-form-heading">
 		<?php /* translators: %s: Application name. */ ?>
-		<h1 id="page-heading"><?php echo sprintf( esc_html__( 'Welcome to %s', 'peakurl' ), 'PeakURL' ); ?></h1>
+		<h1 id="page-heading"><?php echo sprintf( esc_html__( 'Welcome to %s', 'peakurl' ), 'DASHIE Link' ); ?></h1>
 		<p class="desc">
-			<?php echo esc_html__( 'Have the following database details ready. PeakURL will check the connection before saving your configuration.', 'peakurl' ); ?>
+			<?php echo esc_html__( 'Have the following database details ready. DASHIE Link will check the connection before saving your configuration.', 'peakurl' ); ?>
 		</p>
 	</header>
 
@@ -98,7 +98,7 @@ $database_step_url = htmlspecialchars(
 	<header class="installer-form-heading">
 		<h1 id="page-heading"><?php echo esc_html__( 'Database connection', 'peakurl' ); ?></h1>
 		<p class="desc">
-			<?php echo esc_html__( 'Enter your MySQL or MariaDB connection details. PeakURL will verify the connection and save the settings in config.php.', 'peakurl' ); ?>
+			<?php echo esc_html__( 'Enter your MySQL or MariaDB connection details. DASHIE Link will verify the connection and save the settings in config.php.', 'peakurl' ); ?>
 		</p>
 	</header>
 

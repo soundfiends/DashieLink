@@ -341,7 +341,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				if (saveLanguage) {
 					notification.success(
 						__("Language updated"),
-						__("PeakURL is reloading the dashboard now.")
+						__("DASHIE Link is reloading the dashboard now.")
 					);
 					window.setTimeout(() => {
 						window.location.reload();
@@ -423,7 +423,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				notification.error(
 					__("Key created without visible token"),
 					__(
-						"PeakURL created the API key, but the one-time token was not returned. Revoke it and create a new key."
+						"DASHIE Link created the API key, but the one-time token was not returned. Revoke it and create a new key."
 					)
 				);
 				setShowCreateModal(false);
@@ -438,7 +438,7 @@ const Content = ({ activeTab }: ContentProps) => {
 			setKeyLabel("");
 			notification.success(
 				__("API key created"),
-				__("Copy the token now. PeakURL will not show it again.")
+				__("Copy the token now. DASHIE Link will not show it again.")
 			);
 		} catch (err) {
 			notification.error(
@@ -478,7 +478,7 @@ const Content = ({ activeTab }: ContentProps) => {
 		} catch {
 			notification.error(
 				__("Copy failed"),
-				__("PeakURL could not copy that value to the clipboard.")
+				__("DASHIE Link could not copy that value to the clipboard.")
 			);
 		}
 	};
@@ -499,7 +499,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				notification.success(
 					__("Update available"),
 					sprintf(
-						__("PeakURL %s is ready to install."),
+						__("DASHIE Link %s is ready to install."),
 						latestVersion
 					)
 				);
@@ -510,17 +510,17 @@ const Content = ({ activeTab }: ContentProps) => {
 				__("Up to date"),
 				currentVersion
 					? sprintf(
-							__("PeakURL %s is already on the latest version."),
+							__("DASHIE Link %s is already on the latest version."),
 							currentVersion
 						)
-					: __("PeakURL is already on the latest version.")
+					: __("DASHIE Link is already on the latest version.")
 			);
 		} catch (err) {
 			notification.error(
 				__("Update check failed"),
 				getErrorMessage(
 					err,
-					__("PeakURL could not reach the update service.")
+					__("DASHIE Link could not reach the update service.")
 				)
 			);
 		}
@@ -545,8 +545,8 @@ const Content = ({ activeTab }: ContentProps) => {
 				getErrorMessage(
 					err,
 					isClearing
-						? __("PeakURL could not clear the MaxMind credentials.")
-						: __("PeakURL could not save the MaxMind settings.")
+						? __("DASHIE Link could not clear the MaxMind credentials.")
+						: __("DASHIE Link could not save the MaxMind settings.")
 				)
 			);
 			throw err;
@@ -558,14 +558,14 @@ const Content = ({ activeTab }: ContentProps) => {
 			await downloadGeoipDatabase(undefined).unwrap();
 			notification.success(
 				__("Database updated"),
-				__("PeakURL downloaded the latest GeoLite2 City database.")
+				__("DASHIE Link downloaded the latest GeoLite2 City database.")
 			);
 		} catch (err) {
 			notification.error(
 				__("Download failed"),
 				getErrorMessage(
 					err,
-					__("PeakURL could not download the GeoLite2 database.")
+					__("DASHIE Link could not download the GeoLite2 database.")
 				)
 			);
 		}
@@ -585,7 +585,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				__("Save failed"),
 				getErrorMessage(
 					err,
-					__("PeakURL could not save the email configuration.")
+					__("DASHIE Link could not save the email configuration.")
 				)
 			);
 			throw err;
@@ -600,15 +600,15 @@ const Content = ({ activeTab }: ContentProps) => {
 			notification.success(
 				__("Test email sent"),
 				recipient
-					? sprintf(__("PeakURL sent a test email to %s."), recipient)
-					: __("PeakURL sent a test email to your account email.")
+					? sprintf(__("DASHIE Link sent a test email to %s."), recipient)
+					: __("DASHIE Link sent a test email to your account email.")
 			);
 		} catch (err) {
 			notification.error(
 				__("Test email failed"),
 				getErrorMessage(
 					err,
-					__("PeakURL could not send the test email.")
+					__("DASHIE Link could not send the test email.")
 				)
 			);
 		}
@@ -630,8 +630,8 @@ const Content = ({ activeTab }: ContentProps) => {
 					appliedVersion
 						? sprintf(
 								isReinstall
-									? __("PeakURL %s has been reinstalled.")
-									: __("PeakURL %s is now installed."),
+									? __("DASHIE Link %s has been reinstalled.")
+									: __("DASHIE Link %s is now installed."),
 								appliedVersion
 							)
 						: isReinstall
@@ -645,8 +645,8 @@ const Content = ({ activeTab }: ContentProps) => {
 				getErrorMessage(
 					err,
 					isReinstall
-						? __("PeakURL could not reinstall the latest version.")
-						: __("PeakURL could not apply the update.")
+						? __("DASHIE Link could not reinstall the latest version.")
+						: __("DASHIE Link could not apply the update.")
 				)
 			);
 			resetReleaseInstallProgress();
@@ -672,7 +672,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				__("Database updated"),
 				issuesCount > 0
 					? __(
-							"PeakURL repaired the database schema. Review any remaining warnings below."
+							"DASHIE Link repaired the database schema. Review any remaining warnings below."
 						)
 					: __("The database schema is now current.")
 			);
@@ -681,7 +681,7 @@ const Content = ({ activeTab }: ContentProps) => {
 				__("Database upgrade failed"),
 				getErrorMessage(
 					err,
-					__("PeakURL could not repair the database schema.")
+					__("DASHIE Link could not repair the database schema.")
 				)
 			);
 		}
@@ -873,8 +873,8 @@ const Content = ({ activeTab }: ContentProps) => {
 				onClose={closePendingReleaseAction}
 				title={sprintf(
 					pendingReleaseAction === "reinstall"
-						? __("Reinstall PeakURL %s?")
-						: __("Install PeakURL %s?"),
+						? __("Reinstall DASHIE Link %s?")
+						: __("Install DASHIE Link %s?"),
 					updateStatusData?.latestVersion ||
 						updateStatusData?.currentVersion ||
 						__("update")
@@ -884,10 +884,10 @@ const Content = ({ activeTab }: ContentProps) => {
 						? ""
 						: pendingReleaseAction === "reinstall"
 							? __(
-									"PeakURL will restore the latest version and refresh the included files."
+									"DASHIE Link will restore the latest version and refresh the included files."
 								)
 							: __(
-									"PeakURL will install the latest version and refresh the included files."
+									"DASHIE Link will install the latest version and refresh the included files."
 								)
 				}
 				confirmText={

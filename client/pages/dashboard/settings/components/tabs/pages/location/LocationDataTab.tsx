@@ -155,7 +155,7 @@ function LocationDataTab({
 						description={
 							<span>
 								{__(
-									"PeakURL works out of the box using your local database. To keep location stats accurate as IP allocations shift, add your MaxMind credentials below so the weekly background job can automatically fetch updates."
+									"DASHIE Link works out of the box using your local database. To keep location stats accurate as IP allocations shift, add your MaxMind credentials below so the weekly background job can automatically fetch updates."
 								)}{" "}
 								<a
 									href="https://go.peakurl.org/028e82"
@@ -277,7 +277,7 @@ function LocationDataTab({
 
 						<p className="settings-group-description">
 							{__(
-								"PeakURL stores these values encrypted in the database so it can refresh the GeoLite2 City database later without asking again."
+								"DASHIE Link stores these values encrypted in the database so it can refresh the GeoLite2 City database later without asking again."
 							)}
 						</p>
 					</div>
@@ -447,7 +447,7 @@ function LocationDataTab({
 				onClose={() => !isClearing && setIsConfirmingClear(false)}
 				title={__("Clear MaxMind credentials?")}
 				description={__(
-					"The saved account ID and license key will be removed. Your downloaded location database and existing analytics will remain available. Future updates will automatically use PeakURL's verified database archive."
+					"The saved account ID and license key will be removed. Your downloaded location database and existing analytics will remain available. Future updates will automatically use DASHIE Link's verified database archive."
 				)}
 				confirmText={__("Clear Credentials")}
 				confirmVariant="danger"

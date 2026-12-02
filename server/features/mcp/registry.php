@@ -36,7 +36,7 @@ class Registry {
 		$tools = array(
 			'whoami'             => array(
 				'name'        => 'whoami',
-				'description' => 'Get the authenticated PeakURL user identity, role, and granted OAuth scopes.',
+				'description' => 'Get the authenticated DASHIE Link user identity, role, and granted OAuth scopes.',
 				'inputSchema' => array(
 					'type'                 => 'object',
 					'properties'           => (object) array(),

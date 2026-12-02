@@ -304,7 +304,7 @@ function IntegrationsTab({ notification }: IntegrationsTabProps) {
 						<SectionTitle>{__("Webhooks")}</SectionTitle>
 						<p className="settings-group-description">
 							{__(
-								"PeakURL sends HMAC-SHA256 signed POST requests to your endpoint when selected link events occur."
+								"DASHIE Link sends HMAC-SHA256 signed POST requests to your endpoint when selected link events occur."
 							)}
 						</p>
 					</div>
@@ -848,7 +848,7 @@ function IntegrationsTab({ notification }: IntegrationsTabProps) {
 					webhookPendingDelete
 						? sprintf(
 								__(
-									"Delete the webhook for %s? PeakURL will stop sending signed event requests to this endpoint immediately."
+									"Delete the webhook for %s? DASHIE Link will stop sending signed event requests to this endpoint immediately."
 								),
 								webhookPendingDelete.label
 							)

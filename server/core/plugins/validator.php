@@ -450,16 +450,16 @@ class Validator {
 
 		// PeakURL version compatibility check.
 		if ( null === $current_host || '' === trim( $current_host ) ) {
-			$errors[] = 'Installed PeakURL version could not be determined.';
+			$errors[] = 'Installed DASHIE Link version could not be determined.';
 		} elseif ( $this->compare_versions( $current_host, $requires ) < 0 ) {
 			$errors[] = sprintf(
-				'Plugin requires PeakURL %s, but the installed version is %s.',
+				'Plugin requires DASHIE Link %s, but the installed version is %s.',
 				$requires,
 				$current_host
 			);
 		} elseif ( $this->compare_versions( $current_host, $tested_up_to ) > 0 ) {
 			$warnings[] = sprintf(
-				'Plugin has only been tested up to PeakURL %s (installed version is %s).',
+				'Plugin has only been tested up to DASHIE Link %s (installed version is %s).',
 				$tested_up_to,
 				$current_host
 			);

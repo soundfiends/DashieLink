@@ -78,7 +78,7 @@ if ( isset( $_POST['site_timezone'] ) || isset( $_GET['site_timezone'] ) ) {
 
 $error_message = '';
 /* translators: %s: Application name. */
-$page_title = sprintf( __( 'Administrator Setup - %s', 'peakurl' ), 'PeakURL' );
+$page_title = sprintf( __( 'Administrator Setup - %s', 'peakurl' ), 'DASHIE Link' );
 
 if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
 	foreach ( array_keys( $values ) as $key ) {

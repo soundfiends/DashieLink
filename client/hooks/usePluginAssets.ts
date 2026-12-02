@@ -75,7 +75,7 @@ export const usePluginAssets = (
 					cleanupFn = hook.mount({ pluginSlug, pageId });
 				} catch (err) {
 					console.error(
-						`[PeakURL Plugins] Error in mount hook for plugin "${pluginSlug}":`,
+						`[DASHIE Link Plugins] Error in mount hook for plugin "${pluginSlug}":`,
 						err
 					);
 				}
@@ -127,7 +127,7 @@ export const usePluginAssets = (
 				};
 				script.onerror = () => {
 					console.error(
-						`[PeakURL Plugins] Failed to load plugin script: ${asset.url}`
+						`[DASHIE Link Plugins] Failed to load plugin script: ${asset.url}`
 					);
 				};
 				document.head.appendChild(script);
@@ -141,7 +141,7 @@ export const usePluginAssets = (
 					cleanupFn();
 				} catch (err) {
 					console.error(
-						`[PeakURL Plugins] Error in unmount cleanup for plugin "${pluginSlug}":`,
+						`[DASHIE Link Plugins] Error in unmount cleanup for plugin "${pluginSlug}":`,
 						err
 					);
 				}
@@ -152,7 +152,7 @@ export const usePluginAssets = (
 						hook.unmount({ pluginSlug, pageId });
 					} catch (err) {
 						console.error(
-							`[PeakURL Plugins] Error in unmount hook for plugin "${pluginSlug}":`,
+							`[DASHIE Link Plugins] Error in unmount hook for plugin "${pluginSlug}":`,
 							err
 						);
 					}

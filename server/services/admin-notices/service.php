@@ -95,14 +95,14 @@ class AdminNotices {
 		$title           = '' !== $latest_version
 			? sprintf(
 				/* translators: %s: latest PeakURL version number. */
-				__( 'PeakURL %s is available.', 'peakurl' ),
+				__( 'DASHIE Link %s is available.', 'peakurl' ),
 				$latest_version,
 			)
-			: __( 'A new PeakURL update is available.', 'peakurl' );
+			: __( 'A new DASHIE Link update is available.', 'peakurl' );
 		$message = '' !== $latest_version && '' !== $current_version
 			? sprintf(
 				/* translators: 1: current version, 2: latest version. */
-				__( 'You are running PeakURL %1$s. View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button> and install %2$s from the Updates page.', 'peakurl' ),
+				__( 'You are running DASHIE Link %1$s. View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button> and install %2$s from the Updates page.', 'peakurl' ),
 				$current_version,
 				$latest_version,
 			)
