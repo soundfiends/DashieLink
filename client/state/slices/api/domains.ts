@@ -1,0 +1,126 @@
+/**
+ * DashieLink: short domain management endpoints.
+ *
+ * Domains are managed by administrators. Other users only see the domains
+ * they are allowed to create links on.
+ */
+
+import baseApi from "./base";
+import { URL_LIST_TAG } from "./tags";
+import type { ApiDataResponse } from "./types";
+
+export interface ShortDomain {
+	id: string;
+	hostname: string;
+	isDefault: boolean;
+	/** Where visits to the bare domain go (admins only). */
+	rootRedirectUrl?: string;
+	baseUrl: string;
+	/** Non-trashed links on the domain (admins only). */
+	linkCount?: number;
+	createdAt?: string;
+	updatedAt?: string;
+}
+
+export interface DomainsList {
+	items: ShortDomain[];
+	/** Domain new links default to for the current user. */
+	defaultDomainId: string;
+	/** True when the current user is limited to specific domains. */
+	restricted: boolean;
+}
+
+export interface UserDomains {
+	userId: string;
+	domainIds: string[];
+	/** True when the user can use every domain (no assignments). */
+	allDomains: boolean;
+}
+
+export interface SaveDomainPayload {
+	hostname?: string;
+	rootRedirectUrl?: string;
+}
+
+const DOMAIN_TAGS = ["Domains"] as const;
+
+export const domainsApi = baseApi.injectEndpoints({
+	endpoints: (builder) => ({
+		getDomains: builder.query<DomainsList, void>({
+			query: () => ({ url: "domains", method: "GET" }),
+			transformResponse: (response: ApiDataResponse<DomainsList>) =>
+				response.data ?? {
+					items: [],
+					defaultDomainId: "",
+					restricted: false,
+				},
+			providesTags: DOMAIN_TAGS,
+		}),
+
+		createDomain: builder.mutation<ShortDomain, SaveDomainPayload>({
+			query: (body) => ({ url: "domains", method: "POST", body }),
+			transformResponse: (response: ApiDataResponse<ShortDomain>) =>
+				response.data as ShortDomain,
+			invalidatesTags: (_result, error) => (error ? [] : DOMAIN_TAGS),
+		}),
+
+		updateDomain: builder.mutation<
+			ShortDomain,
+			SaveDomainPayload & { id: string }
+		>({
+			query: ({ id, ...body }) => ({
+				url: `domains/${encodeURIComponent(id)}`,
+				method: "PUT",
+				body,
+			}),
+			transformResponse: (response: ApiDataResponse<ShortDomain>) =>
+				response.data as ShortDomain,
+			invalidatesTags: (_result, error) =>
+				error ? [] : [...DOMAIN_TAGS, URL_LIST_TAG],
+		}),
+
+		deleteDomain: builder.mutation<void, string>({
+			query: (id) => ({
+				url: `domains/${encodeURIComponent(id)}`,
+				method: "DELETE",
+			}),
+			invalidatesTags: (_result, error) => (error ? [] : DOMAIN_TAGS),
+		}),
+
+		getUserDomains: builder.query<UserDomains, string>({
+			query: (userId) => ({
+				url: `users/${encodeURIComponent(userId)}/domains`,
+				method: "GET",
+			}),
+			transformResponse: (response: ApiDataResponse<UserDomains>) =>
+				response.data as UserDomains,
+			providesTags: (_result, _error, userId) => [
+				{ type: "Domains", id: `user-${userId}` },
+			],
+		}),
+
+		setUserDomains: builder.mutation<
+			UserDomains,
+			{ userId: string; domainIds: string[] }
+		>({
+			query: ({ userId, domainIds }) => ({
+				url: `users/${encodeURIComponent(userId)}/domains`,
+				method: "PUT",
+				body: { domainIds },
+			}),
+			transformResponse: (response: ApiDataResponse<UserDomains>) =>
+				response.data as UserDomains,
+			invalidatesTags: (_result, error, { userId }) =>
+				error ? [] : [{ type: "Domains", id: `user-${userId}` }],
+		}),
+	}),
+});
+
+export const {
+	useGetDomainsQuery,
+	useCreateDomainMutation,
+	useUpdateDomainMutation,
+	useDeleteDomainMutation,
+	useGetUserDomainsQuery,
+	useSetUserDomainsMutation,
+} = domainsApi;

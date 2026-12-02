@@ -16,7 +16,7 @@ const supporters = [
 export function Contributors() {
 	return (
 		<section className="about-contributors">
-			<h2>{__("The people behind PeakURL")}</h2>
+			<h2>{__("The people behind DASHIE Link")}</h2>
 			<p className="about-section-intro">
 				{__(
 					"An independent project, made possible by the people who write code, report issues, and support its development."
@@ -71,7 +71,7 @@ export function Contributors() {
 			<div className="about-contribute">
 				<Heart size={20} aria-hidden="true" />
 				<div>
-					<h3>{__("Help keep PeakURL going")}</h3>
+					<h3>{__("Help keep DASHIE Link going")}</h3>
 					<p>
 						{__(
 							"Contribute a fix, share an idea, or help cover development costs."

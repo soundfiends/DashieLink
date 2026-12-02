@@ -202,7 +202,7 @@ class Client {
 
 		if ( false === $curl ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not start the update request.', 'peakurl' ),
+				__( 'DASHIE Link could not start the update request.', 'peakurl' ),
 			);
 		}
 
@@ -238,7 +238,7 @@ class Client {
 
 		if ( false === $body ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not contact the update service. ', 'peakurl' ) . $curl_error,
+				__( 'DASHIE Link could not contact the update service. ', 'peakurl' ) . $curl_error,
 			);
 		}
 
@@ -293,7 +293,7 @@ class Client {
 
 		if ( false === $stream ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not contact the update service.', 'peakurl' ),
+				__( 'DASHIE Link could not contact the update service.', 'peakurl' ),
 			);
 		}
 
@@ -303,7 +303,7 @@ class Client {
 
 		if ( false === $body ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the update service response.', 'peakurl' ),
+				__( 'DASHIE Link could not read the update service response.', 'peakurl' ),
 			);
 		}
 
@@ -323,7 +323,7 @@ class Client {
 
 		if ( ! preg_match( '/\s(\d{3})\s/', $status_line, $matches ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the update service response.', 'peakurl' ),
+				__( 'DASHIE Link could not read the update service response.', 'peakurl' ),
 			);
 		}
 

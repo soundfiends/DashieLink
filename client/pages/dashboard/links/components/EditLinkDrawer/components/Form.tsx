@@ -19,6 +19,10 @@ interface FormProps {
 
 function Form({ setOpen, link }: FormProps) {
 	const {
+		tagIds,
+		setTagIds,
+		domainId,
+		setDomainId,
 		clearPassword,
 		error,
 		expiresAt,
@@ -76,6 +80,10 @@ function Form({ setOpen, link }: FormProps) {
 					<TabPanels>
 						<TabPanel className="links-edit-drawer-stack focus:outline-none">
 							<LinkDetailsTab
+								tagIds={tagIds}
+								setTagIds={setTagIds}
+								domainId={domainId}
+								setDomainId={setDomainId}
 								shortUrl={shortUrl}
 								destinationUrl={destinationUrl}
 								setDestinationUrl={setDestinationUrl}

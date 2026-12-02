@@ -123,6 +123,16 @@ class Geoip {
 	}
 
 	/**
+	 * DashieLink: resolve country, region and city for link targeting.
+	 *
+	 * @param string $ip_address Visitor IP address.
+	 * @return array<string, string|null>
+	 */
+	public function lookup_targeting( string $ip_address = '' ): array {
+		return $this->lookup->lookup_targeting( $ip_address );
+	}
+
+	/**
 	 * Build the current GeoIP integration status.
 	 *
 	 * @param string|null $last_downloaded_at Optional download timestamp override.
@@ -194,7 +204,7 @@ class Geoip {
 				);
 			} catch ( \Throwable $e ) {
 				// Settings timestamp update failure must not invalidate the successful activation.
-				error_log( 'PeakURL GeoIP: Failed to persist geoip_last_downloaded_at setting: ' . $e->getMessage() );
+				error_log( 'DASHIE Link GeoIP: Failed to persist geoip_last_downloaded_at setting: ' . $e->getMessage() );
 			}
 		}
 

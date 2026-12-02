@@ -348,7 +348,7 @@ export function PerformanceTab({
 							: isFallback
 								? sprintf(
 										__(
-											"The preferred cache driver is currently unavailable. PeakURL has automatically fallen back to %s."
+											"The preferred cache driver is currently unavailable. DASHIE Link has automatically fallen back to %s."
 										),
 										activeDriverLabel
 									)
@@ -370,7 +370,7 @@ export function PerformanceTab({
 
 						<p className="settings-group-description">
 							{__(
-								"Select your preferred caching backend. PeakURL automatically selects the highest performance operational backend if the preferred driver is unavailable."
+								"Select your preferred caching backend. DASHIE Link automatically selects the highest performance operational backend if the preferred driver is unavailable."
 							)}
 						</p>
 					</div>
@@ -385,7 +385,7 @@ export function PerformanceTab({
 								ariaLabel={__("Preferred Cache Driver")}
 								disabled={isSaving}
 								helperText={__(
-									"PeakURL prioritizes Redis if configured, APCu if loaded, and Filesystem storage as the universal fallback."
+									"DASHIE Link prioritizes Redis if configured, APCu if loaded, and Filesystem storage as the universal fallback."
 								)}
 							/>
 						</div>

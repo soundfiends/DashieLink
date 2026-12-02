@@ -13,7 +13,7 @@ export function AboutHeader() {
 				<div className="about-identity-copy">
 					<h1>
 						<Wordmark className="about-wordmark" />
-						<span className="sr-only">PeakURL</span>
+						<span className="sr-only">DASHIE Link</span>
 					</h1>
 					<p>{getBrandTagline()}</p>
 					<span className="about-version">

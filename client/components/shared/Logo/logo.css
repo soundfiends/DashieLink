@@ -18,6 +18,8 @@
 	.logo-dark {
 		--logo-foreground: #83dccc;
 		--logo-dot: #ffffff;
+		--logo-glyph: #102321;
+		--logo-accent: #126e68;
 		@apply text-white;
 	}
 	.logo-sm .logo-mark {
@@ -30,7 +32,7 @@
 		@apply h-7 w-7;
 	}
 	.logo-md .logo-wordmark-svg {
-		@apply h-4;
+		height: 15px;
 	}
 	.logo-lg .logo-mark {
 		@apply h-8 w-8;

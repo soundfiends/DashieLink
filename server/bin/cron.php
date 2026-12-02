@@ -66,7 +66,7 @@ try {
 		exit( 1 );
 	}
 
-	$logger( 'PeakURL background worker started.' );
+	$logger( 'DASHIE Link background worker started.' );
 	$logger( 'Processing due background jobs.' );
 
 	$results     = $scheduler->run_due_jobs();
@@ -80,7 +80,7 @@ try {
 	}
 
 	$logger( sprintf( 'Processed %d due background job%s.', $processed, 1 === $processed ? '' : 's' ) );
-	$logger( 'PeakURL background worker completed.' );
+	$logger( 'DASHIE Link background worker completed.' );
 
 	exit( $has_failure ? 1 : 0 );
 } catch ( \Throwable $exception ) {

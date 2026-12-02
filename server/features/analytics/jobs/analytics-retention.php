@@ -167,7 +167,7 @@ class AnalyticsRetentionJob implements JobHandlerInterface {
 						);
 					} catch ( \Throwable $e ) {
 						// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-						\error_log( sprintf( 'PeakURL analytics_retention_completed observer error: %s', get_class( $e ) ) );
+						\error_log( sprintf( 'DASHIE Link analytics_retention_completed observer error: %s', get_class( $e ) ) );
 					}
 				}
 			}

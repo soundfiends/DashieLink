@@ -4,6 +4,10 @@
 export interface ImportRecord {
 	destinationUrl: string;
 	alias?: string;
+	/** DashieLink: short domain hostname (or domain ID). */
+	domain?: string;
+	/** DashieLink: tag names or IDs. */
+	tags?: string[];
 	title?: string;
 	password?: string;
 	expiresAt?: string;

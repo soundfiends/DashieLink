@@ -158,7 +158,7 @@ function formatHeadingCount(count: number, singular: string, plural: string) {
 
 function formatExportText(sections: InfoSectionData[]) {
 	return [
-		"PeakURL System Status",
+		"DASHIE Link System Status",
 		...sections.map((section: InfoSectionData) => {
 			const rows = section.items.map((item: InfoItem) => {
 				const value = displayValue(item.value);
@@ -585,7 +585,7 @@ function SystemStatusPage() {
 			icon: ShieldCheck,
 			status: getSubsystemStatus(checks, ["zip", "updates"]),
 			meta: status?.site?.version
-				? `PeakURL v${status.site.version}`
+				? `DASHIE Link v${status.site.version}`
 				: __("Production Release"),
 		},
 	];
@@ -1040,7 +1040,7 @@ function SystemStatusPage() {
 	];
 
 	const infoSections: InfoSectionData[] = [
-		{ id: "peakurl", title: "PeakURL", items: peakurlItems },
+		{ id: "peakurl", title: "DASHIE Link", items: peakurlItems },
 		{
 			id: "directories",
 			title: __("Directories and Sizes"),
@@ -1097,7 +1097,7 @@ function SystemStatusPage() {
 		} catch {
 			notification.error(
 				__("Copy failed"),
-				__("PeakURL could not copy the system status information.")
+				__("DASHIE Link could not copy the system status information.")
 			);
 		}
 	};
@@ -1245,7 +1245,7 @@ function SystemStatusPage() {
 										<p className="system-status-page-banner-description">
 											{isHealthOk
 												? __(
-														"PeakURL is configured properly and all environmental diagnostics are in good standing."
+														"DASHIE Link is configured properly and all environmental diagnostics are in good standing."
 													)
 												: errorChecks.length > 0
 													? __(

@@ -29,7 +29,7 @@ $favicon_map  = array(
 
 if ( ! is_dir( $public_dir ) || ! is_file( $public_dir . '/index.php' ) ) {
 	http_response_code( 503 );
-	echo 'PeakURL server dev server is not ready.';
+	echo 'DASHIE Link server dev server is not ready.';
 	return true;
 }
 

@@ -256,7 +256,7 @@ class Transport {
 
 				if ( false === $handle ) {
 					throw new \RuntimeException(
-						__( 'PeakURL could not initialize cURL for the GeoIP download.', 'peakurl' ),
+						__( 'DASHIE Link could not initialize cURL for the GeoIP download.', 'peakurl' ),
 					);
 				}
 
@@ -398,7 +398,7 @@ class Transport {
 
 					$msg = sprintf(
 						/* translators: 1: error code, 2: error message */
-						__( 'PeakURL could not download the GeoLite2 City database from MaxMind. cURL error (%1$d): %2$s', 'peakurl' ),
+						__( 'DASHIE Link could not download the GeoLite2 City database from MaxMind. cURL error (%1$d): %2$s', 'peakurl' ),
 						$errno,
 						$error,
 					);
@@ -438,7 +438,7 @@ class Transport {
 
 				if ( ! @rename( $part_path, $dest_path ) ) {
 					throw new \RuntimeException(
-						__( 'PeakURL downloaded the GeoLite2 archive, but could not store it locally.', 'peakurl' ),
+						__( 'DASHIE Link downloaded the GeoLite2 archive, but could not store it locally.', 'peakurl' ),
 					);
 				}
 
@@ -532,7 +532,7 @@ class Transport {
 
 				if ( false === $src ) {
 					throw new \RuntimeException(
-						__( 'PeakURL could not connect to download server.', 'peakurl' ),
+						__( 'DASHIE Link could not connect to download server.', 'peakurl' ),
 					);
 				}
 
@@ -576,7 +576,7 @@ class Transport {
 				if ( false === $dest_fp ) {
 					fclose( $src );
 					throw new \RuntimeException(
-						__( 'PeakURL could not initialize local storage for download.', 'peakurl' ),
+						__( 'DASHIE Link could not initialize local storage for download.', 'peakurl' ),
 					);
 				}
 
@@ -637,7 +637,7 @@ class Transport {
 						fclose( $src );
 						fclose( $dest_fp );
 						throw new \RuntimeException(
-							__( 'PeakURL could not write download chunk to disk.', 'peakurl' ),
+							__( 'DASHIE Link could not write download chunk to disk.', 'peakurl' ),
 						);
 					}
 
@@ -672,7 +672,7 @@ class Transport {
 
 				if ( ! @rename( $part_path, $dest_path ) ) {
 					throw new \RuntimeException(
-						__( 'PeakURL downloaded the GeoLite2 archive, but could not store it locally.', 'peakurl' ),
+						__( 'DASHIE Link downloaded the GeoLite2 archive, but could not store it locally.', 'peakurl' ),
 					);
 				}
 

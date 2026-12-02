@@ -39,7 +39,7 @@ export function ImageUploadField({
 	preview,
 	pending,
 	landscape = false,
-	siteName = "PeakURL",
+	siteName = "DASHIE Link",
 	fileName,
 	disabled,
 	inputRef,

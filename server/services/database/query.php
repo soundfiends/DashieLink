@@ -174,7 +174,7 @@ class Query {
 		}
 
 		throw new InvalidArgumentException(
-			'PeakURL received an invalid sort column.',
+			'DASHIE Link received an invalid sort column.',
 		);
 	}
 }

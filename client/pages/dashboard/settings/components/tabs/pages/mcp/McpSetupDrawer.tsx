@@ -75,7 +75,7 @@ export function McpSetupDrawer({
 											as="h3"
 											className="drawer-title"
 										>
-											{__("PeakURL MCP Server Setup")}
+											{__("DASHIE Link MCP Server Setup")}
 										</DialogTitle>
 										<p className="drawer-subtitle">
 											{__(
@@ -109,7 +109,7 @@ export function McpSetupDrawer({
 												)}
 											</strong>{" "}
 											{__(
-												"Local development works over plain HTTP. For production deployments and OAuth 2.0 PKCE integrations (such as ChatGPT), your PeakURL domain must use HTTPS."
+												"Local development works over plain HTTP. For production deployments and OAuth 2.0 PKCE integrations (such as ChatGPT), your DASHIE Link domain must use HTTPS."
 											)}
 										</div>
 									</div>
@@ -176,7 +176,7 @@ export function McpSetupDrawer({
 											</li>
 											<li>
 												{__(
-													"In PeakURL, check that client claude has the callback https://claude.ai/api/mcp/auth_callback. Connect in Claude and approve the requested permissions."
+													"In DASHIE Link, check that client claude has the callback https://claude.ai/api/mcp/auth_callback. Connect in Claude and approve the requested permissions."
 												)}
 											</li>
 										</>
@@ -190,12 +190,12 @@ export function McpSetupDrawer({
 											</li>
 											<li>
 												{__(
-													"Choose OAuth with a predefined public client. Enter chatgpt as the client ID, leave the secret empty, and register the callback URL shown by ChatGPT under that client ID in PeakURL."
+													"Choose OAuth with a predefined public client. Enter chatgpt as the client ID, leave the secret empty, and register the callback URL shown by ChatGPT under that client ID in DASHIE Link."
 												)}
 											</li>
 											<li>
 												{__(
-													"Create and install the plugin, sign in to PeakURL, and ask ChatGPT to list your links."
+													"Create and install the plugin, sign in to DASHIE Link, and ask ChatGPT to list your links."
 												)}
 											</li>
 										</>
@@ -209,12 +209,12 @@ export function McpSetupDrawer({
 											</li>
 											<li>
 												{__(
-													"Use a pre-registered OAuth client ID such as gemini. Register that ID in PeakURL with each exact callback URL Google shows. For Gemini CLI, set a fixed oauth.redirectUri and register that URL."
+													"Use a pre-registered OAuth client ID such as gemini. Register that ID in DASHIE Link with each exact callback URL Google shows. For Gemini CLI, set a fixed oauth.redirectUri and register that URL."
 												)}
 											</li>
 											<li>
 												{__(
-													"Select the public OAuth client in the host, sign in to PeakURL, and confirm the tools it discovers."
+													"Select the public OAuth client in the host, sign in to DASHIE Link, and confirm the tools it discovers."
 												)}
 											</li>
 										</>
@@ -228,12 +228,12 @@ export function McpSetupDrawer({
 											</li>
 											<li>
 												{__(
-													"Register a client ID and the exact callback URL in PeakURL. Enter the same ID in your client. Cursor uses auth.CLIENT_ID, and VS Code and DeepSeek Harness use oauth.clientId."
+													"Register a client ID and the exact callback URL in DASHIE Link. Enter the same ID in your client. Cursor uses auth.CLIENT_ID, and VS Code and DeepSeek Harness use oauth.clientId."
 												)}
 											</li>
 											<li>
 												{__(
-													"Keep the secret empty, connect the server, and sign in to PeakURL."
+													"Keep the secret empty, connect the server, and sign in to DASHIE Link."
 												)}
 											</li>
 										</>

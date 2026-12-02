@@ -669,6 +669,8 @@ class Service {
 			return null;
 		}
 
+		\PeakURL\Features\Domains\Registry::assert_link_access( $user, $url );
+
 		$this->authorization->validate_record_access(
 			$user,
 			(string) ( $url['user_id'] ?? '' ),
@@ -827,6 +829,8 @@ class Service {
 		if ( ! $url ) {
 			return null;
 		}
+
+		\PeakURL\Features\Domains\Registry::assert_link_access( $user, $url );
 
 		$this->authorization->validate_record_access(
 			$user,
@@ -1221,7 +1225,7 @@ class Service {
 			\do_action( 'activity_recorded', $type, $message, $user_id, $link_id, $metadata );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL activity_recorded observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link activity_recorded observer error: %s', get_class( $e ) ) );
 		}
 
 		return true;
@@ -1346,7 +1350,7 @@ class Service {
 				);
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL analytics_retention_completed observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link analytics_retention_completed observer error: %s', get_class( $e ) ) );
 			}
 		}
 

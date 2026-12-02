@@ -98,7 +98,7 @@ class Sql {
 
 		if ( '' === $identifier || ! preg_match( '/^[A-Za-z0-9_]+$/', $identifier ) ) {
 			throw new InvalidArgumentException(
-				sprintf( 'PeakURL received an invalid %s.', $context ),
+				sprintf( 'DASHIE Link received an invalid %s.', $context ),
 			);
 		}
 
@@ -193,7 +193,7 @@ class Sql {
 	): array {
 		if ( empty( $data ) ) {
 			throw new InvalidArgumentException(
-				'PeakURL insert data cannot be empty.',
+				'DASHIE Link insert data cannot be empty.',
 			);
 		}
 
@@ -267,7 +267,7 @@ class Sql {
 	): array {
 		if ( empty( $where ) ) {
 			throw new InvalidArgumentException(
-				'PeakURL where conditions cannot be empty.',
+				'DASHIE Link where conditions cannot be empty.',
 			);
 		}
 

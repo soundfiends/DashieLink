@@ -45,7 +45,7 @@ class Notifications {
 	public function send_password_reset( array $user, string $token ): void {
 		$email = $this->get_user_email(
 			$user,
-			__( 'PeakURL could not send the password reset email because the account email address is invalid.', 'peakurl' ),
+			__( 'DASHIE Link could not send the password reset email because the account email address is invalid.', 'peakurl' ),
 		);
 
 		$site_name    = \get_site_name();
@@ -111,7 +111,7 @@ class Notifications {
 	public function send_password_changed( array $user ): void {
 		$email = $this->get_user_email(
 			$user,
-			__( 'PeakURL could not send the password changed email because the account email address is invalid.', 'peakurl' ),
+			__( 'DASHIE Link could not send the password changed email because the account email address is invalid.', 'peakurl' ),
 		);
 
 		$site_name     = \get_site_name();
@@ -185,7 +185,7 @@ class Notifications {
 	public function send_welcome( array $user ): void {
 		$email = $this->get_user_email(
 			$user,
-			__( 'PeakURL could not send the welcome email because the account email address is invalid.', 'peakurl' ),
+			__( 'DASHIE Link could not send the welcome email because the account email address is invalid.', 'peakurl' ),
 		);
 
 		$site_name     = \get_site_name();
@@ -263,7 +263,7 @@ class Notifications {
 	): array {
 		$email = $this->get_user_email(
 			$user,
-			__( 'PeakURL could not send the test email because your account email address is invalid.', 'peakurl' ),
+			__( 'DASHIE Link could not send the test email because your account email address is invalid.', 'peakurl' ),
 		);
 
 		$site_name     = \get_site_name();
@@ -409,7 +409,7 @@ class Notifications {
 		if ( false === $template ) {
 			throw new \RuntimeException(
 				sprintf(
-					'PeakURL could not read the %s email template.',
+					'DASHIE Link could not read the %s email template.',
 					$template_name,
 				),
 			);

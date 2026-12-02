@@ -38,7 +38,7 @@ if ( ! function_exists( 'get_landing_page_data' ) ) {
 	): array {
 		$app_config     = $config ?? get_peakurl_config();
 		$app_connection = $connection;
-		$site_name      = 'PeakURL';
+		$site_name      = 'DASHIE Link';
 		$locale         = Constants::DEFAULT_LOCALE;
 		$html_lang      = 'en-US';
 		$text_direction = 'ltr';
@@ -245,7 +245,7 @@ if ( ! function_exists( 'get_landing_page_html' ) ) {
 
 		// Localize hero description paragraph.
 		$html = preg_replace(
-			'/(<p[^>]*class="[^"]*max-w-2xl[^"]*"[^>]*>)\s*Welcome to your self-hosted PeakURL installation\..*?\s*(<\/p>)/is',
+			'/(<p[^>]*class="[^"]*max-w-2xl[^"]*"[^>]*>)\s*Welcome to your self-hosted (?:PeakURL|DASHIE Link) installation\..*?\s*(<\/p>)/is',
 			'${1}' . htmlspecialchars( (string) $view_data['welcomeMessage'], ENT_QUOTES, 'UTF-8' ) . '${2}',
 			$html
 		);
@@ -257,7 +257,7 @@ if ( ! function_exists( 'get_landing_page_html' ) ) {
 		// Localize card heading and copy.
 		$html = str_replace( 'Customize This Page', htmlspecialchars( (string) $view_data['customizeTitle'], ENT_QUOTES, 'UTF-8' ), $html );
 		$html = preg_replace(
-			'/This is the default PeakURL landing page template\.\s*To completely re-style and customize this page with your own branding,\s*edit the local file:/is',
+			'/This is the default (?:PeakURL|DASHIE Link) landing page template\.\s*To completely re-style and customize this page with your own branding,\s*edit the local file:/is',
 			htmlspecialchars( (string) $view_data['customizeDesc'], ENT_QUOTES, 'UTF-8' ),
 			$html
 		);

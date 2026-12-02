@@ -48,8 +48,8 @@ class Checks {
 			'label'       => __( 'Database connection', 'peakurl' ),
 			'status'      => ! empty( $database['connected'] ) ? 'ok' : 'error',
 			'description' => ! empty( $database['connected'] )
-				? __( 'PeakURL can reach the configured MySQL or MariaDB database.', 'peakurl' )
-				: __( 'PeakURL could not reach the configured database.', 'peakurl' ),
+				? __( 'DASHIE Link can reach the configured MySQL or MariaDB database.', 'peakurl' )
+				: __( 'DASHIE Link could not reach the configured database.', 'peakurl' ),
 		);
 		$checks[] = array(
 			'id'          => 'database-schema',
@@ -58,8 +58,8 @@ class Checks {
 				? 'warning'
 				: 'ok',
 			'description' => ! empty( $database['schemaUpgradeRequired'] )
-				? __( 'PeakURL found schema changes or leftovers that still need the database upgrader.', 'peakurl' )
-				: __( 'The PeakURL database schema matches the current release.', 'peakurl' ),
+				? __( 'DASHIE Link found schema changes or leftovers that still need the database upgrader.', 'peakurl' )
+				: __( 'The DASHIE Link database schema matches the current release.', 'peakurl' ),
 		);
 		$checks[] = array(
 			'id'          => 'php-version',
@@ -68,12 +68,12 @@ class Checks {
 			'description' => version_compare( PHP_VERSION, '8.3.0', '>=' )
 				? sprintf(
 					/* translators: %s: Current PHP version */
-					__( 'PeakURL is running on PHP %s (minimum supported version is 8.3.0).', 'peakurl' ),
+					__( 'DASHIE Link is running on PHP %s (minimum supported version is 8.3.0).', 'peakurl' ),
 					PHP_VERSION
 				)
 				: sprintf(
 					/* translators: %s: Current PHP version */
-					__( 'PeakURL requires PHP 8.3.0 or higher. Your server is running PHP %s.', 'peakurl' ),
+					__( 'DASHIE Link requires PHP 8.3.0 or higher. Your server is running PHP %s.', 'peakurl' ),
 					PHP_VERSION
 				),
 		);
@@ -103,7 +103,7 @@ class Checks {
 				: 'warning',
 			'description' => ! empty( $storage['languagesDirectoryExists'] ) && ! empty( $storage['languagesDirectoryReadable'] )
 				? __( 'Installed dashboard and PHP translation files can be read from content/languages.', 'peakurl' )
-				: __( 'PeakURL cannot read the content/languages directory right now.', 'peakurl' ),
+				: __( 'DASHIE Link cannot read the content/languages directory right now.', 'peakurl' ),
 		);
 		$checks[] = array(
 			'id'          => 'intl',
@@ -113,7 +113,7 @@ class Checks {
 				: 'warning',
 			'description' => ! empty( $server['extensions']['intl'] )
 				? __( 'Server-side locale helpers can use native intl metadata.', 'peakurl' )
-				: __( 'PeakURL can still run without intl, but server-side locale helpers use fallbacks.', 'peakurl' ),
+				: __( 'DASHIE Link can still run without intl, but server-side locale helpers use fallbacks.', 'peakurl' ),
 		);
 		$checks[] = array(
 			'id'          => 'zip',
@@ -132,8 +132,8 @@ class Checks {
 				? 'ok'
 				: 'warning',
 			'description' => ! empty( $mail['transportReady'] )
-				? __( 'PeakURL has an active mail transport configuration.', 'peakurl' )
-				: __( 'PeakURL is missing part of the active mail transport configuration.', 'peakurl' ),
+				? __( 'DASHIE Link has an active mail transport configuration.', 'peakurl' )
+				: __( 'DASHIE Link is missing part of the active mail transport configuration.', 'peakurl' ),
 		);
 		$checks[] = array(
 			'id'          => 'geoip',

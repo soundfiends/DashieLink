@@ -18,7 +18,7 @@ class MaintenanceGeneratorTagTest extends TestCase {
 		$html = \render_maintenance_page( $data );
 
 		$this->assertSame( 1, substr_count( $html, '<meta name="generator"' ) );
-		$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', $html );
+		$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', $html );
 	}
 
 	public function test_maintenance_page_html_with_explicit_version(): void {
@@ -27,6 +27,6 @@ class MaintenanceGeneratorTagTest extends TestCase {
 		$html            = \render_maintenance_page( $data );
 
 		$this->assertSame( 1, substr_count( $html, '<meta name="generator"' ) );
-		$this->assertStringContainsString( '<meta name="generator" content="PeakURL 9.9.9">', $html );
+		$this->assertStringContainsString( '<meta name="generator" content="DASHIE Link 9.9.9">', $html );
 	}
 }

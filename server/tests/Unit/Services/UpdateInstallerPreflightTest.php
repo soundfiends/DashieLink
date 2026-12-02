@@ -42,7 +42,7 @@ class UpdateInstallerPreflightTest extends TestCase {
 		$installer = $this->create_installer( true );
 
 		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( 'PeakURL 1.8.0 requires PHP 99.0.0 or higher' );
+		$this->expectExceptionMessage( 'DASHIE Link 1.8.0 requires PHP 99.0.0 or higher' );
 
 		$installer->apply(
 			array(

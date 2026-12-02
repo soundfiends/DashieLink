@@ -14,11 +14,16 @@ import StatusMessages from "./StatusMessages";
 import MainInputs from "./MainInputs";
 import AdvancedOptions from "./AdvancedOptions";
 import type { CreateUrlPayload } from "./types";
+import { LinkTagsField, useTagsRequired } from "../Tags";
 
 const UrlShorteningForm = () => {
 	const direction = isDocumentRtl() ? "rtl" : "ltr";
 	const [destinationUrl, setDestinationUrl] = useState("");
 	const [alias, setAlias] = useState("");
+	const [domainId, setDomainId] = useState("");
+	const [tagIds, setTagIds] = useState<string[]>([]);
+	const [tagError, setTagError] = useState("");
+	const tagsRequired = useTagsRequired();
 	const [title, setTitle] = useState("");
 	const [error, setError] = useState("");
 	const [success, setSuccess] = useState("");
@@ -110,6 +115,14 @@ const UrlShorteningForm = () => {
 			return;
 		}
 
+		setTagError("");
+		if (tagsRequired && tagIds.length === 0) {
+			setTagError(
+				__("Select at least one tag before creating the link.")
+			);
+			return;
+		}
+
 		const trimmedSocialImageUrl = socialImageUrl.trim();
 		const normalizedSocialImageUrl = trimmedSocialImageUrl
 			? sanitizeUrl(trimmedSocialImageUrl)
@@ -157,6 +170,8 @@ const UrlShorteningForm = () => {
 			const payload: CreateUrlPayload = {
 				destinationUrl: urlWithUtm,
 				alias: alias.replace(/\s+/g, "") || undefined,
+				domain: domainId || undefined,
+				tagIds: tagIds.length ? tagIds : undefined,
 				title: title.trim() || undefined,
 				socialTitle: socialTitle.trim() || undefined,
 				socialDescription: socialDescription.trim() || undefined,
@@ -193,6 +208,7 @@ const UrlShorteningForm = () => {
 			// Reset form
 			setDestinationUrl("");
 			setAlias("");
+			setTagIds([]);
 			setTitle("");
 			setPassword("");
 			setExpirationDate("");
@@ -232,7 +248,19 @@ const UrlShorteningForm = () => {
 					setDestinationUrl={setDestinationUrl}
 					alias={alias}
 					setAlias={setAlias}
+					domainId={domainId}
+					setDomainId={setDomainId}
 					isLoading={isLoading}
+				/>
+
+				<LinkTagsField
+					prominent
+					value={tagIds}
+					onChange={(next) => {
+						setTagIds(next);
+						if (next.length) setTagError("");
+					}}
+					error={tagError}
 				/>
 
 				{/* Advanced Options Toggle */}

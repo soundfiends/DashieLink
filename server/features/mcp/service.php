@@ -380,7 +380,7 @@ class Service {
 			) {
 				$message = $e->getMessage();
 			} else {
-				error_log( sprintf( 'PeakURL MCP tool [%s] internal error: %s', $tool_name, $e->getMessage() ) );
+				error_log( sprintf( 'DASHIE Link MCP tool [%s] internal error: %s', $tool_name, $e->getMessage() ) );
 				$message = 'An internal server error occurred while executing the tool. Please check server logs.';
 			}
 

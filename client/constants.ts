@@ -57,7 +57,7 @@ const appDebug = import.meta.env?.DEV
 /**
  * Canonical product name used throughout the dashboard UI.
  */
-export const PEAKURL_NAME = "PeakURL";
+export const PEAKURL_NAME = "DASHIE Link";
 
 /**
  * Site name shown in UI copy and page titles.

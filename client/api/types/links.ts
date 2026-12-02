@@ -50,8 +50,33 @@ export interface LinkHealth {
 /**
  * Canonical short-link record returned by URL endpoints.
  */
+/** DashieLink: one region targeting rule. */
+export interface GeoRule {
+	/** ISO 3166-1 alpha-2 country code, e.g. AU. */
+	country: string;
+	/** Optional state/region code or name, e.g. VIC. */
+	region?: string;
+	/** Optional city name, e.g. Melbourne. */
+	city?: string;
+	/** Destination for matching visitors. */
+	url: string;
+}
+
+/** DashieLink: a tag attached to a link. */
+export interface LinkTag {
+	id: string;
+	name: string;
+	color: string;
+}
+
 export interface LinkRecord {
 	id: string;
+	/** DashieLink: short domain ID. */
+	domainId?: string | null;
+	/** DashieLink: tags on the link. */
+	tags?: LinkTag[] | null;
+	/** DashieLink: region targeting rules. */
+	geoRules?: GeoRule[] | null;
 	userId?: string | null;
 	destinationUrl: string;
 	alias?: string | null;
@@ -123,6 +148,18 @@ export interface UrlExportResponse {
  */
 export interface UpdateUrlPayload {
 	id: string;
+	/** DashieLink: region targeting rules (replaces existing). */
+	geoRules?: GeoRule[];
+	utmSource?: string;
+	utmMedium?: string;
+	utmCampaign?: string;
+	utmTerm?: string;
+	utmContent?: string;
+	/** DashieLink: replace the link's tags (IDs or names). */
+	tagIds?: string[];
+	/** DashieLink: move the link to another short domain (ID or hostname). */
+	domain?: string;
+	alias?: string;
 	title?: string;
 	status: LinkStatus;
 	destinationUrl?: string;
@@ -141,7 +178,13 @@ export interface UpdateUrlPayload {
  */
 export interface CreateUrlPayload {
 	destinationUrl: string;
+	/** DashieLink: region targeting rules. */
+	geoRules?: GeoRule[];
+	/** DashieLink: tag IDs (or names). */
+	tagIds?: string[];
 	alias?: string;
+	/** DashieLink: short domain ID or hostname (defaults to the user's default). */
+	domain?: string;
 	title?: string;
 	status?: LinkStatus;
 	socialTitle?: string;

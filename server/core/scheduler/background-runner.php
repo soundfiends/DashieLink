@@ -220,7 +220,7 @@ class BackgroundRunner {
 				try {
 					$this->scheduler->run_job( $job_id, true );
 				} catch ( \Throwable $e ) {
-					error_log( sprintf( 'PeakURL BackgroundRunner: targeted job [%s] failed: %s', $job_id, $e->getMessage() ) );
+					error_log( sprintf( 'DASHIE Link BackgroundRunner: targeted job [%s] failed: %s', $job_id, $e->getMessage() ) );
 				}
 			}
 		}
@@ -237,7 +237,7 @@ class BackgroundRunner {
 			try {
 				$this->webhooks_service->process_pending_deliveries();
 			} catch ( \Throwable $e ) {
-				error_log( sprintf( 'PeakURL BackgroundRunner: webhook processing failed: %s', $e->getMessage() ) );
+				error_log( sprintf( 'DASHIE Link BackgroundRunner: webhook processing failed: %s', $e->getMessage() ) );
 			}
 		}
 
@@ -246,7 +246,7 @@ class BackgroundRunner {
 			try {
 				$this->process_due_scheduled_jobs( $force_scheduled_jobs );
 			} catch ( \Throwable $e ) {
-				error_log( sprintf( 'PeakURL BackgroundRunner: scheduled job processing failed: %s', $e->getMessage() ) );
+				error_log( sprintf( 'DASHIE Link BackgroundRunner: scheduled job processing failed: %s', $e->getMessage() ) );
 			}
 		}
 

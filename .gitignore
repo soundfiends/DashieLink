@@ -61,3 +61,7 @@ core/.env
 AGENTS.md
 CONTEXT.md
 CLAUDE.md
+
+# DashieLink: local runtime config (never commit)
+/config.php
+/release/

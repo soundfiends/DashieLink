@@ -450,7 +450,7 @@ export const Sidebar = ({
 								className="dashboard-sidebar-about-link-icon"
 							/>
 							<span className="dashboard-sidebar-about-link-label">
-								{__("About PeakURL")}
+								{__("About DASHIE Link")}
 							</span>
 						</Link>
 						<a
@@ -500,14 +500,14 @@ export const Sidebar = ({
 					aria-expanded={isAboutOpen}
 					className={getSectionToggleClassName(isAboutOpen)}
 					dir={direction}
-					title={isRail ? __("About PeakURL") : undefined}
+					title={isRail ? __("About DASHIE Link") : undefined}
 				>
 					<Info
 						size={18}
 						className={getSectionIconClassName(isAboutOpen)}
 					/>
 					<span className="dashboard-sidebar-section-label">
-						{__("About PeakURL")}
+						{__("About DASHIE Link")}
 					</span>
 					<ChevronDown
 						size={16}

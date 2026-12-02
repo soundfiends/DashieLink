@@ -98,7 +98,7 @@ export function formatAppStatus(
 			description:
 				errorMessage ||
 				status?.lastError ||
-				__("PeakURL could not reach the update manifest."),
+				__("DASHIE Link could not reach the update manifest."),
 		};
 	}
 
@@ -107,15 +107,15 @@ export function formatAppStatus(
 			tone: "info",
 			label: __("Update Available"),
 			title: sprintf(
-				__("PeakURL %s is available"),
+				__("DASHIE Link %s is available"),
 				status?.latestVersion || __("update")
 			),
 			description: status?.canApply
 				? __(
-						"A newer PeakURL version is ready to install when you are ready."
+						"A newer DASHIE Link version is ready to install when you are ready."
 					)
 				: __(
-						"A newer PeakURL version is available, but this install cannot apply it automatically from the dashboard."
+						"A newer DASHIE Link version is available, but this install cannot apply it automatically from the dashboard."
 					),
 		};
 	}
@@ -125,7 +125,7 @@ export function formatAppStatus(
 			tone: "info",
 			label: __("Ahead of release"),
 			title: sprintf(
-				__("PeakURL %s is newer than the published release"),
+				__("DASHIE Link %s is newer than the published release"),
 				status?.currentVersion || __("Unknown")
 			),
 			description: __(
@@ -150,7 +150,7 @@ export function formatAppStatus(
 			tone: "success",
 			label: __("Latest"),
 			title: sprintf(
-				__("PeakURL %s is the latest version"),
+				__("DASHIE Link %s is the latest version"),
 				status?.currentVersion || __("Unknown")
 			),
 			description: status?.canApply
@@ -167,11 +167,11 @@ export function formatAppStatus(
 		tone: "success",
 		label: __("Latest"),
 		title: sprintf(
-			__("PeakURL %s is the latest version"),
+			__("DASHIE Link %s is the latest version"),
 			status?.currentVersion || __("Unknown")
 		),
 		description: __(
-			"This site is already running the latest known PeakURL version."
+			"This site is already running the latest known DASHIE Link version."
 		),
 	};
 }
@@ -189,7 +189,7 @@ export function formatDatabaseStatus(
 			title: __("Database upgrade failed"),
 			description:
 				databaseStatus.lastError ||
-				__("PeakURL could not repair the database schema."),
+				__("DASHIE Link could not repair the database schema."),
 		};
 	}
 
@@ -209,7 +209,7 @@ export function formatDatabaseStatus(
 		label: __("Up to date"),
 		title: __("Database schema is up to date"),
 		description: __(
-			"PeakURL has no outstanding schema repairs for this release."
+			"DASHIE Link has no outstanding schema repairs for this release."
 		),
 	};
 }

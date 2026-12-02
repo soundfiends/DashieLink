@@ -52,6 +52,7 @@ export const DEFAULT_USER_CAPABILITIES: Readonly<UserCapabilities> =
 		manageApiKeys: false,
 		manageIntegrations: false,
 		manageMcp: false,
+		manageTags: false,
 		viewLinks: false,
 		createLinks: false,
 		editLinks: false,
@@ -86,6 +87,7 @@ export function mapApiCapabilities(
 		manageApiKeys: Boolean(apiCapabilities.manage_api_keys),
 		manageIntegrations: Boolean(apiCapabilities.manage_integrations),
 		manageMcp: Boolean(apiCapabilities.manage_mcp),
+		manageTags: Boolean(apiCapabilities.manage_tags),
 		viewLinks: Boolean(apiCapabilities.view_links),
 		createLinks: Boolean(apiCapabilities.create_links),
 		editLinks: Boolean(apiCapabilities.edit_links),
@@ -149,6 +151,9 @@ export function mapUserCapabilitiesToApi(
 	}
 	if (undefined !== capabilities.manageMcp) {
 		apiCapabilitiesPayload.manage_mcp = Boolean(capabilities.manageMcp);
+	}
+	if (undefined !== capabilities.manageTags) {
+		apiCapabilitiesPayload.manage_tags = Boolean(capabilities.manageTags);
 	}
 	if (undefined !== capabilities.viewLinks) {
 		apiCapabilitiesPayload.view_links = Boolean(capabilities.viewLinks);

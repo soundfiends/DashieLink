@@ -424,7 +424,7 @@ class SocialPreview {
 
 		if ( $width <= 0 || $height <= 0 ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not read the social preview image dimensions.', 'peakurl' ),
+				__( 'DASHIE Link could not read the social preview image dimensions.', 'peakurl' ),
 			);
 		}
 
@@ -436,20 +436,20 @@ class SocialPreview {
 
 		if ( ! File::mkdir_p( $directory_path, 0755 ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not create the social preview uploads directory.', 'peakurl' ),
+				__( 'DASHIE Link could not create the social preview uploads directory.', 'peakurl' ),
 			);
 		}
 
 		if ( ! move_uploaded_file( $tmp_path, $temp_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not store the uploaded social preview image.', 'peakurl' ),
+				__( 'DASHIE Link could not store the uploaded social preview image.', 'peakurl' ),
 			);
 		}
 
 		if ( ! File::move( $temp_path, $final_path, true ) ) {
 			File::delete( $temp_path, true );
 			throw new \RuntimeException(
-				__( 'PeakURL could not activate the uploaded social preview image.', 'peakurl' ),
+				__( 'DASHIE Link could not activate the uploaded social preview image.', 'peakurl' ),
 			);
 		}
 
@@ -485,7 +485,7 @@ class SocialPreview {
 
 		if ( '' === $tmp_path || ! is_uploaded_file( $tmp_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not verify the uploaded social preview image.', 'peakurl' ),
+				__( 'DASHIE Link could not verify the uploaded social preview image.', 'peakurl' ),
 			);
 		}
 	}
@@ -565,7 +565,7 @@ class SocialPreview {
 			return __( 'A PHP extension stopped the social preview image upload.', 'peakurl' );
 		}
 
-		return __( 'PeakURL could not upload the social preview image.', 'peakurl' );
+		return __( 'DASHIE Link could not upload the social preview image.', 'peakurl' );
 	}
 
 	/**

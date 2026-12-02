@@ -112,7 +112,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 					'imageUrl'    => 'https://peakurl.dev/uploads/original.png',
 					'url'         => 'https://peakurl.dev/test-link',
 					'destination' => 'https://example.com/target',
-					'siteName'    => 'PeakURL',
+					'siteName'    => 'DASHIE Link',
 				),
 				$preview_overrides
 			),
@@ -214,7 +214,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 		$this->assertStringContainsString( '<title>Original Title</title>', $body );
 		$this->assertStringContainsString( '<meta property="og:title" content="Original Title">', $body );
 		$this->assertStringContainsString( '<meta property="og:description" content="Original Description">', $body );
-		$this->assertStringContainsString( '<meta property="og:site_name" content="PeakURL">', $body );
+		$this->assertStringContainsString( '<meta property="og:site_name" content="DASHIE Link">', $body );
 	}
 
 	/**
@@ -231,7 +231,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 			'object return'           => array( new stdClass() ),
 			'nested array for title'  => array( array( 'title' => array( 'bad' ) ) ),
 			'boolean for description' => array( array( 'description' => true ) ),
-			'array for siteName'      => array( array( 'siteName' => array( 'PeakURL' ) ) ),
+			'array for siteName'      => array( array( 'siteName' => array( 'DASHIE Link' ) ) ),
 			'array for imageUrl'      => array( array( 'imageUrl' => array( 'https://example.com' ) ) ),
 		);
 	}
@@ -526,7 +526,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 			'imageUrl'    => 'https://peakurl.dev/uploads/preview.png',
 			'url'         => 'https://peakurl.dev/secret_alias',
 			'destination' => 'https://confidential-internal.corp/admin/payroll',
-			'siteName'    => 'PeakURL',
+			'siteName'    => 'DASHIE Link',
 		);
 
 		$this->links_service->method( 'get_link_social_preview' )->willReturn(
@@ -602,7 +602,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 		$this->assertStringContainsString( '<title>Original Title</title>', $body );
 		$this->assertStringContainsString( '<meta property="og:title" content="Original Title">', $body );
 		$this->assertStringContainsString( '<meta property="og:description" content="Original Description">', $body );
-		$this->assertStringContainsString( '<meta property="og:site_name" content="PeakURL">', $body );
+		$this->assertStringContainsString( '<meta property="og:site_name" content="DASHIE Link">', $body );
 		$this->assertStringContainsString( '<meta property="og:image" content="https://peakurl.dev/uploads/original.png">', $body );
 	}
 
@@ -741,7 +741,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 		$response = $this->controller->redirect( $this->create_crawler_request() );
 		$body     = (string) $response['body'];
 
-		$this->assertStringContainsString( '<meta property="og:site_name" content="PeakURL">', $body );
+		$this->assertStringContainsString( '<meta property="og:site_name" content="DASHIE Link">', $body );
 	}
 
 	public function test_existing_preview_html_remains_strictly_identical_without_filters(): void {
@@ -764,7 +764,7 @@ class LinkSocialMetadataFilterTest extends TestCase {
 <meta name="robots" content="noindex, max-image-preview:large">{$generator_line}
 <link rel="canonical" href="https://peakurl.dev/test-link">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PeakURL">
+<meta property="og:site_name" content="DASHIE Link">
 <meta property="og:title" content="Original Title">
 <meta property="og:description" content="Original Description">
 <meta property="og:url" content="https://peakurl.dev/test-link">

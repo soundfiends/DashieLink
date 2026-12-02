@@ -121,7 +121,7 @@ export function McpConnectedClients({
 					</div>
 					<p className="mcp-clients-subtitle">
 						{__(
-							"AI clients and IDE extensions authorized to access PeakURL via OAuth 2.0 PKCE."
+							"AI clients and IDE extensions authorized to access DASHIE Link via OAuth 2.0 PKCE."
 						)}
 					</p>
 				</div>
@@ -323,7 +323,7 @@ export function McpConnectedClients({
 				description={sprintf(
 					/* translators: %s: client name */
 					__(
-						"Are you sure you want to revoke authorization for '%s'? The client will immediately lose access to PeakURL until re-authorized."
+						"Are you sure you want to revoke authorization for '%s'? The client will immediately lose access to DASHIE Link until re-authorized."
 					),
 					connectionToRevoke?.clientName || ""
 				)}

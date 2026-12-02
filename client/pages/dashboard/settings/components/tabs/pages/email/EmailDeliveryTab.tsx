@@ -252,7 +252,7 @@ function EmailDeliveryTab({
 										fromName: event.target.value,
 									}))
 								}
-								placeholder={status?.fromName || __("PeakURL")}
+								placeholder={status?.fromName || __("DASHIE Link")}
 							/>
 							<Input
 								label={__("From Email")}
@@ -403,7 +403,7 @@ function EmailDeliveryTab({
 														""
 												)
 											: __(
-													"PeakURL stores this password encrypted in the database."
+													"DASHIE Link stores this password encrypted in the database."
 												)
 									}
 									required={!status?.smtpPasswordConfigured}

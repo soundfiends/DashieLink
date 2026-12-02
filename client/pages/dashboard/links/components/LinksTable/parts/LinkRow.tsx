@@ -9,13 +9,15 @@ import {
 	Lock,
 	Clock,
 	RefreshCw,
+	MapPin,
 } from "lucide-react";
 
-import { __, sprintf } from "@/i18n";
+import { __, _n, sprintf } from "@/i18n";
 import { formatLocalizedDateTime, formatRelativeTime } from "@/shared/dates";
 import {
 	getLinkDisplayTitle,
 	getLinkExpirationState,
+	getLinkHost,
 	sanitizeUrl,
 } from "@/shared/links";
 
@@ -24,6 +26,8 @@ import {
 	getHealthStatusDisplay,
 } from "../../health-status";
 import type { LinkRowProps } from "../types";
+import { useShortDomains } from "../../DomainSelect";
+import { TagList } from "../../Tags";
 
 function LinkRow({
 	link,
@@ -106,6 +110,9 @@ function LinkRow({
 
 	const title = getLinkDisplayTitle(link.title, __("Untitled Link"));
 	const shortCode = `/${link.alias || link.shortCode || ""}`;
+	/* DashieLink: show which short domain the link lives on. */
+	const { domains } = useShortDomains();
+	const linkHost = domains.length > 1 ? getLinkHost(link) : "";
 	const destination = sanitizeUrl(link.destinationUrl);
 	const health = link.health;
 	const healthStatus = health?.status;
@@ -152,7 +159,7 @@ function LinkRow({
 				<div className="links-row-link">
 					<code
 						className="links-row-short-link links-short-url preserve-ltr-value"
-						title={shortCode}
+						title={linkHost ? `${linkHost}${shortCode}` : shortCode}
 					>
 						{shortCode}
 					</code>
@@ -176,11 +183,35 @@ function LinkRow({
 						)}
 					</button>
 				</div>
+				{linkHost ? (
+					<div className="links-row-domain" dir="ltr">
+						{linkHost}
+					</div>
+				) : null}
 			</td>
 			<td className="links-row-cell">
 				<div className="links-row-title" title={title}>
 					{title}
 				</div>
+				<TagList tags={link.tags} />
+				{link.geoRules?.length ? (
+					<span
+						className="links-row-geo"
+						title={link.geoRules
+							.map((rule) =>
+								[rule.city, rule.region, rule.country]
+									.filter(Boolean)
+									.join(", ")
+							)
+							.join(" · ")}
+					>
+						<MapPin size={11} />
+						{sprintf(
+							_n("%d region", "%d regions", link.geoRules.length),
+							link.geoRules.length
+						)}
+					</span>
+				) : null}
 			</td>
 			<td className="links-row-cell">
 				<div className="links-row-destination">

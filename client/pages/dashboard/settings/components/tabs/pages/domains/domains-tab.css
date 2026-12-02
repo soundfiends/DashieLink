@@ -1,0 +1,46 @@
+@layer components {
+	.settings-domains {
+		@apply space-y-5;
+	}
+
+	.settings-domains-list {
+		@apply flex flex-col divide-y divide-stroke rounded-lg border border-stroke;
+	}
+
+	.settings-domains-item {
+		@apply flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between;
+	}
+
+	.settings-domains-info {
+		@apply min-w-0 space-y-1;
+	}
+
+	.settings-domains-name {
+		@apply flex flex-wrap items-center gap-2 font-medium text-heading;
+	}
+
+	.settings-domains-badge {
+		@apply inline-flex items-center gap-1 rounded-full bg-selected px-2 py-0.5 text-xs font-medium text-accent;
+	}
+
+	.settings-domains-meta {
+		@apply break-all text-xs text-text-muted;
+	}
+
+	.settings-domains-actions {
+		@apply flex flex-wrap items-center justify-end gap-2;
+	}
+
+	.settings-domains-form,
+	.settings-domains-edit {
+		@apply grid w-full gap-4 sm:grid-cols-2;
+	}
+
+	.settings-domains-edit .settings-domains-actions {
+		@apply sm:col-span-2;
+	}
+
+	.settings-domains-empty {
+		@apply text-sm text-text-muted;
+	}
+}

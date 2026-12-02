@@ -193,7 +193,7 @@ class Validator {
 
 		if ( false === $hash ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not hash the protected-link password.', 'peakurl' ),
+				__( 'DASHIE Link could not hash the protected-link password.', 'peakurl' ),
 			);
 		}
 

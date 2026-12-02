@@ -397,7 +397,7 @@ class Controller extends BaseController {
 			"\n",
 			array_merge(
 				array(
-					__( 'PeakURL Backup Codes', 'peakurl' ),
+					__( 'DASHIE Link Backup Codes', 'peakurl' ),
 					__( 'Keep these codes safe. Each code can be used once.', 'peakurl' ),
 					'',
 				),

@@ -391,7 +391,7 @@ class Service {
 			$this->notifications->send_password_changed( $user );
 		} catch ( \Throwable $exception ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL password_changed notification error: %s', get_class( $exception ) ) );
+			\error_log( sprintf( 'DASHIE Link password_changed notification error: %s', get_class( $exception ) ) );
 		}
 	}
 
@@ -463,7 +463,7 @@ class Service {
 			\do_action( 'user_register', $this->format_user( $user ), $request );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL user_register observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link user_register observer error: %s', get_class( $e ) ) );
 		}
 
 		if ( null !== $this->webhooks_service && $user ) {
@@ -580,7 +580,7 @@ class Service {
 			\do_action( 'user_email_verified', $payload );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL user_email_verified observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link user_email_verified observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -791,7 +791,7 @@ class Service {
 			\do_action( 'logout', $this->format_user( $user ), $request );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL logout observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link logout observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -837,7 +837,7 @@ class Service {
 			} catch ( \Throwable $exception ) {
 				// Delivery errors must not change the public response for existing accounts.
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL password reset email failed: %s', get_class( $exception ) ) );
+				\error_log( sprintf( 'DASHIE Link password reset email failed: %s', get_class( $exception ) ) );
 			}
 		}
 	}
@@ -951,7 +951,7 @@ class Service {
 			\do_action( 'password_reset', $this->format_user( $user ) );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL password_reset observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link password_reset observer error: %s', get_class( $e ) ) );
 		}
 
 		$this->notify_password_changed( $user, 'reset', $now );
@@ -1119,7 +1119,7 @@ class Service {
 			\do_action( 'api_key_created', $payload, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL api_key_created observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link api_key_created observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -1163,7 +1163,7 @@ class Service {
 			\do_action( 'api_key_revoked', $payload, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL api_key_revoked observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link api_key_revoked observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -1225,7 +1225,7 @@ class Service {
 
 		$label       = ! empty( $user['email'] ) ? $user['email'] : $user['username'];
 		$otpauth_url = $this->totp->get_otpauth_url(
-			'PeakURL',
+			'DASHIE Link',
 			(string) $label,
 			$secret,
 		);
@@ -1465,7 +1465,7 @@ class Service {
 
 		if ( ! $current_session ) {
 			throw new ApiException(
-				__( 'PeakURL could not identify the current session.', 'peakurl' ),
+				__( 'DASHIE Link could not identify the current session.', 'peakurl' ),
 				422,
 			);
 		}
@@ -1993,7 +1993,7 @@ class Service {
 			\do_action( 'session_created', $payload );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL session_created observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link session_created observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2021,7 +2021,7 @@ class Service {
 			\do_action( 'session_revoked', $session, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL session_revoked observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link session_revoked observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2047,7 +2047,7 @@ class Service {
 			\do_action( 'sessions_revoked', $summary );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL sessions_revoked observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link sessions_revoked observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2073,7 +2073,7 @@ class Service {
 			\do_action( 'sessions_pruned', $summary );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL sessions_pruned observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link sessions_pruned observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2107,7 +2107,7 @@ class Service {
 			\do_action( 'two_factor_enabled', $payload );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL two_factor_enabled observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link two_factor_enabled observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2141,7 +2141,7 @@ class Service {
 			\do_action( 'two_factor_disabled', $payload );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL two_factor_disabled observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link two_factor_disabled observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2179,7 +2179,7 @@ class Service {
 			\do_action( 'two_factor_backup_codes_regenerated', $summary );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL two_factor_backup_codes_regenerated observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link two_factor_backup_codes_regenerated observer error: %s', get_class( $e ) ) );
 		}
 	}
 
@@ -2225,7 +2225,7 @@ class Service {
 			\do_action( 'password_changed', $payload, $context );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL password_changed observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link password_changed observer error: %s', get_class( $e ) ) );
 		}
 	}
 

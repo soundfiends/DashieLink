@@ -232,7 +232,7 @@ class ValidatorTest extends TestCase {
 	}
 
 	public function test_normalize_title_multibyte_utf8_truncation(): void {
-		$multibyte_title = str_repeat( '🚀PeakURL測試', 30 ); // 10 chars * 30 = 300 chars
+		$multibyte_title = str_repeat( '🚀DASHIE Link測試', 30 ); // 10 chars * 30 = 300 chars
 		$normalized      = $this->validator->normalize_title( $multibyte_title );
 
 		$this->assertSame( 191, mb_strlen( $normalized, 'UTF-8' ) );

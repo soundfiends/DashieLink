@@ -32,7 +32,7 @@ class LinksPublicGeneratorTagTest extends TestCase {
 		$this->assertSame( 404, $response['status'] );
 		$this->assertSame( 'text/html; charset=utf-8', $response['headers']['Content-Type'] );
 		$this->assertSame( 1, substr_count( (string) $response['body'], '<meta name="generator"' ) );
-		$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', (string) $response['body'] );
+		$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', (string) $response['body'] );
 	}
 
 	public function test_expired_link_410_html_contains_generator_tag(): void {
@@ -50,7 +50,7 @@ class LinksPublicGeneratorTagTest extends TestCase {
 		$this->assertSame( 410, $response['status'] );
 		$this->assertSame( 'text/html; charset=utf-8', $response['headers']['Content-Type'] );
 		$this->assertSame( 1, substr_count( (string) $response['body'], '<meta name="generator"' ) );
-		$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', (string) $response['body'] );
+		$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', (string) $response['body'] );
 	}
 
 	public function test_password_protected_link_html_contains_generator_tag(): void {
@@ -69,7 +69,7 @@ class LinksPublicGeneratorTagTest extends TestCase {
 		$this->assertSame( 200, $response['status'] );
 		$this->assertSame( 'text/html; charset=utf-8', $response['headers']['Content-Type'] );
 		$this->assertSame( 1, substr_count( (string) $response['body'], '<meta name="generator"' ) );
-		$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', (string) $response['body'] );
+		$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', (string) $response['body'] );
 	}
 
 	public function test_social_preview_html_contains_generator_tag(): void {
@@ -79,7 +79,7 @@ class LinksPublicGeneratorTagTest extends TestCase {
 				'preview' => array(
 					'title'       => 'Test Preview Title',
 					'description' => 'Test Preview Description',
-					'siteName'    => 'PeakURL',
+					'siteName'    => 'DASHIE Link',
 					'url'         => 'https://peakurl.dev/preview-link',
 				),
 			)
@@ -94,6 +94,6 @@ class LinksPublicGeneratorTagTest extends TestCase {
 		$this->assertSame( 200, $response['status'] );
 		$this->assertSame( 'text/html; charset=utf-8', $response['headers']['Content-Type'] );
 		$this->assertSame( 1, substr_count( (string) $response['body'], '<meta name="generator"' ) );
-		$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', (string) $response['body'] );
+		$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', (string) $response['body'] );
 	}
 }

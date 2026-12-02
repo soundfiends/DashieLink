@@ -19,6 +19,35 @@ import SampleData from "./SampleData";
 import type { ImportResult } from "../types";
 import type { FileUploadProps, ImportRecord } from "./types";
 
+/**
+ * DashieLink: split a "tag1, tag2" (or "tag1|tag2") cell into tag names.
+ */
+const splitTagList = (value: string): string[] =>
+	value
+		.split(/[,|;]/)
+		.map((tag) => tag.trim())
+		.filter(Boolean);
+
+/**
+ * DashieLink: split a full short link ("https://go.brand.com/promo") into
+ * its domain and alias so Dub exports can be imported as-is.
+ */
+const splitShortLink = (
+	value: string
+): { domain: string; alias: string } | null => {
+	try {
+		const url = new URL(
+			/^https?:\/\//i.test(value) ? value : `https://${value}`
+		);
+		const alias = decodeURIComponent(
+			url.pathname.replace(/^\/+|\/+$/g, "")
+		);
+		return url.hostname ? { domain: url.hostname, alias } : null;
+	} catch {
+		return null;
+	}
+};
+
 const FileUpload = ({
 	importStatus,
 	setImportStatus,
@@ -68,7 +97,21 @@ const FileUpload = ({
 								return null;
 							}
 
-							const alias = String(item.alias || "").trim();
+							const alias = String(
+								item.alias || item.key || ""
+							).trim();
+							const domain =
+								String(
+									("object" === typeof item.domain &&
+									item.domain !== null
+										? (
+												item.domain as Record<
+													string,
+													unknown
+												>
+											).hostname
+										: item.domain) || ""
+								).trim() || undefined;
 							const title =
 								String(item.title || "").trim() || undefined;
 							const password =
@@ -125,9 +168,37 @@ const FileUpload = ({
 								String(item.utmContent || "").trim() ||
 								undefined;
 
+							const tags = Array.isArray(item.tags)
+								? (item.tags as unknown[])
+										.map((tag) =>
+											"object" === typeof tag &&
+											tag !== null
+												? String(
+														(
+															tag as Record<
+																string,
+																unknown
+															>
+														).name ||
+															(
+																tag as Record<
+																	string,
+																	unknown
+																>
+															).id ||
+															""
+													)
+												: String(tag)
+										)
+										.map((tag) => tag.trim())
+										.filter(Boolean)
+								: splitTagList(String(item.tags || ""));
+
 							return {
 								destinationUrl,
 								alias: alias || undefined,
+								domain,
+								tags: tags.length ? tags : undefined,
 								title,
 								password,
 								expiresAt,
@@ -187,10 +258,29 @@ const FileUpload = ({
 				const value = values[index]?.trim();
 
 				if (value) {
-					if (header === "destinationurl") {
+					if (
+						header === "destinationurl" ||
+						header === "url" ||
+						header === "longurl"
+					) {
 						entry.destinationUrl = value;
-					} else if (header === "alias") {
+					} else if (header === "alias" || header === "key") {
 						entry.alias = value;
+					} else if (header === "domain") {
+						entry.domain = value;
+					} else if (header === "tags" || header === "tag") {
+						entry.tags = splitTagList(value);
+					} else if (
+						header === "shortlink" ||
+						header === "shorturl" ||
+						header === "link"
+					) {
+						/* Dub export: "Short link" holds domain + key. */
+						const parsed = splitShortLink(value);
+						if (parsed) {
+							entry.domain = entry.domain || parsed.domain;
+							entry.alias = entry.alias || parsed.alias;
+						}
 					} else if (header === "title") {
 						entry.title = value;
 					} else if (header === "password") {
@@ -256,6 +346,8 @@ const FileUpload = ({
 				data.push({
 					destinationUrl,
 					alias: alias || undefined,
+					domain: getVal("domain"),
+					tags: splitTagList(getVal("tags") || ""),
 					title: getVal("title"),
 					password: getVal("password"),
 					expiresAt: getVal("expiresAt"),

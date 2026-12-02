@@ -129,7 +129,7 @@ function ApiTab({
 						</p>
 						<p className="settings-notice-text">
 							{__(
-								"PeakURL only shows the full token once, at creation time. Store it in a password manager or secret store, and revoke it immediately if you think it has been exposed."
+								"DASHIE Link only shows the full token once, at creation time. Store it in a password manager or secret store, and revoke it immediately if you think it has been exposed."
 							)}
 						</p>
 					</div>

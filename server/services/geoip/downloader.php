@@ -149,7 +149,7 @@ class Downloader {
 
 			if ( null === $source_path ) {
 				throw new \RuntimeException(
-					__( 'PeakURL downloaded the GeoLite2 archive, but it did not contain GeoLite2-City.mmdb.', 'peakurl' ),
+					__( 'DASHIE Link downloaded the GeoLite2 archive, but it did not contain GeoLite2-City.mmdb.', 'peakurl' ),
 				);
 			}
 

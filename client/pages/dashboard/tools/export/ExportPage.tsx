@@ -59,7 +59,7 @@ function ExportPage() {
 			id: "csv",
 			title: __("CSV Export"),
 			description: __(
-				"Download a spreadsheet-friendly file that can also be imported back into PeakURL later."
+				"Download a spreadsheet-friendly file that can also be imported back into DASHIE Link later."
 			),
 			formatLabel: __("Comma-separated values (.csv)"),
 		},
@@ -110,7 +110,7 @@ function ExportPage() {
 				__("Export failed"),
 				getErrorMessage(
 					error,
-					__("PeakURL could not prepare the export right now.")
+					__("DASHIE Link could not prepare the export right now.")
 				)
 			);
 		} finally {

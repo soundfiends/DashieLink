@@ -124,3 +124,35 @@ export {
 	useTestWebhookMutation,
 	useUpdateWebhookMutation,
 } from "./webhook";
+
+// DashieLink: short domains.
+export { domainsApi } from "./domains";
+export {
+	useGetDomainsQuery,
+	useCreateDomainMutation,
+	useUpdateDomainMutation,
+	useDeleteDomainMutation,
+	useGetUserDomainsQuery,
+	useSetUserDomainsMutation,
+} from "./domains";
+export type {
+	ShortDomain,
+	DomainsList,
+	UserDomains,
+	SaveDomainPayload,
+} from "./domains";
+
+// DashieLink: link tags.
+export { linkTagsApi } from "./linkTags";
+export {
+	useGetLinkTagsQuery,
+	useCreateLinkTagMutation,
+	useUpdateLinkTagMutation,
+	useDeleteLinkTagMutation,
+	useUpdateLinkTagSettingsMutation,
+} from "./linkTags";
+export type { ManagedTag, TagsList, SaveTagPayload } from "./linkTags";
+
+// DashieLink: link builder.
+export { linkBuilderApi, useFetchLinkMetadataMutation } from "./linkBuilder";
+export type { LinkMetadata } from "./linkBuilder";

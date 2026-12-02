@@ -3,6 +3,8 @@ import { Link2, MousePointerClick } from "lucide-react";
 import { PageSizeControl, Select, type SelectOption } from "@/components";
 import { __, sprintf } from "@/i18n";
 import { formatCount } from "@/shared/formatting";
+import { useShortDomains } from "../DomainSelect";
+import { useGetLinkTagsQuery } from "@/state/slices/api";
 
 import type {
 	LinksSortBy,
@@ -26,7 +28,35 @@ const TableFooter = ({
 	expiredCount = 0,
 	canViewAnalytics = true,
 	isAdmin = false,
+	domainFilter = "",
+	setDomainFilter,
+	tagFilter = "",
+	setTagFilter,
 }: TableFooterProps) => {
+	const { data: tagData } = useGetLinkTagsQuery();
+	const tagOptions: SelectOption<string>[] = [
+		{ value: "", label: __("Tag: All") },
+		...(tagData?.items ?? []).map((tag) => ({
+			value: tag.id,
+			label: (
+				<span className="inline-flex items-center gap-2">
+					<span
+						className={`tag-picker-dot tag-color-${tag.color}`}
+						aria-hidden="true"
+					/>
+					{tag.name}
+				</span>
+			),
+		})),
+	];
+	const { domains } = useShortDomains();
+	const domainOptions: SelectOption<string>[] = [
+		{ value: "", label: __("Domain: All") },
+		...domains.map((domain) => ({
+			value: domain.id,
+			label: domain.hostname,
+		})),
+	];
 	const statusOptions: SelectOption<LinksStatusFilter>[] = [
 		{ value: "all", label: __("Status: All") },
 		{ value: "active", label: __("Status: Active") },
@@ -108,6 +138,28 @@ const TableFooter = ({
 					role="group"
 					aria-label={__("Link filters")}
 				>
+					{setTagFilter && (tagData?.items?.length ?? 0) > 0 && (
+						<Select
+							value={tagFilter}
+							onChange={setTagFilter}
+							options={tagOptions}
+							className="links-table-footer-select-wide"
+							ariaLabel={__("Filter links by tag")}
+							buttonClassName="form-control-compact"
+						/>
+					)}
+
+					{setDomainFilter && domains.length > 1 && (
+						<Select
+							value={domainFilter}
+							onChange={setDomainFilter}
+							options={domainOptions}
+							className="links-table-footer-select-wide"
+							ariaLabel={__("Filter links by domain")}
+							buttonClassName="form-control-compact"
+						/>
+					)}
+
 					{setStatusFilter && (
 						<Select
 							value={statusFilter}

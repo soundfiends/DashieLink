@@ -45,6 +45,10 @@ class SchemaSpecs {
 			'cron_runs',
 			'webhook_deliveries',
 			'link_health',
+			'domains',
+			'user_domains',
+			'tags',
+			'url_tags',
 		);
 	}
 
@@ -181,6 +185,14 @@ class SchemaSpecs {
 				),
 			),
 			'urls'               => array(
+				array(
+					'name'       => 'domain_id',
+					'definition' => "VARCHAR(40) NOT NULL DEFAULT ''",
+				),
+				array(
+					'name'       => 'geo_rules',
+					'definition' => 'TEXT DEFAULT NULL',
+				),
 				array(
 					'name'       => 'title',
 					'definition' => 'VARCHAR(191) DEFAULT NULL',
@@ -600,6 +612,16 @@ class SchemaSpecs {
 			),
 			'urls'               => array(
 				array(
+					'name'    => 'uniq_urls_domain_short_code',
+					'type'    => 'unique',
+					'columns' => '(domain_id, short_code)',
+				),
+				array(
+					'name'    => 'uniq_urls_domain_alias',
+					'type'    => 'unique',
+					'columns' => '(domain_id, alias)',
+				),
+				array(
 					'name'    => 'idx_urls_user_status_created',
 					'type'    => 'index',
 					'columns' => '(user_id, status, created_at)',
@@ -790,6 +812,26 @@ class SchemaSpecs {
 				array(
 					'name'       => 'fk_webhooks_user_id',
 					'definition' => 'FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE',
+				),
+			),
+			'url_tags'           => array(
+				array(
+					'name'       => 'fk_url_tags_url_id',
+					'definition' => 'FOREIGN KEY (url_id) REFERENCES urls (id) ON DELETE CASCADE',
+				),
+				array(
+					'name'       => 'fk_url_tags_tag_id',
+					'definition' => 'FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE',
+				),
+			),
+			'user_domains'       => array(
+				array(
+					'name'       => 'fk_user_domains_user_id',
+					'definition' => 'FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE',
+				),
+				array(
+					'name'       => 'fk_user_domains_domain_id',
+					'definition' => 'FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE',
 				),
 			),
 			'cron_runs'          => array(

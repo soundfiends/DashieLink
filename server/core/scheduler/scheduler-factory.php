@@ -135,7 +135,7 @@ class SchedulerFactory {
 		$registry->register(
 			new JobDefinition(
 				'peakurl_version_check',
-				'PeakURL Version Check',
+				'DASHIE Link Version Check',
 				43200,
 				new VersionCheckJob( $settings_api, $update_manager )
 			)

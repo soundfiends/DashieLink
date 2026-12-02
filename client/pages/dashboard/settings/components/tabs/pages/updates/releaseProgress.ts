@@ -80,15 +80,15 @@ export function createReleaseInstallProgress(
 		title: formatReleaseInstallTitle(action),
 		description:
 			stage === "preparing"
-				? __("PeakURL is getting everything ready.")
+				? __("DASHIE Link is getting everything ready.")
 				: stage === "downloading"
-					? __("PeakURL is downloading the update.")
+					? __("DASHIE Link is downloading the update.")
 					: stage === "installing"
 						? __(
-								"PeakURL is applying the included files and content updates."
+								"DASHIE Link is applying the included files and content updates."
 							)
 						: __(
-								"PeakURL is finishing up and getting the dashboard ready."
+								"DASHIE Link is finishing up and getting the dashboard ready."
 							),
 		steps: releaseInstallStageOrder.map((step, index) => ({
 			id: step,
@@ -117,8 +117,8 @@ export function createCompletedReleaseInstallProgress(
 		description: appliedVersion
 			? sprintf(
 					isReinstall
-						? __("PeakURL %s has been reinstalled.")
-						: __("PeakURL %s is now installed."),
+						? __("DASHIE Link %s has been reinstalled.")
+						: __("DASHIE Link %s is now installed."),
 					appliedVersion
 				)
 			: isReinstall

@@ -23,7 +23,7 @@ class LandingPageGeneratorTagTest extends TestCase {
 			$html = \get_landing_page_html( $temp_file );
 
 			$this->assertSame( 1, substr_count( $html, '<meta name="generator"' ) );
-			$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', $html );
+			$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', $html );
 		} finally {
 			if ( file_exists( $temp_file ) ) {
 				unlink( $temp_file );
@@ -32,7 +32,7 @@ class LandingPageGeneratorTagTest extends TestCase {
 	}
 
 	public function test_landing_page_html_deduplicates_existing_generator_tag(): void {
-		$template  = "<!doctype html>\n<html>\n<head>\n<meta name=\"generator\" content=\"PeakURL Old-Version\">\n<title>Test</title>\n</head>\n<body>Hello</body>\n</html>";
+		$template  = "<!doctype html>\n<html>\n<head>\n<meta name=\"generator\" content=\"DASHIE Link Old-Version\">\n<title>Test</title>\n</head>\n<body>Hello</body>\n</html>";
 		$temp_file = tempnam( sys_get_temp_dir(), 'landing_test_' );
 		$this->assertNotFalse( $temp_file );
 
@@ -42,7 +42,7 @@ class LandingPageGeneratorTagTest extends TestCase {
 
 			$this->assertSame( 1, substr_count( $html, '<meta name="generator"' ) );
 			$this->assertStringNotContainsString( 'Old-Version', $html );
-			$this->assertMatchesRegularExpression( '/<meta name="generator" content="PeakURL [^"]+">/', $html );
+			$this->assertMatchesRegularExpression( '/<meta name="generator" content="DASHIE Link [^"]+">/', $html );
 		} finally {
 			if ( file_exists( $temp_file ) ) {
 				unlink( $temp_file );

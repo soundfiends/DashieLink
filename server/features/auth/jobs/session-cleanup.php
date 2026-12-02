@@ -109,7 +109,7 @@ class SessionCleanupJob implements JobHandlerInterface {
 					);
 				} catch ( \Throwable $e ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					\error_log( sprintf( 'PeakURL sessions_pruned observer error: %s', get_class( $e ) ) );
+					\error_log( sprintf( 'DASHIE Link sessions_pruned observer error: %s', get_class( $e ) ) );
 				}
 			}
 		}

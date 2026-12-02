@@ -3,6 +3,7 @@ import { Link as LinkIcon, Tag, Scissors } from "lucide-react";
 import { Button, Input } from "@/components";
 import { __ } from "@/i18n";
 
+import DomainSelect from "../DomainSelect";
 import type { MainInputsProps } from "../types";
 
 const MainInputs = ({
@@ -10,6 +11,8 @@ const MainInputs = ({
 	setDestinationUrl,
 	alias,
 	setAlias,
+	domainId,
+	setDomainId,
 	isLoading,
 }: MainInputsProps) => {
 	return (
@@ -37,18 +40,21 @@ const MainInputs = ({
 				<label htmlFor="alias" className="links-form-field-label">
 					{__("Alias (Optional)")}
 				</label>
-				<Input
-					type="text"
-					id="alias"
-					valueDirection="ltr"
-					value={alias}
-					onChange={(e) => setAlias(e.target.value)}
-					placeholder={__("Alias (optional)")}
-					icon={Tag}
-					autoCapitalize="off"
-					spellCheck={false}
-					className="links-form-main-input"
-				/>
+				<div className="links-alias-with-domain">
+					<DomainSelect value={domainId} onChange={setDomainId} />
+					<Input
+						type="text"
+						id="alias"
+						valueDirection="ltr"
+						value={alias}
+						onChange={(e) => setAlias(e.target.value)}
+						placeholder={__("Alias (optional)")}
+						icon={Tag}
+						autoCapitalize="off"
+						spellCheck={false}
+						className="links-form-main-input"
+					/>
+				</div>
 			</div>
 
 			<Button

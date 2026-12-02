@@ -94,7 +94,7 @@ class Constants {
 	public const string SETTING_MCP_AUTH_TRANSACTIONS = 'mcp_auth_transactions_json';
 
 	/** Server display name reported during protocol handshake. */
-	public const string SERVER_NAME = 'PeakURL MCP Server';
+	public const string SERVER_NAME = 'DASHIE Link MCP Server';
 
 	/** Default public OAuth client registrations for cloud connectors. */
 	public const array DEFAULT_CLIENTS = array(

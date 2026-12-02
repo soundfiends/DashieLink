@@ -216,9 +216,9 @@ class UpdateLifecycleTest extends TestCase {
 		);
 
 		// Seed initial release files on disk (simulating 1.7.0 installation).
-		file_put_contents( $this->temp_app_dir . '/index.php', '<?php // PeakURL 1.7.0 index' );
+		file_put_contents( $this->temp_app_dir . '/index.php', '<?php // DASHIE Link 1.7.0 index' );
 		mkdir( $this->temp_app_dir . '/core', 0755, true );
-		file_put_contents( $this->temp_app_dir . '/core/release-1.7.0.php', '<?php // PeakURL 1.7.0 file' );
+		file_put_contents( $this->temp_app_dir . '/core/release-1.7.0.php', '<?php // DASHIE Link 1.7.0 file' );
 
 		// Seed persistent content in content/.
 		mkdir( $this->temp_app_dir . '/content/uploads', 0755, true );
@@ -242,7 +242,7 @@ class UpdateLifecycleTest extends TestCase {
 		$this->assertTrue( $zip->open( $zip_path, ZipArchive::CREATE | ZipArchive::OVERWRITE ) );
 		$zip->addFromString( 'index.php', $index_content );
 		$zip->addFromString( 'core/release-1.7.1.php', $core_content );
-		$zip->addFromString( 'content/languages/en.json', '{"welcome": "PeakURL 1.7.1"}' );
+		$zip->addFromString( 'content/languages/en.json', '{"welcome": "DASHIE Link 1.7.1"}' );
 
 		$schema = $schema_content ?? (string) file_get_contents( $this->original_environment->get_database_schema_path() );
 		$zip->addFromString( 'database/schema.sql', $schema );
@@ -290,8 +290,8 @@ class UpdateLifecycleTest extends TestCase {
 		$zip_file = $this->temp_app_dir . '/package_1.7.1.zip';
 		$checksum = $this->create_package_fixture(
 			$zip_file,
-			'<?php // PeakURL 1.7.1 index',
-			'<?php // PeakURL 1.7.1 file'
+			'<?php // DASHIE Link 1.7.1 index',
+			'<?php // DASHIE Link 1.7.1 file'
 		);
 
 		$manifest = array(
@@ -432,8 +432,8 @@ class UpdateLifecycleTest extends TestCase {
 		$zip_file = $this->temp_app_dir . '/package_1.7.1_fail.zip';
 		$checksum = $this->create_package_fixture(
 			$zip_file,
-			'<?php // PeakURL 1.7.1 new index',
-			'<?php // PeakURL 1.7.1 new file',
+			'<?php // DASHIE Link 1.7.1 new index',
+			'<?php // DASHIE Link 1.7.1 new file',
 			'INVALID DDL SYNTAX CAUSING SCHEMA FAILURE;'
 		);
 
@@ -524,7 +524,7 @@ class UpdateLifecycleTest extends TestCase {
 
 		// 2. Client-facing message must be generic and not leak raw SQL/DDL.
 		$this->assertSame(
-			'PeakURL could not complete the release update. Check the server logs and retry.',
+			'DASHIE Link could not complete the release update. Check the server logs and retry.',
 			$exception_caught->getMessage()
 		);
 		$this->assertStringNotContainsString( 'INVALID DDL SYNTAX', $exception_caught->getMessage() );
@@ -579,8 +579,8 @@ class UpdateLifecycleTest extends TestCase {
 		$zip_file = $this->temp_app_dir . '/package_1.7.1_absent_fail.zip';
 		$checksum = $this->create_package_fixture(
 			$zip_file,
-			'<?php // PeakURL 1.7.1 new index',
-			'<?php // PeakURL 1.7.1 new file',
+			'<?php // DASHIE Link 1.7.1 new index',
+			'<?php // DASHIE Link 1.7.1 new file',
 			'FAILING DDL FOR ABSENT VERSION TEST;'
 		);
 

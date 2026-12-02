@@ -108,7 +108,7 @@ function ResetPasswordPage() {
 			setFormError(
 				getErrorMessage(
 					error,
-					__("PeakURL could not reset the password with that link.")
+					__("DASHIE Link could not reset the password with that link.")
 				)
 			);
 		}
@@ -204,7 +204,7 @@ function ResetPasswordPage() {
 							</p>
 							<p className="auth-page-status-copy">
 								{__(
-									"PeakURL updated your password and revoked the older sessions. Redirecting you to the login page now."
+									"DASHIE Link updated your password and revoked the older sessions. Redirecting you to the login page now."
 								)}
 							</p>
 						</div>

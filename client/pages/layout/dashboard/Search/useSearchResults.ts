@@ -75,6 +75,8 @@ export function useSearchResults(query: string, open: boolean) {
 			canManageMcp: access.canManageMcp,
 			canManageMailDelivery: access.canManageMailDelivery,
 			canManageLocationData: access.canManageLocationData,
+			isAdmin: access.isAdmin,
+			canManageTags: access.canManageTags,
 			canManageUpdates: access.canManageUpdates,
 			canImportLinks: access.canManageUsers,
 			canExportLinks: access.canViewLinks,
@@ -97,7 +99,7 @@ export function useSearchResults(query: string, open: boolean) {
 	];
 	const sponsorTerms = [
 		__("Sponsor"),
-		__("Support PeakURL"),
+		__("Support DASHIE Link"),
 		"sponsor",
 		"support",
 		"donate",
@@ -109,7 +111,7 @@ export function useSearchResults(query: string, open: boolean) {
 	) {
 		groups[0]?.items.push({
 			id: "sponsor",
-			title: __("Sponsor PeakURL"),
+			title: __("Sponsor DASHIE Link"),
 			description: __("Support the project"),
 			href: SPONSOR_URL,
 			icon: Heart,

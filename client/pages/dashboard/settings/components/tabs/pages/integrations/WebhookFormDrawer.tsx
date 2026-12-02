@@ -309,7 +309,7 @@ function FormInner({
 					/>
 					<p className="integrations-tab-field-desc">
 						{__(
-							"Where PeakURL will send webhook requests. Must be a publicly accessible HTTPS endpoint."
+							"Where DASHIE Link will send webhook requests. Must be a publicly accessible HTTPS endpoint."
 						)}
 					</p>
 					{url.trim().startsWith("http://") && (

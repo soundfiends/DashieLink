@@ -38,7 +38,7 @@ function DatabaseSchema({
 				direction={direction}
 				title={__("Database Schema")}
 				description={__(
-					"Keep the database structure compatible with this PeakURL release."
+					"Keep the database structure compatible with this DASHIE Link release."
 				)}
 				badge={isLoading && !databaseStatus ? undefined : databaseState}
 			/>

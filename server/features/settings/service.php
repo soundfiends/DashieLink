@@ -485,7 +485,7 @@ class Service {
 		$this->add_option( 'site_time_format', Constants::DEFAULT_TIME_FORMAT );
 		$this->add_option(
 			'site_tagline',
-			__( 'Shorten, track, and own every link - PeakURL', 'peakurl' ),
+			__( 'Shorten, track, and own every link - DASHIE Link', 'peakurl' ),
 		);
 		$this->add_option( 'mail_driver', 'mail', false );
 		$this->add_option( 'mail_from_email', '', false );
@@ -515,7 +515,7 @@ class Service {
 		$site_url     = \get_site_url();
 
 		if ( '' === $site_name ) {
-			$site_name = 'PeakURL';
+			$site_name = 'DASHIE Link';
 		}
 
 		return array(
@@ -600,7 +600,7 @@ class Service {
 		$site_name         = $validated['siteName'];
 
 		if ( '' === $site_name ) {
-			$site_name = '' !== $current_site_name ? $current_site_name : 'PeakURL';
+			$site_name = '' !== $current_site_name ? $current_site_name : 'DASHIE Link';
 		}
 
 		if ( $site_name !== $current_site_name ) {
@@ -662,7 +662,7 @@ class Service {
 
 		return '' !== $tagline
 			? $tagline
-			: __( 'Shorten, track, and own every link - PeakURL', 'peakurl' );
+			: __( 'Shorten, track, and own every link - DASHIE Link', 'peakurl' );
 	}
 
 	/**

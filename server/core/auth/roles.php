@@ -232,6 +232,14 @@ class Roles {
 			'applicable_roles' => array( 'admin' ),
 			'protected_roles'  => array(),
 		),
+		'manage_tags'          => array(
+			'label'            => 'Manage Tags',
+			'description'      => 'Create, rename, recolour and delete the link tags everyone picks from.',
+			'group'            => 'links',
+			'group_label'      => 'Links',
+			'applicable_roles' => array( 'admin', 'editor' ),
+			'protected_roles'  => array(),
+		),
 		'view_analytics'       => array(
 			'label'            => 'View Analytics',
 			'description'      => 'View click totals, device analytics, referrer statistics, and geo data.',

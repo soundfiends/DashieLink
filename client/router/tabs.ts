@@ -2,6 +2,8 @@ import { __ } from "@/i18n";
 
 const VALID_SETTINGS_TABS = [
 	"general",
+	"domains",
+	"tags",
 	"security",
 	"api",
 	"integrations",
@@ -26,6 +28,8 @@ export function isValidSettingsTab(
 export function getSettingsLabels() {
 	return {
 		general: __("General"),
+		domains: __("Domains"),
+		tags: __("Tags"),
 		security: __("Security"),
 		api: __("API Keys"),
 		integrations: __("Integrations"),

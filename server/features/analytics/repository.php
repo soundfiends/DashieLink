@@ -24,6 +24,7 @@ use PeakURL\Services\Database\PeakURL_DB;
 use PeakURL\Services\Geoip;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
+use PeakURL\Features\Domains\Registry;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -304,6 +305,9 @@ class Repository {
 			return;
 		}
 
+		// DashieLink: limit to the user's short domains.
+		Registry::scope( $user, $conditions, $params, $table_alias );
+
 		if ( $this->authorization->has_capability( $user, 'view_analytics' ) ) {
 			$conditions[]             = $table_alias . '.user_id = :filter_user_id';
 			$params['filter_user_id'] = (string) ( $user['id'] ?? '' );
@@ -353,6 +357,7 @@ class Repository {
 				'.url_id';
 			$conditions[]             = $url_alias . '.user_id = :filter_user_id';
 			$params['filter_user_id'] = (string) ( $user['id'] ?? '' );
+			Registry::scope( $user, $conditions, $params, $url_alias );
 			return;
 		}
 
@@ -383,6 +388,9 @@ class Repository {
 		if ( $this->authorization->is_admin( $user ) ) {
 			return;
 		}
+
+		// DashieLink: limit to the user's short domains.
+		Registry::scope( $user, $conditions, $params, $url_alias );
 
 		if ( $this->authorization->has_capability( $user, 'view_analytics' ) ) {
 			$conditions[]             = $url_alias . '.user_id = :filter_user_id';
@@ -1488,7 +1496,7 @@ class Repository {
 				}
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL click_tracking_options filter error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link click_tracking_options filter error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1603,7 +1611,7 @@ class Repository {
 				}
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL click_attribution filter error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link click_attribution filter error: %s', get_class( $e ) ) );
 			}
 		}
 

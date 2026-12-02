@@ -24,6 +24,9 @@ use PeakURL\Http\Request;
 use PeakURL\Services\Database\Query;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
+use PeakURL\Features\Domains\Registry;
+use PeakURL\Features\Tags\Store as TagsStore;
+use PeakURL\Features\Targeting\Geo as GeoTargeting;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -200,6 +203,8 @@ class Lifecycle {
 		if ( ! $existing ) {
 			return null;
 		}
+
+		Registry::assert_link_access( $user, $existing );
 
 		$this->authorization->validate_capability(
 			$user,
@@ -412,6 +417,15 @@ class Lifecycle {
 			);
 		}
 
+		// DashieLink: optional move to another short domain.
+		$existing_domain_id = Registry::resolve_id( (string) ( $existing['domain_id'] ?? '' ) );
+		$target_domain_id   = $existing_domain_id;
+		$domain_input       = $payload['domain'] ?? $payload['domainId'] ?? null;
+		if ( is_string( $domain_input ) && '' !== trim( $domain_input ) ) {
+			$target_domain_id = Registry::resolve_for_write( $user, $domain_input );
+		}
+		$domain_changed = $target_domain_id !== $existing_domain_id;
+
 		if (
 			array_key_exists( 'alias', $payload ) &&
 			'' !== trim( (string) $payload['alias'] )
@@ -423,14 +437,68 @@ class Lifecycle {
 
 			$this->validator->validate_alias(
 				$alias,
-				(string) $existing['alias'],
-				fn( string $code ): bool => $this->repository->short_code_exists( $code ),
+				$domain_changed ? '' : (string) $existing['alias'],
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $target_domain_id ),
 			);
 
 			$updates[]            = 'alias = :alias';
 			$updates[]            = 'short_code = :short_code';
 			$params['alias']      = $alias;
 			$params['short_code'] = $alias;
+		} elseif ( $domain_changed ) {
+			$this->validator->validate_alias(
+				(string) $existing['alias'],
+				'',
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $target_domain_id ),
+			);
+		}
+
+		if ( $domain_changed ) {
+			$updates[]           = 'domain_id = :domain_id';
+			$params['domain_id'] = $target_domain_id;
+		}
+
+		// DashieLink: region targeting rules.
+		if ( array_key_exists( 'geoRules', $payload ) ) {
+			$updates[]           = 'geo_rules = :geo_rules';
+			$params['geo_rules'] = GeoTargeting::encode( GeoTargeting::normalize_rules( $payload['geoRules'] ) );
+		}
+
+		// DashieLink: UTM fields can be edited after creation.
+		foreach (
+			array(
+				'utmSource'   => 'utm_source',
+				'utmMedium'   => 'utm_medium',
+				'utmCampaign' => 'utm_campaign',
+				'utmTerm'     => 'utm_term',
+				'utmContent'  => 'utm_content',
+			) as $utm_key => $utm_column
+		) {
+			if ( array_key_exists( $utm_key, $payload ) ) {
+				$utm_value             = trim( (string) ( $payload[ $utm_key ] ?? '' ) );
+				$updates[]             = $utm_column . ' = :' . $utm_column;
+				$params[ $utm_column ] = '' !== $utm_value ? mb_substr( $utm_value, 0, 120 ) : null;
+			}
+		}
+
+		// DashieLink: tags. Only touched when the payload includes them.
+		$tag_ids = TagsStore::resolve_for_write( $payload, $user, false );
+		if ( null !== $tag_ids ) {
+			$current_tags = array_map(
+				static fn( array $tag ): string => (string) $tag['id'],
+				TagsStore::for_link( $id )
+			);
+			$sorted_new   = $tag_ids;
+			sort( $sorted_new );
+			sort( $current_tags );
+
+			if ( $sorted_new !== $current_tags ) {
+				TagsStore::sync( $id, $tag_ids );
+				if ( empty( $updates ) ) {
+					// Make sure updated_at moves even when only tags changed.
+					$updates[] = 'status = status';
+				}
+			}
 		}
 
 		if ( empty( $updates ) ) {
@@ -531,7 +599,7 @@ class Lifecycle {
 				\do_action( 'link_status_changed', $formatted_url, $prev_status, $new_status, $user, $request );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_status_changed observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_status_changed observer error: %s', get_class( $e ) ) );
 			}
 
 			if ( 'active' === $new_status && in_array( $prev_status, array( 'inactive', 'paused' ), true ) ) {
@@ -565,6 +633,8 @@ class Lifecycle {
 		if ( ! $row ) {
 			return false;
 		}
+
+		Registry::assert_link_access( $user, $row );
 
 		$is_trashed = 'trashed' === (string) ( $row['status'] ?? 'active' );
 		$permanent  = $force || $is_trashed;
@@ -632,7 +702,7 @@ class Lifecycle {
 				\do_action( 'link_deleted', $row, $request, $user );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_deleted observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_deleted observer error: %s', get_class( $e ) ) );
 			}
 
 			$this->webhooks_service->dispatch_link_event( 'link.deleted', ( $this->link_formatter )( $row ), $user );
@@ -661,6 +731,8 @@ class Lifecycle {
 				404,
 			);
 		}
+
+		Registry::assert_link_access( $user, $row );
 
 		if ( 'active' === ( $row['status'] ?? '' ) ) {
 			throw new ApiException(
@@ -733,7 +805,13 @@ class Lifecycle {
 			}
 		}
 
-		$target_rows = $this->repository->get_links_by_ids( $ids );
+		$target_rows = array_values(
+			array_filter(
+				$this->repository->get_links_by_ids( $ids ),
+				static fn( array $link_row ): bool => Registry::can_access_link( $user, $link_row ),
+			)
+		);
+		$ids         = array_map( 'strval', array_column( $target_rows, 'id' ) );
 
 		if ( empty( $target_rows ) ) {
 			return 0;
@@ -867,7 +945,7 @@ class Lifecycle {
 				\do_action( 'bulk_link_delete_finished', $summary, $actor );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL bulk_link_delete_finished observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link bulk_link_delete_finished observer error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -896,7 +974,13 @@ class Lifecycle {
 			__( 'You do not have permission to restore links.', 'peakurl' ),
 		);
 
-		$target_rows = $this->repository->get_links_by_ids( $ids );
+		$target_rows = array_values(
+			array_filter(
+				$this->repository->get_links_by_ids( $ids ),
+				static fn( array $link_row ): bool => Registry::can_access_link( $user, $link_row ),
+			)
+		);
+		$ids         = array_map( 'strval', array_column( $target_rows, 'id' ) );
 
 		if ( empty( $target_rows ) ) {
 			return 0;
@@ -967,7 +1051,7 @@ class Lifecycle {
 				\do_action( 'bulk_link_restore_finished', $summary, $actor );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL bulk_link_restore_finished observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link bulk_link_restore_finished observer error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1132,7 +1216,7 @@ class Lifecycle {
 			\do_action( 'link_trashed', $row, $request, $user );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL link_trashed observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link link_trashed observer error: %s', get_class( $e ) ) );
 		}
 
 		$old_status = (string) ( $row['status'] ?? 'active' );
@@ -1144,7 +1228,7 @@ class Lifecycle {
 				\do_action( 'link_status_changed', $formatted_trashed, $old_status, 'trashed', $user, $request );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_status_changed observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_status_changed observer error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1190,7 +1274,7 @@ class Lifecycle {
 			\do_action( 'link_restored', $row, $request, $user );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL link_restored observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link link_restored observer error: %s', get_class( $e ) ) );
 		}
 
 		$restored_row  = $this->repository->find_url_row( $row_id );
@@ -1202,7 +1286,7 @@ class Lifecycle {
 				\do_action( 'link_status_changed', $formatted_url, $old_status, 'active', $user, $request );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_status_changed observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_status_changed observer error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1261,7 +1345,7 @@ class Lifecycle {
 				\do_action( 'link_deleted', $deleted_row, $request, $user );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_deleted observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_deleted observer error: %s', get_class( $e ) ) );
 			}
 
 			$this->webhooks_service->dispatch_link_event( 'link.deleted', ( $this->link_formatter )( $deleted_row ), $user );

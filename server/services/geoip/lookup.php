@@ -93,10 +93,60 @@ class Lookup {
 			}
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL geoip_location filter error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link geoip_location filter error: %s', get_class( $e ) ) );
 		}
 
 		return $location;
+	}
+
+	/**
+	 * DashieLink: country, state/region and city for link targeting.
+	 *
+	 * Reads MaxMind directly (no geoip_location filter) so the result always
+	 * includes the first subdivision, e.g. VIC or QLD in Australia.
+	 *
+	 * @param string $ip_address Visitor IP address.
+	 * @return array{country_code: ?string, region_code: ?string, region_name: ?string, city_name: ?string}
+	 */
+	public function lookup_targeting( string $ip_address = '' ): array {
+		$empty    = array(
+			'country_code' => null,
+			'region_code'  => null,
+			'region_name'  => null,
+			'city_name'    => null,
+		);
+		$clean_ip = trim( $ip_address );
+
+		if ( ! Security::is_public_ip_address( $clean_ip ) ) {
+			return $empty;
+		}
+
+		$reader = $this->get_reader();
+		if ( null === $reader ) {
+			return $empty;
+		}
+
+		try {
+			$record = $reader->get( $clean_ip );
+		} catch ( \Throwable $exception ) {
+			return $empty;
+		}
+
+		if ( ! is_array( $record ) ) {
+			return $empty;
+		}
+
+		$country     = is_array( $record['country'] ?? null ) ? $record['country'] : array();
+		$subdivision = is_array( $record['subdivisions'][0] ?? null ) ? $record['subdivisions'][0] : array();
+		$city        = is_array( $record['city'] ?? null ) ? $record['city'] : array();
+		$region_code = strtoupper( trim( (string) ( $subdivision['iso_code'] ?? '' ) ) );
+
+		return array(
+			'country_code' => $this->normalize_country_code( (string) ( $country['iso_code'] ?? '' ) ),
+			'region_code'  => '' !== $region_code ? $region_code : null,
+			'region_name'  => $this->get_display_name( $subdivision ),
+			'city_name'    => $this->get_display_name( $city ),
+		);
 	}
 
 	/**

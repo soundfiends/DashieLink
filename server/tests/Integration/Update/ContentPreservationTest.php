@@ -441,7 +441,7 @@ class ContentPreservationTest extends TestCase {
 			$installer->apply( $manifest );
 		} catch ( \RuntimeException $e ) {
 			$exception_caught = true;
-			$this->assertStringContainsString( 'PeakURL could not apply the update.', $e->getMessage() );
+			$this->assertStringContainsString( 'DASHIE Link could not apply the update.', $e->getMessage() );
 			$this->assertStringContainsString( 'Simulated disk write error', $e->getMessage() );
 		}
 

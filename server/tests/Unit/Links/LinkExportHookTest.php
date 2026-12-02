@@ -371,6 +371,8 @@ class LinkExportHookTest extends TestCase {
 					'sortBy'    => 'createdAt',
 					'sortOrder' => 'desc',
 					'search'    => '',
+					'domain'    => '',
+					'tag'       => '',
 				)
 			)
 			->willReturn( $export_data );

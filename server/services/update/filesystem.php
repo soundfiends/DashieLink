@@ -39,7 +39,7 @@ class Filesystem {
 	public function mkdir_p( string $path ): void {
 		if ( ! File::mkdir_p( $path, 0775 ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not prepare the update workspace.', 'peakurl' ),
+				__( 'DASHIE Link could not prepare the update workspace.', 'peakurl' ),
 			);
 		}
 	}
@@ -176,7 +176,7 @@ class Filesystem {
 
 				if ( ! File::copy( $item->getPathname(), $destination ) ) {
 					throw new \RuntimeException(
-						__( 'PeakURL could not copy the updated release files.', 'peakurl' ),
+						__( 'DASHIE Link could not copy the updated release files.', 'peakurl' ),
 					);
 				}
 			}
@@ -188,7 +188,7 @@ class Filesystem {
 
 		if ( ! File::copy( $source_path, $target_path ) ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not copy the updated release files.', 'peakurl' ),
+				__( 'DASHIE Link could not copy the updated release files.', 'peakurl' ),
 			);
 		}
 	}

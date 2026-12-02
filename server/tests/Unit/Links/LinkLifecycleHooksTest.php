@@ -274,7 +274,7 @@ class LinkLifecycleHooksTest extends TestCase {
 
 			$log_content = file_get_contents( $log_file );
 			$this->assertIsString( $log_content );
-			$this->assertStringContainsString( 'PeakURL bulk_link_create_finished observer error: RuntimeException', $log_content );
+			$this->assertStringContainsString( 'DASHIE Link bulk_link_create_finished observer error: RuntimeException', $log_content );
 			$this->assertStringNotContainsString( 'SUPER_SENSITIVE_BEARER_TOKEN_999', $log_content );
 		} finally {
 			if ( is_string( $prev_log ) ) {

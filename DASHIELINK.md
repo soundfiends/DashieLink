@@ -1,0 +1,57 @@
+# DashieLink
+
+DashieLink is a customised build of [PeakURL](https://github.com/PeakURL/PeakURL) (MIT).
+It adds **multi-domain support**: one install serves several short domains,
+each with its own links.
+
+## What's different from PeakURL
+
+| Area | Change |
+| --- | --- |
+| Domains | New `domains` table. The **default domain** is always the Site URL host, which is where the dashboard runs. Extra domains are added in **Settings → Domains**. |
+| Links | Every link belongs to one domain (`urls.domain_id`). Short codes only need to be unique **per domain**, so `brand1.com/promo` and `brand2.com/promo` can point to different places. |
+| Redirects | The domain is worked out from the request `Host` header. Unknown hosts fall back to the default domain. Cache keys include the domain. |
+| Root URL | Each domain can have its own **root redirect URL** for visits to the bare domain. If it's empty, the global landing page setting applies. |
+| Dashboard | `/dashboard`, `/login` and `code+` stats links on extra domains redirect to the default domain. |
+| User access | Admins can limit non-admin users to specific domains (**Users → Edit → Short domains**). Users with no domains ticked can use every domain. Limited users only see, create, edit and get analytics for links on their domains. |
+| UI | Domain picker on the create form and the edit drawer, a domain filter in the links list, and the domain shown under each short code. The picker and filter are hidden when there is only one domain. |
+| API | `domain` (hostname or ID) is accepted on `POST /urls`, `POST /urls/bulk`, `PUT /urls/{id}` and `GET /urls?domain=`. Link payloads include `domain` and `domainId`. New endpoints: `GET/POST /domains`, `PUT/DELETE /domains/{id}`, `GET/PUT /users/{id}/domains`. |
+| Import/export | The import accepts a `domain` column, plus Dub exports (`Short link`, `Destination URL`). The `Short link` value is split into domain and alias. Exports include `domain`. |
+| Updates | One-click core updates are **disabled**, because a stock PeakURL package would overwrite these changes. To allow them anyway, add `define( 'DASHIELINK_ALLOW_CORE_UPDATES', true );` to `config.php`. |
+| Tags | Coloured tags (like Dub) on every link, chosen in a searchable picker on the create form and edit drawer. **Settings → Tags** manages the shared list (name, 10 colours) and the **Require a tag on every link** switch (admins). Only admins and roles granted **Manage Tags** (Users → Manage Roles & Capabilities) can create, rename or delete tags; everyone else picks from the list. The required rule is enforced for the dashboard, imports and the API. Links list has a tag filter; exports include a `tags` column and imports accept one (Dub's `Tags` column too). API: `tagIds`/`tags` on link create/update, `GET /urls?tag=`, `GET/POST /tags`, `PUT/DELETE /tags/{id}`, `PUT /tags/settings`. |
+| Region targeting | Each link can have location rules (country, optional state/region, optional city → destination URL). Rules are checked top to bottom; the first match wins, everyone else gets the main destination. Uses the local GeoLite2 City database (Settings → Location Data); state codes match MaxMind (VIC, NSW, QLD, …). Stored in `urls.geo_rules` (JSON); API field `geoRules`. Bots building social previews always get the main destination. For local testing only, start PHP with `DASHIELINK_GEO_TEST=1` and send `X-DashieLink-Geo: AU|VIC|Melbourne`. |
+| Link builder | Create and edit use one Dub-style modal: destination, short link (domain + key, shuffle), tags, title, status (edit), QR code, and a **link preview that fills itself** from the destination page (`POST /urls/metadata`, fetched server-side with public-IP DNS pinning). Footer buttons/shortcuts: **U** UTM builder, **T** region targeting, **P** password, **E** expiration; **Cmd/Ctrl+Enter** saves; **C** on the links page opens a new link. UTM values are written into the destination URL and saved to the utm_* columns (now editable after creation). |
+| Branding | Visible "PeakURL" text, logo, wordmark (Inter, SIL OFL) and default icons are DASHIE Link. Code identifiers, the `peakurl` text domain and PeakURL attribution/licence stay as they are. Swap `client/assets/logo/*.svg`, `server/public/default-*` and `client/components/shared/Logo/*` to change the artwork. |
+| Schema | `DB_SCHEMA_VERSION` is 14 (12 = domains, 13 = tags, 14 = region targeting). The upgrade runs automatically on the first request after deploying. It adds the tables and column, swaps the unique indexes and assigns existing links to the default domain. |
+
+Most of the code lives in `server/features/domains/` (`Registry`,
+`Migration`, `Service`, `Controller`). The rest of the changes are small
+and marked with `DashieLink:` comments, which you can find with
+`git grep DashieLink`.
+
+## Deploying to cPanel
+
+1. Build the package: `npm ci && npm run release:build`. This produces
+   `release/peakurl-<version>.zip`.
+2. Upload the zip to the install folder in File Manager and extract it over
+   the existing files. Keep `config.php` and `content/`.
+3. Load any page. The database upgrade runs automatically. You can check it
+   under Settings → Updates → Database Schema.
+4. For each extra short domain:
+   - In cPanel go to **Domains → Create a New Domain**. Untick "Share
+     document root" only if you need to, because the domain **must use the
+     same document root** as the main install.
+   - Run **SSL/TLS Status → Run AutoSSL**.
+   - In DashieLink go to **Settings → Domains → Add domain**.
+
+## Merging new PeakURL releases
+
+```sh
+git remote add upstream https://github.com/PeakURL/PeakURL.git   # once
+git fetch upstream --tags
+git checkout -b merge-upstream-vX.Y.Z
+git merge vX.Y.Z            # resolve conflicts, keeping DashieLink: blocks
+```
+
+If upstream raised `DB_SCHEMA_VERSION`, set DashieLink's to **upstream + 1**
+so the multi-domain migration runs again. It's idempotent.

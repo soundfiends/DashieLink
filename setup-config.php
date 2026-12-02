@@ -81,9 +81,9 @@ $step          = isset( $_GET['step'] ) ? min( 1, max( 0, (int) $_GET['step'] ) 
 $page_title    =
 	$step >= 1
 		/* translators: %s: Application name. */
-		? sprintf( __( 'Database Setup - %s', 'peakurl' ), 'PeakURL' )
+		? sprintf( __( 'Database Setup - %s', 'peakurl' ), 'DASHIE Link' )
 		/* translators: %s: Application name. */
-		: sprintf( __( 'Welcome - %s', 'peakurl' ), 'PeakURL' );
+		: sprintf( __( 'Welcome - %s', 'peakurl' ), 'DASHIE Link' );
 
 if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
 	foreach ( array_keys( $values ) as $key ) {

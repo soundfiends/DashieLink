@@ -54,6 +54,14 @@ use PeakURL\Features\System\Service as SystemService;
 use PeakURL\Features\Users\Controller as UsersController;
 use PeakURL\Features\Users\Service as UsersService;
 use PeakURL\Features\Users\Validator as UsersValidator;
+use PeakURL\Features\Domains\Controller as DomainsController;
+use PeakURL\Features\Domains\Registry as DomainsRegistry;
+use PeakURL\Features\Domains\Service as DomainsService;
+use PeakURL\Features\Tags\Controller as TagsController;
+use PeakURL\Features\Targeting\Controller as TargetingController;
+use PeakURL\Features\Targeting\Geo as GeoTargeting;
+use PeakURL\Features\Tags\Service as TagsService;
+use PeakURL\Features\Tags\Store as TagsStore;
 use PeakURL\Features\Webhooks\Controller as WebhooksController;
 use PeakURL\Features\Webhooks\Service as WebhooksService;
 use PeakURL\Features\Webhooks\Validator as WebhooksValidator;
@@ -92,6 +100,27 @@ class Application {
 
 	/** @var Router HTTP route dispatcher. */
 	private Router $router;
+
+	/**
+	 * DashieLink domains controller.
+	 *
+	 * @var DomainsController|null
+	 */
+	private ?DomainsController $domains_controller = null;
+
+	/**
+	 * DashieLink tags controller.
+	 *
+	 * @var TagsController|null
+	 */
+	private ?TagsController $tags_controller = null;
+
+	/**
+	 * DashieLink link builder helpers controller.
+	 *
+	 * @var TargetingController|null
+	 */
+	private ?TargetingController $targeting_controller = null;
 
 	/** @var Connection Database connection manager. */
 	private Connection $connection;
@@ -141,6 +170,8 @@ class Application {
 		$content_dir    = (string) ( $config[ Constants::CONTENT_DIR ] ?? Environment::get_instance()->get_content_path() );
 
 		$settings_api = new SettingsApi( $db );
+		DomainsRegistry::set_db( $db );
+		TagsStore::set_db( $db );
 		\PeakURL\Core\Plugins\Loader::bootstrap( $this->config, $this->connection, $settings_api );
 		$users_api     = new UsersApi( $db );
 		$links_api     = new LinksApi( $db, null, $settings_api );
@@ -148,6 +179,7 @@ class Application {
 		$links_api->set_cache( $cache_service );
 		$this->i18n_service     = new I18n( $config, $settings_api );
 		$geoip_service          = new Geoip( $config, $settings_api, $crypto_service );
+		GeoTargeting::set_geoip( $geoip_service );
 		$mailer_service         = new Mailer( $config, $settings_api, $crypto_service );
 		$notifications_service  = new Notifications();
 		$captcha_service        = new Captcha( $config, $settings_api, $crypto_service );
@@ -325,6 +357,15 @@ class Application {
 			$authorization,
 			$config
 		);
+
+		// DashieLink: short domain management.
+		$this->domains_controller = new DomainsController(
+			new DomainsService( $db, $auth_service, $authorization )
+		);
+		$this->tags_controller    = new TagsController(
+			new TagsService( $auth_service, $authorization )
+		);
+		$this->targeting_controller = new TargetingController( $auth_service, $authorization );
 
 		$this->register_routes(
 			$auth_service,
@@ -652,6 +693,33 @@ class Application {
 		$this->register_system_routes( $system );
 		$this->register_mcp_routes( $mcp_controller );
 
+		if ( null !== $this->tags_controller ) {
+			$tags = $this->tags_controller;
+			$this->add_routes(
+				array(
+					array( 'get', '/tags', array( $tags, 'index' ) ),
+					array( 'post', '/tags', array( $tags, 'create' ) ),
+					array( array( 'post', 'put' ), '/tags/settings', array( $tags, 'settings' ) ),
+					array( array( 'post', 'put' ), '/tags/{id}', array( $tags, 'update' ) ),
+					array( 'delete', '/tags/{id}', array( $tags, 'delete' ) ),
+				)
+			);
+		}
+
+		if ( null !== $this->domains_controller ) {
+			$domains = $this->domains_controller;
+			$this->add_routes(
+				array(
+					array( 'get', '/domains', array( $domains, 'index' ) ),
+					array( 'post', '/domains', array( $domains, 'create' ) ),
+					array( array( 'post', 'put' ), '/domains/{id}', array( $domains, 'update' ) ),
+					array( 'delete', '/domains/{id}', array( $domains, 'delete' ) ),
+					array( 'get', '/users/{id}/domains', array( $domains, 'user_domains' ) ),
+					array( 'put', '/users/{id}/domains', array( $domains, 'update_user_domains' ) ),
+				)
+			);
+		}
+
 		/**
 		 * Fires after built-in API routes have been registered.
 		 *
@@ -764,6 +832,15 @@ class Application {
 	 * @since 1.1.1
 	 */
 	private function register_url_routes( LinksController $urls ): void {
+		// DashieLink: must be registered before /urls/{id} so it isn't treated as an ID.
+		if ( null !== $this->targeting_controller ) {
+			$this->add_routes(
+				array(
+					array( 'post', '/urls/metadata', array( $this->targeting_controller, 'metadata' ) ),
+				)
+			);
+		}
+
 		$this->add_routes(
 			array(
 				array( 'get', '/urls', array( $urls, 'index' ) ),
@@ -1039,7 +1116,7 @@ class Application {
 				'status'   => 'ok',
 				'database' => 'connected',
 			),
-			'PeakURL PHP app is running.',
+			'DASHIE Link PHP app is running.',
 		);
 	}
 

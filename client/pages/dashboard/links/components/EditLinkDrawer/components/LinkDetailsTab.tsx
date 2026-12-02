@@ -6,10 +6,16 @@ import {
 } from "@/components";
 import { __ } from "@/i18n";
 import { getLocalDateTimeValue } from "../../../lib";
+import DomainSelect, { useShortDomains } from "../../DomainSelect";
+import { LinkTagsField } from "../../Tags";
 
 import type { LinkStatus } from "../../types";
 
 interface LinkDetailsTabProps {
+	tagIds: string[];
+	setTagIds: (value: string[]) => void;
+	domainId: string;
+	setDomainId: (value: string) => void;
 	shortUrl: string;
 	destinationUrl: string;
 	setDestinationUrl: (value: string) => void;
@@ -23,6 +29,10 @@ interface LinkDetailsTabProps {
 }
 
 function LinkDetailsTab({
+	tagIds,
+	setTagIds,
+	domainId,
+	setDomainId,
 	shortUrl,
 	destinationUrl,
 	setDestinationUrl,
@@ -34,6 +44,8 @@ function LinkDetailsTab({
 	setStatus,
 	statusOptions,
 }: LinkDetailsTabProps) {
+	const { domains } = useShortDomains();
+
 	return (
 		<>
 			<div className="links-edit-drawer-readonly-grid">
@@ -48,6 +60,15 @@ function LinkDetailsTab({
 					/>
 				</div>
 			</div>
+			{domains.length > 1 && (
+				<div>
+					<label className="links-modal-field-label">
+						{__("Short domain")}
+					</label>
+					<DomainSelect value={domainId} onChange={setDomainId} />
+				</div>
+			)}
+			<LinkTagsField value={tagIds} onChange={setTagIds} />
 			<Input
 				label={__("Destination URL")}
 				type="url"

@@ -1434,7 +1434,7 @@ class Service {
 			if ( $restoration_failed ) {
 				error_log(
 					sprintf(
-						'PeakURL Plugin Upgrade Rollback Failed for "%s": %s. Preserved backup at: %s',
+						'DASHIE Link Plugin Upgrade Rollback Failed for "%s": %s. Preserved backup at: %s',
 						$candidate_id,
 						$e->getMessage(),
 						(string) $backup_dest
@@ -2363,7 +2363,7 @@ class Service {
 		$status = $this->load_update_status( true );
 
 		if ( empty( $status['updateAvailable'] ) ) {
-			throw new ApiException( __( 'PeakURL is already up to date.', 'peakurl' ), 422 );
+			throw new ApiException( __( 'DASHIE Link is already up to date.', 'peakurl' ), 422 );
 		}
 
 		return $this->install_release( $status );
@@ -2385,14 +2385,14 @@ class Service {
 
 		if ( ! empty( $status['updateAvailable'] ) ) {
 			throw new ApiException(
-				__( 'A newer PeakURL release is available. Install the update instead.', 'peakurl' ),
+				__( 'A newer DASHIE Link release is available. Install the update instead.', 'peakurl' ),
 				422,
 			);
 		}
 
 		if ( empty( $status['reinstallAvailable'] ) ) {
 			throw new ApiException(
-				__( 'PeakURL cannot reinstall the latest release right now.', 'peakurl' ),
+				__( 'DASHIE Link cannot reinstall the latest release right now.', 'peakurl' ),
 				422,
 			);
 		}
@@ -2435,10 +2435,10 @@ class Service {
 			return $result;
 		} catch ( \Throwable $exception ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log( 'PeakURL database schema upgrade failed: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link database schema upgrade failed: ' . $exception->getMessage() );
 
 			throw new ApiException(
-				__( 'PeakURL could not complete the database schema upgrade. Verify that the database user has permission to create and alter tables, check the server logs, and retry.', 'peakurl' ),
+				__( 'DASHIE Link could not complete the database schema upgrade. Verify that the database user has permission to create and alter tables, check the server logs, and retry.', 'peakurl' ),
 				500,
 			);
 		}
@@ -2509,6 +2509,18 @@ class Service {
 			$last_error,
 		);
 
+		// DashieLink: this is a customised build. Installing an official
+		// PeakURL package would overwrite the multi-domain changes, so updates
+		// are merged into the DashieLink repository and deployed from there.
+		if ( ! defined( 'DASHIELINK_ALLOW_CORE_UPDATES' ) || ! DASHIELINK_ALLOW_CORE_UPDATES ) {
+			$status['canApply']            = false;
+			$status['reinstallAvailable']  = false;
+			$status['applyDisabledReason'] = __(
+				'DASHIE Link is a customised build of PeakURL. One-click updates are switched off so they do not overwrite the DASHIE Link changes. New PeakURL releases are merged into the DashieLink repository and deployed from there.',
+				'peakurl'
+			);
+		}
+
 		try {
 			$status['database'] = $this->schema_service->inspect();
 		} catch ( \Throwable $exception ) {
@@ -2524,7 +2536,7 @@ class Service {
 					array(
 						'id'       => 'schema-inspection-failed',
 						'severity' => 'error',
-						'label'    => __( 'PeakURL could not inspect the database schema.', 'peakurl' ),
+						'label'    => __( 'DASHIE Link could not inspect the database schema.', 'peakurl' ),
 					),
 				),
 				'issuesCount'     => 1,
@@ -2552,7 +2564,7 @@ class Service {
 	private function install_release( array $status, bool $reinstall = false ): array {
 		if ( empty( $status['canApply'] ) ) {
 			throw new ApiException(
-				(string) ( $status['applyDisabledReason'] ?? __( 'PeakURL cannot apply this release.', 'peakurl' ) ),
+				(string) ( $status['applyDisabledReason'] ?? __( 'DASHIE Link cannot apply this release.', 'peakurl' ) ),
 				422,
 			);
 		}
@@ -2563,7 +2575,7 @@ class Service {
 
 		if ( empty( $manifest ) ) {
 			throw new ApiException(
-				__( 'PeakURL could not load the update manifest.', 'peakurl' ),
+				__( 'DASHIE Link could not load the update manifest.', 'peakurl' ),
 				502,
 			);
 		}
@@ -2581,7 +2593,7 @@ class Service {
 
 					if ( ! $this->schema_service->is_current() ) {
 						throw new \RuntimeException(
-							__( 'PeakURL could not complete the database schema upgrade.', 'peakurl' ),
+							__( 'DASHIE Link could not complete the database schema upgrade.', 'peakurl' ),
 						);
 					}
 
@@ -2612,7 +2624,7 @@ class Service {
 			}
 
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log( 'PeakURL update failed: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link update failed: ' . $exception->getMessage() );
 
 			$settings_api->update_option( 'update_last_checked_at', Date::now(), Date::now(), false );
 			$settings_api->update_option(
@@ -2623,7 +2635,7 @@ class Service {
 			);
 
 			throw new ApiException(
-				__( 'PeakURL could not complete the release update. Check the server logs and retry.', 'peakurl' ),
+				__( 'DASHIE Link could not complete the release update. Check the server logs and retry.', 'peakurl' ),
 				500,
 			);
 		}

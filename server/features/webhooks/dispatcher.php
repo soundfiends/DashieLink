@@ -237,7 +237,7 @@ class Dispatcher {
 
 			return $this->dispatch_webhook_event_to_targets( $matching_webhooks, $event, $data );
 		} catch ( \Throwable $exception ) {
-			error_log( 'PeakURL Webhook Dispatch Error: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link Webhook Dispatch Error: ' . $exception->getMessage() );
 			return array();
 		}
 	}
@@ -332,7 +332,7 @@ class Dispatcher {
 				$data,
 			);
 		} catch ( \Throwable $exception ) {
-			error_log( 'PeakURL Webhook Link Event Dispatch Error: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link Webhook Link Event Dispatch Error: ' . $exception->getMessage() );
 			return array();
 		}
 	}
@@ -369,7 +369,7 @@ class Dispatcher {
 				$data,
 			);
 		} catch ( \Throwable $exception ) {
-			error_log( 'PeakURL Webhook API Key Event Dispatch Error: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link Webhook API Key Event Dispatch Error: ' . $exception->getMessage() );
 			return array();
 		}
 	}
@@ -406,7 +406,7 @@ class Dispatcher {
 				$data,
 			);
 		} catch ( \Throwable $exception ) {
-			error_log( 'PeakURL Webhook User Event Dispatch Error: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link Webhook User Event Dispatch Error: ' . $exception->getMessage() );
 			return array();
 		}
 	}
@@ -450,7 +450,7 @@ class Dispatcher {
 				$data
 			);
 		} catch ( \Throwable $exception ) {
-			error_log( 'PeakURL Webhook Link Health Event Dispatch Error: ' . $exception->getMessage() );
+			error_log( 'DASHIE Link Webhook Link Health Event Dispatch Error: ' . $exception->getMessage() );
 			return array();
 		}
 	}
@@ -514,7 +514,7 @@ class Dispatcher {
 		$payload  = $this->create_event_payload(
 			'webhook.test',
 			array(
-				'message'   => 'This is a test webhook notification from PeakURL.',
+				'message'   => 'This is a test webhook notification from DASHIE Link.',
 				'webhookId' => (string) $webhook['id'],
 				'event'     => 'webhook.test',
 				'siteUrl'   => $site_url,

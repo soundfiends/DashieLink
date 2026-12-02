@@ -271,8 +271,8 @@ class Writer {
 					Constants::AUTH_KEY  => $auth_key,
 					Constants::AUTH_SALT => $auth_salt,
 				),
-				'PeakURL could not update server/.env with the authentication keys.',
-				'# PeakURL local development overrides'
+				'DASHIE Link could not update server/.env with the authentication keys.',
+				'# DASHIE Link local development overrides'
 			);
 		} else {
 			$values                         = self::prepare_config_values( $config );

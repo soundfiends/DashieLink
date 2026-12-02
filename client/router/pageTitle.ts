@@ -9,7 +9,7 @@ import {
 	isValidSettingsTab,
 } from "./tabs";
 
-const DEFAULT_SITE_TITLE = "PeakURL";
+const DEFAULT_SITE_TITLE = "DASHIE Link";
 
 function getSiteTitle(): string {
 	const siteTitle = PEAKURL_SITE_NAME.trim();
@@ -30,6 +30,10 @@ function getSettingsTabTitle(tab: string): string {
 			return __("API Keys");
 		case "integrations":
 			return __("Integrations");
+		case "domains":
+			return __("Domains");
+		case "tags":
+			return __("Tags");
 		case "mcp":
 			return getSettingsLabels().mcp;
 		case "performance":

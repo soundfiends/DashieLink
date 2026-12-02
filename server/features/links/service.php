@@ -30,6 +30,8 @@ use PeakURL\Services\Captcha;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
+use PeakURL\Features\Domains\Registry;
+use PeakURL\Features\Tags\Store as TagsStore;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -336,12 +338,12 @@ class Service {
 			} catch ( \Throwable $e ) {
 				// Background scheduling must never fail the link create/update request, but failure is observable.
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				error_log( sprintf( 'PeakURL link health scheduling failed for link [%s]: %s', $link_id, get_class( $e ) ) );
+				error_log( sprintf( 'DASHIE Link link health scheduling failed for link [%s]: %s', $link_id, get_class( $e ) ) );
 				try {
 					\do_action( 'link_health_scheduling_failed', $link_id, $e->getMessage() );
 				} catch ( \Throwable $obs_err ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					error_log( sprintf( 'PeakURL link_health_scheduling_failed observer error for link [%s]: %s', $link_id, get_class( $obs_err ) ) );
+					error_log( sprintf( 'DASHIE Link link_health_scheduling_failed observer error for link [%s]: %s', $link_id, get_class( $obs_err ) ) );
 				}
 			}
 		}
@@ -394,6 +396,8 @@ class Service {
 		if ( ! $row ) {
 			return null;
 		}
+
+		Registry::assert_link_access( $user, $row );
 
 		$formatted           = $this->format_url( $row );
 		$health_row          = $this->repository->get_link_health( (string) $row['id'] );
@@ -473,6 +477,8 @@ class Service {
 				404
 			);
 		}
+
+		Registry::assert_link_access( $user, $row );
 
 		$this->authorization->validate_capability(
 			$user,
@@ -754,7 +760,7 @@ class Service {
 			\do_action( 'bulk_link_create_finished', $summary, $user, $request );
 		} catch ( \Throwable $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			\error_log( sprintf( 'PeakURL bulk_link_create_finished observer error: %s', get_class( $e ) ) );
+			\error_log( sprintf( 'DASHIE Link bulk_link_create_finished observer error: %s', get_class( $e ) ) );
 		}
 
 		return array(
@@ -891,10 +897,10 @@ class Service {
 		$formatted    = $this->format_url( $url );
 		$site_name    = trim( (string) $this->settings_api->get_option( 'site_name' ) );
 		$tagline      = trim( (string) $this->settings_api->get_option( 'site_tagline' ) );
-		$site_tagline = '' !== $tagline ? $tagline : __( 'Shorten, track, and own every link - PeakURL', 'peakurl' );
+		$site_tagline = '' !== $tagline ? $tagline : __( 'Shorten, track, and own every link - DASHIE Link', 'peakurl' );
 
 		if ( '' === $site_name ) {
-			$site_name = 'PeakURL';
+			$site_name = 'DASHIE Link';
 		}
 
 		return array(
@@ -960,8 +966,14 @@ class Service {
 			: trim( (string) ( $row['short_code'] ?? $row['shortCode'] ?? '' ) );
 		$short_url = (string) ( $row['shortUrl'] ?? '' );
 
-		if ( '' === $short_url && '' !== $site_url && '' !== $short_key ) {
-			$short_url = $site_url . '/' . ltrim( $short_key, '/' );
+		// DashieLink: build the short URL on the link's own domain.
+		$domain_id   = Registry::resolve_id( (string) ( $row['domain_id'] ?? $row['domainId'] ?? '' ) );
+		$link_domain = Registry::get( $domain_id );
+
+		if ( '' === $short_url && '' !== $short_key ) {
+			$short_url = null !== $link_domain
+				? Registry::short_url( $domain_id, $short_key )
+				: ( '' !== $site_url ? $site_url . '/' . ltrim( $short_key, '/' ) : '' );
 		}
 
 		return array(
@@ -984,7 +996,12 @@ class Service {
 					? trim( (string) ( $row['social_image_url'] ?? $row['socialPreview']['externalImageUrl'] ) )
 					: null,
 			),
-			'domain'         => null,
+			'domain'         => null !== $link_domain ? (string) $link_domain['hostname'] : null,
+			'domainId'       => $domain_id,
+			'tags'           => TagsStore::for_link( (string) ( $row['id'] ?? '' ) ),
+			'geoRules'       => isset( $row['geo_rules'] )
+				? \PeakURL\Features\Targeting\Geo::decode( $row['geo_rules'] )
+				: ( is_array( $row['geoRules'] ?? null ) ? $row['geoRules'] : array() ),
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )
@@ -1188,7 +1205,7 @@ class Service {
 				\do_action( 'link_deleted', $deleted_row, null, null );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_deleted observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_deleted observer error: %s', get_class( $e ) ) );
 			}
 		}
 
@@ -1217,7 +1234,7 @@ class Service {
 				\do_action( 'link_status_changed', $this->format_url( $link ), 'active', 'expired', null, null );
 			} catch ( \Throwable $e ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log( sprintf( 'PeakURL link_status_changed observer error: %s', get_class( $e ) ) );
+				\error_log( sprintf( 'DASHIE Link link_status_changed observer error: %s', get_class( $e ) ) );
 			}
 			$this->webhooks_service->dispatch_link_event( 'link.expired', $this->format_url( $link ) );
 		}

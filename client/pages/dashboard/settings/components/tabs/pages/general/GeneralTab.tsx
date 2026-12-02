@@ -53,12 +53,12 @@ function GeneralTab({
 	const isRtl = isDocumentRtl();
 	const availableLanguages = siteSettings?.availableLanguages || [];
 	const defaultSiteTagline = __(
-		"Shorten, track, and own every link - PeakURL"
+		"Shorten, track, and own every link - DASHIE Link"
 	);
 	const [generalForm, setGeneralForm] =
 		useState<GeneralFormState>(initialForm);
 	const [siteName, setSiteName] = useState(
-		siteSettings?.siteName || PEAKURL_SITE_NAME || "PeakURL"
+		siteSettings?.siteName || PEAKURL_SITE_NAME || "DASHIE Link"
 	);
 	const [siteTagline, setSiteTagline] = useState(
 		siteSettings?.siteTagline || defaultSiteTagline
@@ -128,7 +128,7 @@ function GeneralTab({
 		setSiteTimeFormat(
 			normalizeSiteTimeFormat(siteSettings?.siteTimeFormat)
 		);
-		setSiteName(siteSettings?.siteName || PEAKURL_SITE_NAME || "PeakURL");
+		setSiteName(siteSettings?.siteName || PEAKURL_SITE_NAME || "DASHIE Link");
 		setSiteTagline(siteSettings?.siteTagline || defaultSiteTagline);
 		setLandingPageMode(siteSettings?.landingPageMode || "html");
 		setLandingPageUrl(siteSettings?.landingPageUrl || "");
@@ -451,7 +451,7 @@ function GeneralTab({
 									</SectionTitle>
 									<p className="settings-group-description">
 										{__(
-											"Choose how PeakURL appears in browser tabs and shared links."
+											"Choose how DASHIE Link appears in browser tabs and shared links."
 										)}
 									</p>
 								</div>

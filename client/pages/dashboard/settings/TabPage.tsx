@@ -15,23 +15,29 @@ function getSettingsDescriptions() {
 		general: __(
 			"Manage your profile, branding, and installation preferences."
 		),
+		domains: __(
+			"Add the short domains your links can use and choose where each bare domain redirects."
+		),
+		tags: __(
+			"Manage the shared list of link tags, their colours, and whether every link needs one."
+		),
 		security: __(
 			"Manage your password, two-factor authentication, and active sessions."
 		),
 		api: __(
-			"Manage API keys and find the endpoint for your PeakURL installation."
+			"Manage API keys and find the endpoint for your DASHIE Link installation."
 		),
 		integrations: __(
-			"Connect PeakURL to your automations with webhooks and protect public link forms with CAPTCHA."
+			"Connect DASHIE Link to your automations with webhooks and protect public link forms with CAPTCHA."
 		),
 		mcp: __(
-			"Connect AI clients directly to PeakURL using Model Context Protocol (MCP) and OAuth 2.0 PKCE."
+			"Connect AI clients directly to DASHIE Link using Model Context Protocol (MCP) and OAuth 2.0 PKCE."
 		),
 		performance: __(
 			"Configure object caching backends and Time-to-Live (TTL) policies to optimize link redirection latency and throughput."
 		),
 		email: __(
-			"PeakURL uses this mail transport for password-reset emails and other account recovery notifications."
+			"DASHIE Link uses this mail transport for password-reset emails and other account recovery notifications."
 		),
 		location: __(
 			"Enable country and city analytics with a local MaxMind GeoLite2 City database stored in your persistent content folder."

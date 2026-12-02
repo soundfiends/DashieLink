@@ -21,7 +21,7 @@ import {
 
 import StatsDrawer from "../StatsDrawer";
 import QRCodeModal from "../QRCodeModal";
-import EditLinkDrawer from "../EditLinkDrawer";
+import LinkBuilderModal from "../LinkBuilder";
 import DeleteLinkModal from "../DeleteLinkModal";
 import BulkDeleteModal from "../BulkDeleteModal";
 import DeleteAllModal from "../DeleteAllModal";
@@ -607,9 +607,9 @@ const LinksTable = ({
 				onCheckNow={handleCheckHealth}
 				isChecking={checkingHealthId === healthModalLink?.id}
 			/>
-			<EditLinkDrawer
-				open={editDrawerOpen}
-				setOpen={setEditDrawerOpen}
+			<LinkBuilderModal
+				open={editDrawerOpen && Boolean(selectedLink)}
+				onClose={() => setEditDrawerOpen(false)}
 				link={selectedLink}
 			/>
 			<DeleteLinkModal

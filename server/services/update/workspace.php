@@ -90,14 +90,14 @@ class Workspace {
 
 		if ( false === $handle ) {
 			throw new \RuntimeException(
-				__( 'PeakURL could not create the update lock.', 'peakurl' ),
+				__( 'DASHIE Link could not create the update lock.', 'peakurl' ),
 			);
 		}
 
 		if ( ! flock( $handle, LOCK_EX | LOCK_NB ) ) {
 			fclose( $handle );
 			throw new \RuntimeException(
-				__( 'Another PeakURL update is already running.', 'peakurl' ),
+				__( 'Another DASHIE Link update is already running.', 'peakurl' ),
 			);
 		}
 

@@ -30,7 +30,7 @@ export function ReleaseNotes() {
 				<h2>{__("Release notes could not be loaded.")}</h2>
 				<p>
 					{__(
-						"You can keep using PeakURL. Try again when you're connected."
+						"You can keep using DASHIE Link. Try again when you're connected."
 					)}
 				</p>
 				<button

@@ -62,7 +62,7 @@ class Site {
 		);
 
 		if ( '' === $site_name ) {
-			$site_name = 'PeakURL';
+			$site_name = 'DASHIE Link';
 		}
 
 		if ( '' === $site_url ) {

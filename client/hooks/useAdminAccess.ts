@@ -57,6 +57,7 @@ export const useAdminAccess = () => {
 		canManageApiKeys: Boolean(capabilities.manageApiKeys),
 		canManageIntegrations,
 		canManageMcp,
+		canManageTags: isAdmin || Boolean(capabilities.manageTags),
 		canManageMailDelivery: Boolean(capabilities.manageMailDelivery),
 		canManageLocationData: Boolean(capabilities.manageLocationData),
 		canManagePerformance: Boolean(capabilities.managePerformance),

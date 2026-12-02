@@ -43,8 +43,13 @@ function createUrlRequestBody(payload: CreateUrlPayload): CreateUrlRequestBody {
 		return body;
 	}
 
+	const { tagIds, geoRules, ...rest } = body;
+
 	return createFormData({
-		...body,
+		...rest,
+		geoRules: geoRules ? JSON.stringify(geoRules) : undefined,
+		/* DashieLink: arrays travel as comma-separated IDs in multipart bodies. */
+		tagIds: tagIds ? tagIds.join(",") : undefined,
 		socialImage: socialImageFile,
 	});
 }
@@ -67,8 +72,12 @@ function buildUpdateUrlRequest({
 		return { hasMultipartUpdate, requestBody: body };
 	}
 
+	const { tagIds, geoRules, ...rest } = body;
 	const requestBody = createFormData({
-		...body,
+		...rest,
+		geoRules: geoRules ? JSON.stringify(geoRules) : undefined,
+		/* DashieLink: arrays travel as comma-separated IDs in multipart bodies. */
+		tagIds: tagIds ? tagIds.join(",") : undefined,
 		socialImage: socialImageFile || undefined,
 		removeSocialImage: removeSocialImage ? "1" : undefined,
 	});
@@ -86,6 +95,8 @@ function getUrlsRoute({
 	sortOrder = "desc",
 	status,
 	search = "",
+	domain,
+	tag,
 	range,
 	from,
 	to,
@@ -97,6 +108,8 @@ function getUrlsRoute({
 		sortOrder,
 		status: status || undefined,
 		search: search || undefined,
+		domain: domain || undefined,
+		tag: tag || undefined,
 	});
 
 	if (range === "custom") {

@@ -136,7 +136,7 @@ class UserRegisterLifecycleHookTest extends TestCase {
 			array(),
 			array(),
 			array(
-				'HTTP_USER_AGENT' => 'PeakURL-TestAgent/1.0',
+				'HTTP_USER_AGENT' => 'DASHIE Link-TestAgent/1.0',
 				'REMOTE_ADDR'     => '192.0.2.1',
 			)
 		);
@@ -240,7 +240,7 @@ class UserRegisterLifecycleHookTest extends TestCase {
 
 			$log_content = file_get_contents( $log_file );
 			$this->assertIsString( $log_content );
-			$this->assertStringContainsString( 'PeakURL user_register observer error: RuntimeException', $log_content );
+			$this->assertStringContainsString( 'DASHIE Link user_register observer error: RuntimeException', $log_content );
 			$this->assertStringNotContainsString( 'LEAKED_OBSERVER_SECRET_TOKEN_XYZ', $log_content );
 		} finally {
 			if ( is_string( $prev_log ) ) {
