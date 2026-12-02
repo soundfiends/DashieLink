@@ -17,6 +17,8 @@ use PeakURL\Services\Database\PeakURL_DB;
 use PeakURL\Services\Database\Query;
 use PeakURL\Services\Database\Sql;
 use PeakURL\Utils\Date;
+use PeakURL\Features\Domains\Registry;
+
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -146,8 +148,8 @@ class Repository {
 	 * @return bool True if already taken.
 	 * @since 1.0.0
 	 */
-	public function short_code_exists( string $code ): bool {
-		return $this->links_api->short_code_exists( $code );
+	public function short_code_exists( string $code, ?string $domain_id = null ): bool {
+		return $this->links_api->short_code_exists( $code, $domain_id );
 	}
 
 	/**
@@ -262,11 +264,21 @@ class Repository {
 			$params['status_filter_exclude'] = 'trashed';
 		}
 
+		// DashieLink: optional single-domain filter.
+		$domain_filter = trim( (string) ( $query['domain'] ?? $query['domainId'] ?? '' ) );
+		if ( '' !== $domain_filter && 'all' !== $domain_filter ) {
+			$filter_domain           = Registry::find( $domain_filter );
+			$conditions[]            = 'u.domain_id = :domain_filter';
+			$params['domain_filter'] = null !== $filter_domain ? (string) $filter_domain['id'] : '__none__';
+		}
+
 		if ( null !== $filter_callback ) {
 			$filter_callback( $user, $conditions, $params, 'u' );
 		} else {
 			$this->validate_link_access( $user );
 		}
+
+		Registry::scope( $user, $conditions, $params, 'u' );
 
 		return array(
 			'where'       => ! empty( $conditions )
@@ -456,6 +468,8 @@ class Repository {
 			}
 		}
 
+		Registry::scope( $user, $conditions, $params, 'u' );
+
 		return (int) $this->db->get_var(
 			'SELECT COUNT(*) FROM urls u WHERE ' . implode( ' AND ', $conditions ),
 			$params,
@@ -490,6 +504,8 @@ class Repository {
 				$params['expired_count_user_id'] = (string) ( $user['id'] ?? '' );
 			}
 		}
+
+		Registry::scope( $user, $conditions, $params, 'u' );
 
 		return (int) $this->db->get_var(
 			'SELECT COUNT(*) FROM urls u WHERE ' . implode( ' AND ', $conditions ),
@@ -742,6 +758,8 @@ class Repository {
 			$this->validate_link_access( $user );
 		}
 
+		Registry::scope( $user, $conditions, $params, 'u' );
+
 		return $this->db->get_results(
 			'SELECT u.* FROM urls u WHERE ' . implode( ' AND ', $conditions ),
 			$params,
@@ -768,6 +786,8 @@ class Repository {
 		} else {
 			$this->validate_link_access( $user );
 		}
+
+		Registry::scope( $user, $conditions, $params, 'u' );
 
 		$where = ! empty( $conditions )
 			? 'WHERE ' . implode( ' AND ', $conditions )

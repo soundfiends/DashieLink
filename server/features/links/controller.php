@@ -390,6 +390,14 @@ class Controller extends BaseController {
 			null !== $stats_code &&
 			in_array( $request->get_method(), array( 'GET', 'HEAD' ), true )
 		) {
+			// DashieLink: the dashboard only runs on the default domain.
+			if ( \PeakURL\Features\Domains\Registry::is_alias_request() ) {
+				return JsonResponse::redirect(
+					\get_site_url( '/dashboard/links?stats=' . rawurlencode( $stats_code ) ),
+					302,
+				);
+			}
+
 			return JsonResponse::redirect(
 				$this->format_app_path(
 					$request,

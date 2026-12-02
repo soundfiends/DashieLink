@@ -24,6 +24,7 @@ use PeakURL\Http\Request;
 use PeakURL\Services\Database\Query;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
+use PeakURL\Features\Domains\Registry;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -200,6 +201,8 @@ class Lifecycle {
 		if ( ! $existing ) {
 			return null;
 		}
+
+		Registry::assert_link_access( $user, $existing );
 
 		$this->authorization->validate_capability(
 			$user,
@@ -412,6 +415,15 @@ class Lifecycle {
 			);
 		}
 
+		// DashieLink: optional move to another short domain.
+		$existing_domain_id = Registry::resolve_id( (string) ( $existing['domain_id'] ?? '' ) );
+		$target_domain_id   = $existing_domain_id;
+		$domain_input       = $payload['domain'] ?? $payload['domainId'] ?? null;
+		if ( is_string( $domain_input ) && '' !== trim( $domain_input ) ) {
+			$target_domain_id = Registry::resolve_for_write( $user, $domain_input );
+		}
+		$domain_changed = $target_domain_id !== $existing_domain_id;
+
 		if (
 			array_key_exists( 'alias', $payload ) &&
 			'' !== trim( (string) $payload['alias'] )
@@ -423,14 +435,25 @@ class Lifecycle {
 
 			$this->validator->validate_alias(
 				$alias,
-				(string) $existing['alias'],
-				fn( string $code ): bool => $this->repository->short_code_exists( $code ),
+				$domain_changed ? '' : (string) $existing['alias'],
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $target_domain_id ),
 			);
 
 			$updates[]            = 'alias = :alias';
 			$updates[]            = 'short_code = :short_code';
 			$params['alias']      = $alias;
 			$params['short_code'] = $alias;
+		} elseif ( $domain_changed ) {
+			$this->validator->validate_alias(
+				(string) $existing['alias'],
+				'',
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $target_domain_id ),
+			);
+		}
+
+		if ( $domain_changed ) {
+			$updates[]           = 'domain_id = :domain_id';
+			$params['domain_id'] = $target_domain_id;
 		}
 
 		if ( empty( $updates ) ) {
@@ -566,6 +589,8 @@ class Lifecycle {
 			return false;
 		}
 
+		Registry::assert_link_access( $user, $row );
+
 		$is_trashed = 'trashed' === (string) ( $row['status'] ?? 'active' );
 		$permanent  = $force || $is_trashed;
 		$owner_id   = (string) ( $row['user_id'] ?? '' );
@@ -662,6 +687,8 @@ class Lifecycle {
 			);
 		}
 
+		Registry::assert_link_access( $user, $row );
+
 		if ( 'active' === ( $row['status'] ?? '' ) ) {
 			throw new ApiException(
 				__( 'This link is already active.', 'peakurl' ),
@@ -733,7 +760,13 @@ class Lifecycle {
 			}
 		}
 
-		$target_rows = $this->repository->get_links_by_ids( $ids );
+		$target_rows = array_values(
+			array_filter(
+				$this->repository->get_links_by_ids( $ids ),
+				static fn( array $link_row ): bool => Registry::can_access_link( $user, $link_row ),
+			)
+		);
+		$ids         = array_map( 'strval', array_column( $target_rows, 'id' ) );
 
 		if ( empty( $target_rows ) ) {
 			return 0;
@@ -896,7 +929,13 @@ class Lifecycle {
 			__( 'You do not have permission to restore links.', 'peakurl' ),
 		);
 
-		$target_rows = $this->repository->get_links_by_ids( $ids );
+		$target_rows = array_values(
+			array_filter(
+				$this->repository->get_links_by_ids( $ids ),
+				static fn( array $link_row ): bool => Registry::can_access_link( $user, $link_row ),
+			)
+		);
+		$ids         = array_map( 'strval', array_column( $target_rows, 'id' ) );
 
 		if ( empty( $target_rows ) ) {
 			return 0;

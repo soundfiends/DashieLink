@@ -123,7 +123,7 @@ class ExpiredLinksJob implements JobHandlerInterface {
 		$now = Date::now();
 
 		$due_links = $this->db->get_results(
-			'SELECT id, short_code, alias FROM urls
+			'SELECT id, domain_id, short_code, alias FROM urls
 			WHERE status = :active_status
 			AND expires_at IS NOT NULL
 			AND expires_at <= :cutoff_time

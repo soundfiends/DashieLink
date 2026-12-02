@@ -30,6 +30,7 @@ use PeakURL\Services\Captcha;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
+use PeakURL\Features\Domains\Registry;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -395,6 +396,8 @@ class Service {
 			return null;
 		}
 
+		Registry::assert_link_access( $user, $row );
+
 		$formatted           = $this->format_url( $row );
 		$health_row          = $this->repository->get_link_health( (string) $row['id'] );
 		$formatted['health'] = $this->format_health( $health_row );
@@ -473,6 +476,8 @@ class Service {
 				404
 			);
 		}
+
+		Registry::assert_link_access( $user, $row );
 
 		$this->authorization->validate_capability(
 			$user,
@@ -960,8 +965,14 @@ class Service {
 			: trim( (string) ( $row['short_code'] ?? $row['shortCode'] ?? '' ) );
 		$short_url = (string) ( $row['shortUrl'] ?? '' );
 
-		if ( '' === $short_url && '' !== $site_url && '' !== $short_key ) {
-			$short_url = $site_url . '/' . ltrim( $short_key, '/' );
+		// DashieLink: build the short URL on the link's own domain.
+		$domain_id   = Registry::resolve_id( (string) ( $row['domain_id'] ?? $row['domainId'] ?? '' ) );
+		$link_domain = Registry::get( $domain_id );
+
+		if ( '' === $short_url && '' !== $short_key ) {
+			$short_url = null !== $link_domain
+				? Registry::short_url( $domain_id, $short_key )
+				: ( '' !== $site_url ? $site_url . '/' . ltrim( $short_key, '/' ) : '' );
 		}
 
 		return array(
@@ -984,7 +995,8 @@ class Service {
 					? trim( (string) ( $row['social_image_url'] ?? $row['socialPreview']['externalImageUrl'] ) )
 					: null,
 			),
-			'domain'         => null,
+			'domain'         => null !== $link_domain ? (string) $link_domain['hostname'] : null,
+			'domainId'       => $domain_id,
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )

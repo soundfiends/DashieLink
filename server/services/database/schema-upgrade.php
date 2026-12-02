@@ -67,6 +67,7 @@ class Upgrade {
 	public function upgrade( array &$changes ): void {
 		$this->create_tables( $changes );
 		$this->repair_tables( $changes );
+		\PeakURL\Features\Domains\Migration::run( $this->context, $changes );
 		$this->normalize_ids( $changes );
 		$this->remove_orphans( $changes );
 		$this->repair_foreign_keys( $changes );

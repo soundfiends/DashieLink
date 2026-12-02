@@ -17,6 +17,7 @@ use PeakURL\Core\Errors\ApiException;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
+use PeakURL\Features\Domains\Registry;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -78,10 +79,10 @@ class Creator {
 	 * @return string Unique short code.
 	 * @since 1.7.0
 	 */
-	public function generate_short_code(): string {
+	public function generate_short_code( ?string $domain_id = null ): string {
 		do {
 			$code = substr( bin2hex( random_bytes( 4 ) ), 0, 6 );
-		} while ( $this->repository->short_code_exists( $code ) );
+		} while ( $this->repository->short_code_exists( $code, $domain_id ) );
 
 		return $code;
 	}
@@ -154,8 +155,17 @@ class Creator {
 		$alias             = $this->validator->sanitize_code( $raw_alias );
 		$uses_custom_alias = '' !== $alias;
 
+		// DashieLink: resolve the short domain this link lives on.
+		$domain_input = $payload['domain'] ?? $payload['domainId'] ?? null;
+		if ( null !== $user ) {
+			$domain_id = Registry::resolve_for_write( $user, $domain_input );
+		} else {
+			$found     = is_string( $domain_input ) ? Registry::find( $domain_input ) : null;
+			$domain_id = null !== $found ? (string) $found['id'] : Registry::default_id();
+		}
+
 		if ( '' === $alias ) {
-			$alias = $this->generate_short_code();
+			$alias = $this->generate_short_code( $domain_id );
 		}
 
 		if ( null !== $user ) {
@@ -184,7 +194,7 @@ class Creator {
 			$this->validator->validate_alias(
 				$alias,
 				'',
-				fn( string $code ): bool => $this->repository->short_code_exists( $code ),
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $domain_id ),
 			);
 
 			$default_title   = $this->get_url_title(
@@ -201,7 +211,7 @@ class Creator {
 			$this->validator->validate_alias(
 				$alias,
 				'',
-				fn( string $code ): bool => $this->repository->short_code_exists( $code ),
+				fn( string $code ): bool => $this->repository->short_code_exists( $code, $domain_id ),
 			);
 
 			$default_title = $this->get_url_title(
@@ -238,6 +248,7 @@ class Creator {
 			array(
 				'id'                 => $id,
 				'user_id'            => $owner_id,
+				'domain_id'          => $domain_id,
 				'short_code'         => $alias,
 				'alias'              => $alias,
 				'title'              => '' !== $title ? $title : null,
@@ -270,8 +281,7 @@ class Creator {
 			throw new ApiException( __( 'Failed to create link record.', 'peakurl' ), 500 );
 		}
 
-		$this->invalidate_link_cache( (string) ( $row['short_code'] ?? '' ) );
-		$this->invalidate_link_cache( (string) ( $row['alias'] ?? '' ) );
+		$this->repository->get_links_api()->invalidate_link_cache( $row );
 		$this->invalidate_link_cache( (string) ( $row['id'] ?? '' ) );
 
 		return $row;

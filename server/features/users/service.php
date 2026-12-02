@@ -933,7 +933,7 @@ class Service {
 		$rows = $this->db->get_results_by(
 			'urls',
 			array( 'user_id' => $source_user_id ),
-			array( 'id', 'short_code', 'alias' ),
+			array( 'id', 'domain_id', 'short_code', 'alias' ),
 			array( 'id' => 'ASC' )
 		);
 

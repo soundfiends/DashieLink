@@ -71,8 +71,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS urls (
     id VARCHAR(40) NOT NULL PRIMARY KEY,
     user_id BIGINT UNSIGNED NOT NULL,
-    short_code VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL UNIQUE,
-    alias VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL UNIQUE,
+    domain_id VARCHAR(40) NOT NULL DEFAULT '',
+    short_code VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    alias VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     title VARCHAR(191) DEFAULT NULL,
     destination_url TEXT NOT NULL,
     social_title VARCHAR(191) DEFAULT NULL,
@@ -89,6 +90,8 @@ CREATE TABLE IF NOT EXISTS urls (
     utm_content VARCHAR(120) DEFAULT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
+    UNIQUE KEY uniq_urls_domain_short_code (domain_id, short_code),
+    UNIQUE KEY uniq_urls_domain_alias (domain_id, alias),
     KEY idx_urls_user_status_created (user_id, status, created_at),
     KEY idx_urls_status (status),
     KEY idx_urls_created_at (created_at),
@@ -240,3 +243,23 @@ CREATE TABLE IF NOT EXISTS link_health (
     CONSTRAINT fk_link_health_link_id FOREIGN KEY (link_id) REFERENCES urls (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- DashieLink multi-domain support.
+CREATE TABLE IF NOT EXISTS domains (
+    id VARCHAR(40) NOT NULL PRIMARY KEY,
+    hostname VARCHAR(191) NOT NULL,
+    is_default TINYINT(1) NOT NULL DEFAULT 0,
+    root_redirect_url TEXT DEFAULT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uniq_domains_hostname (hostname)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_domains (
+    user_id BIGINT UNSIGNED NOT NULL,
+    domain_id VARCHAR(40) NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (user_id, domain_id),
+    KEY idx_user_domains_domain_id (domain_id),
+    CONSTRAINT fk_user_domains_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_domains_domain_id FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -54,6 +54,9 @@ use PeakURL\Features\System\Service as SystemService;
 use PeakURL\Features\Users\Controller as UsersController;
 use PeakURL\Features\Users\Service as UsersService;
 use PeakURL\Features\Users\Validator as UsersValidator;
+use PeakURL\Features\Domains\Controller as DomainsController;
+use PeakURL\Features\Domains\Registry as DomainsRegistry;
+use PeakURL\Features\Domains\Service as DomainsService;
 use PeakURL\Features\Webhooks\Controller as WebhooksController;
 use PeakURL\Features\Webhooks\Service as WebhooksService;
 use PeakURL\Features\Webhooks\Validator as WebhooksValidator;
@@ -92,6 +95,13 @@ class Application {
 
 	/** @var Router HTTP route dispatcher. */
 	private Router $router;
+
+	/**
+	 * DashieLink domains controller.
+	 *
+	 * @var DomainsController|null
+	 */
+	private ?DomainsController $domains_controller = null;
 
 	/** @var Connection Database connection manager. */
 	private Connection $connection;
@@ -141,6 +151,7 @@ class Application {
 		$content_dir    = (string) ( $config[ Constants::CONTENT_DIR ] ?? Environment::get_instance()->get_content_path() );
 
 		$settings_api = new SettingsApi( $db );
+		DomainsRegistry::set_db( $db );
 		\PeakURL\Core\Plugins\Loader::bootstrap( $this->config, $this->connection, $settings_api );
 		$users_api     = new UsersApi( $db );
 		$links_api     = new LinksApi( $db, null, $settings_api );
@@ -324,6 +335,11 @@ class Application {
 			$auth_service,
 			$authorization,
 			$config
+		);
+
+		// DashieLink: short domain management.
+		$this->domains_controller = new DomainsController(
+			new DomainsService( $db, $auth_service, $authorization )
 		);
 
 		$this->register_routes(
@@ -651,6 +667,20 @@ class Application {
 		$this->register_settings_routes( $settings );
 		$this->register_system_routes( $system );
 		$this->register_mcp_routes( $mcp_controller );
+
+		if ( null !== $this->domains_controller ) {
+			$domains = $this->domains_controller;
+			$this->add_routes(
+				array(
+					array( 'get', '/domains', array( $domains, 'index' ) ),
+					array( 'post', '/domains', array( $domains, 'create' ) ),
+					array( array( 'post', 'put' ), '/domains/{id}', array( $domains, 'update' ) ),
+					array( 'delete', '/domains/{id}', array( $domains, 'delete' ) ),
+					array( 'get', '/users/{id}/domains', array( $domains, 'user_domains' ) ),
+					array( 'put', '/users/{id}/domains', array( $domains, 'update_user_domains' ) ),
+				)
+			);
+		}
 
 		/**
 		 * Fires after built-in API routes have been registered.

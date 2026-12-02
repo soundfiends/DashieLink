@@ -669,6 +669,8 @@ class Service {
 			return null;
 		}
 
+		\PeakURL\Features\Domains\Registry::assert_link_access( $user, $url );
+
 		$this->authorization->validate_record_access(
 			$user,
 			(string) ( $url['user_id'] ?? '' ),
@@ -827,6 +829,8 @@ class Service {
 		if ( ! $url ) {
 			return null;
 		}
+
+		\PeakURL\Features\Domains\Registry::assert_link_access( $user, $url );
 
 		$this->authorization->validate_record_access(
 			$user,

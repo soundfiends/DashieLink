@@ -18,6 +18,7 @@ use PeakURL\Services\Database\PeakURL_DB;
 use PeakURL\Services\Cache\CacheInterface;
 use PeakURL\Services\Cache\CacheKey;
 use PeakURL\Services\Database\Query;
+use PeakURL\Features\Domains\Registry;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -91,16 +92,24 @@ class LinksApi {
 	 * @return array<string, mixed>|null URL row or null.
 	 * @since 1.0.0
 	 */
-	public function get_link_by_identifier( string $identifier ): ?array {
-		$row = $this->db->get_row(
+	public function get_link_by_identifier( string $identifier, ?string $domain_id = null ): ?array {
+		// DashieLink: codes can repeat across domains, so prefer an exact ID
+		// match, then the requested (or current request's) domain.
+		$preferred_domain = null !== $domain_id
+			? Registry::resolve_id( $domain_id )
+			: Registry::request_domain_id();
+		$row              = $this->db->get_row(
 			'SELECT u.*
 			FROM urls u
 			WHERE u.id = :url_id OR u.short_code = :short_code OR u.alias = :alias
+			ORDER BY (u.id = :url_id_order) DESC, (u.domain_id = :preferred_domain) DESC
 			LIMIT 1',
 			array(
-				'url_id'     => $identifier,
-				'short_code' => $identifier,
-				'alias'      => $identifier,
+				'url_id'           => $identifier,
+				'short_code'       => $identifier,
+				'alias'            => $identifier,
+				'url_id_order'     => $identifier,
+				'preferred_domain' => $preferred_domain,
 			),
 		);
 
@@ -295,18 +304,23 @@ class LinksApi {
 	 */
 	public function get_public_link_by_code(
 		string $short_code,
-		string $now
+		string $now,
+		?string $domain_id = null
 	): ?array {
-		$row = $this->db->get_row(
+		$domain_id = $this->lookup_domain_id( $domain_id );
+		$row       = $this->db->get_row(
 			'SELECT * FROM urls
 			WHERE (short_code = :short_code OR alias = :alias)
+			AND ' . $this->domain_clause() . '
 			AND status = :status
 			AND (expires_at IS NULL OR expires_at > :now)
 			LIMIT 1',
 			array(
 				'short_code' => $short_code,
 				'alias'      => $short_code,
-				'status'     => 'active',
+				'domain_id'         => $domain_id,
+				'domain_id_default' => $domain_id === Registry::default_id() ? 1 : 0,
+				'status'            => 'active',
 				'now'        => $now,
 			),
 		);
@@ -324,8 +338,9 @@ class LinksApi {
 	 * @return array<string, mixed>|null URL row or null.
 	 * @since 1.0.0
 	 */
-	public function get_link_access_row( string $short_code ): ?array {
-		$normalized = CacheKey::normalize_identifier( $short_code );
+	public function get_link_access_row( string $short_code, ?string $domain_id = null ): ?array {
+		$domain_id  = $this->lookup_domain_id( $domain_id );
+		$normalized = $this->domain_cache_identifier( $domain_id, CacheKey::normalize_identifier( $short_code ) );
 
 		// 1. Check object cache.
 		if ( null !== $this->cache ) {
@@ -345,11 +360,14 @@ class LinksApi {
 		// 3. Fallback to database lookup.
 		$row = $this->db->get_row(
 			'SELECT * FROM urls
-			WHERE short_code = :short_code OR alias = :alias
+			WHERE (short_code = :short_code OR alias = :alias)
+			AND ' . $this->domain_clause() . '
 			LIMIT 1',
 			array(
 				'short_code' => $short_code,
-				'alias'      => $short_code,
+				'alias'             => $short_code,
+				'domain_id'         => $domain_id,
+				'domain_id_default' => $domain_id === Registry::default_id() ? 1 : 0,
 			),
 		);
 
@@ -373,10 +391,10 @@ class LinksApi {
 				// Cache by normalized lookup key and canonical identifier keys.
 				$this->cache->set( CacheKey::link_lookup( $normalized ), $row, $ttl );
 				if ( ! empty( $row['short_code'] ) ) {
-					$this->cache->set( CacheKey::link_lookup( (string) $row['short_code'] ), $row, $ttl );
+					$this->cache->set( CacheKey::link_lookup( $this->domain_cache_identifier( $domain_id, (string) $row['short_code'] ) ), $row, $ttl );
 				}
 				if ( ! empty( $row['alias'] ) ) {
-					$this->cache->set( CacheKey::link_lookup( (string) $row['alias'] ), $row, $ttl );
+					$this->cache->set( CacheKey::link_lookup( $this->domain_cache_identifier( $domain_id, (string) $row['alias'] ) ), $row, $ttl );
 				}
 				if ( ! empty( $row['id'] ) ) {
 					$this->cache->set( CacheKey::link_id( (string) $row['id'] ), $row, $ttl );
@@ -414,9 +432,14 @@ class LinksApi {
 		}
 
 		if ( is_string( $link_or_id ) ) {
-			$this->cache->delete( CacheKey::link_lookup( $link_or_id ) );
 			$this->cache->delete( CacheKey::link_id( $link_or_id ) );
-			$this->cache->delete( CacheKey::link_missing( $link_or_id ) );
+
+			// Unknown domain: clear the identifier on every domain.
+			foreach ( $this->all_domain_ids() as $domain_id ) {
+				$key = $this->domain_cache_identifier( $domain_id, $link_or_id );
+				$this->cache->delete( CacheKey::link_lookup( $key ) );
+				$this->cache->delete( CacheKey::link_missing( $key ) );
+			}
 			return;
 		}
 
@@ -424,15 +447,60 @@ class LinksApi {
 			$this->cache->delete( CacheKey::link_id( (string) $link_or_id['id'] ) );
 		}
 
-		if ( ! empty( $link_or_id['short_code'] ) ) {
-			$this->cache->delete( CacheKey::link_lookup( (string) $link_or_id['short_code'] ) );
-			$this->cache->delete( CacheKey::link_missing( (string) $link_or_id['short_code'] ) );
-		}
+		$domain_id = Registry::resolve_id( (string) ( $link_or_id['domain_id'] ?? $link_or_id['domainId'] ?? '' ) );
 
-		if ( ! empty( $link_or_id['alias'] ) ) {
-			$this->cache->delete( CacheKey::link_lookup( (string) $link_or_id['alias'] ) );
-			$this->cache->delete( CacheKey::link_missing( (string) $link_or_id['alias'] ) );
+		foreach ( array( 'short_code', 'alias' ) as $field ) {
+			if ( empty( $link_or_id[ $field ] ) ) {
+				continue;
+			}
+
+			$key = $this->domain_cache_identifier( $domain_id, (string) $link_or_id[ $field ] );
+			$this->cache->delete( CacheKey::link_lookup( $key ) );
+			$this->cache->delete( CacheKey::link_missing( $key ) );
 		}
+	}
+
+	/**
+	 * DashieLink: resolve the domain used for a public lookup.
+	 *
+	 * @param string|null $domain_id Explicit domain ID, or null for the request's domain.
+	 * @return string
+	 */
+	private function lookup_domain_id( ?string $domain_id ): string {
+		return null !== $domain_id
+			? Registry::resolve_id( $domain_id )
+			: Registry::request_domain_id();
+	}
+
+	/**
+	 * DashieLink: SQL matching a link's domain (empty domain = default domain).
+	 *
+	 * @return string
+	 */
+	private function domain_clause(): string {
+		return "(domain_id = :domain_id OR (domain_id = '' AND :domain_id_default = 1))";
+	}
+
+	/**
+	 * DashieLink: cache identifier namespaced by domain.
+	 *
+	 * @param string $domain_id  Domain ID.
+	 * @param string $identifier Code or alias.
+	 * @return string
+	 */
+	private function domain_cache_identifier( string $domain_id, string $identifier ): string {
+		return CacheKey::normalize_identifier( $domain_id . '|' . $identifier );
+	}
+
+	/**
+	 * DashieLink: all domain IDs (plus '' for pre-upgrade installs).
+	 *
+	 * @return array<int, string>
+	 */
+	private function all_domain_ids(): array {
+		$ids = array_keys( Registry::all() );
+
+		return empty( $ids ) ? array( '' ) : array_map( 'strval', $ids );
 	}
 
 	/**
@@ -442,14 +510,19 @@ class LinksApi {
 	 * @return bool True when the code is already used.
 	 * @since 1.0.0
 	 */
-	public function short_code_exists( string $short_code ): bool {
+	public function short_code_exists( string $short_code, ?string $domain_id = null ): bool {
+		$domain_id = null !== $domain_id ? Registry::resolve_id( $domain_id ) : Registry::default_id();
+
 		return (int) $this->db->get_var(
 			'SELECT COUNT(*)
 			FROM urls
-			WHERE short_code = :short_code OR alias = :alias',
+			WHERE (short_code = :short_code OR alias = :alias)
+			AND ' . $this->domain_clause(),
 			array(
-				'short_code' => $short_code,
-				'alias'      => $short_code,
+				'short_code'        => $short_code,
+				'alias'             => $short_code,
+				'domain_id'         => $domain_id,
+				'domain_id_default' => $domain_id === Registry::default_id() ? 1 : 0,
 			),
 		) > 0;
 	}

@@ -712,6 +712,18 @@ if ( '/' === $relative_path && InstallationState::READY === $install_state ) {
 	\PeakURL\Core\Scheduler\BackgroundDispatcher::register_hooks( $app_config, $connection );
 	\PeakURL\Core\Plugins\Loader::bootstrap( $app_config, $connection, $settings_api );
 
+	// DashieLink: per-domain root redirect.
+	\PeakURL\Features\Domains\Registry::set_db( new PeakURL_DB( $connection ) );
+	$request_domain = \PeakURL\Features\Domains\Registry::request_domain()
+		?? \PeakURL\Features\Domains\Registry::default_domain();
+	$domain_root    = trim( (string) ( $request_domain['rootRedirectUrl'] ?? '' ) );
+
+	if ( '' !== $domain_root ) {
+		header( 'Cache-Control: no-store' );
+		header( 'Location: ' . $domain_root, true, 302 );
+		exit();
+	}
+
 	$landing_page_mode = $settings_api->get_option( 'landing_page_mode' );
 	if ( empty( $landing_page_mode ) ) {
 		$landing_page_mode = 'html';
@@ -732,6 +744,26 @@ if ( '/' === $relative_path && InstallationState::READY === $install_state ) {
 			echo $landing_page_html;
 			exit();
 		}
+	}
+}
+
+// DashieLink: the dashboard and sign-in pages only run on the default domain.
+if (
+	'/' !== $relative_path &&
+	$is_dashboard_path( $relative_path ) &&
+	InstallationState::READY === $install_state
+) {
+	$dashie_config = Configuration::bootstrap( $runtime_path );
+	\PeakURL\Features\Domains\Registry::set_db( new PeakURL_DB( new Connection( $dashie_config ) ) );
+
+	if ( \PeakURL\Features\Domains\Registry::is_alias_request() ) {
+		$dashie_query = (string) ( parse_url( $uri, PHP_URL_QUERY ) ?? '' );
+		header(
+			'Location: ' . \get_site_url( $relative_path ) . ( '' !== $dashie_query ? '?' . $dashie_query : '' ),
+			true,
+			302,
+		);
+		exit();
 	}
 }
 
