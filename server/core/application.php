@@ -57,6 +57,9 @@ use PeakURL\Features\Users\Validator as UsersValidator;
 use PeakURL\Features\Domains\Controller as DomainsController;
 use PeakURL\Features\Domains\Registry as DomainsRegistry;
 use PeakURL\Features\Domains\Service as DomainsService;
+use PeakURL\Features\Tags\Controller as TagsController;
+use PeakURL\Features\Tags\Service as TagsService;
+use PeakURL\Features\Tags\Store as TagsStore;
 use PeakURL\Features\Webhooks\Controller as WebhooksController;
 use PeakURL\Features\Webhooks\Service as WebhooksService;
 use PeakURL\Features\Webhooks\Validator as WebhooksValidator;
@@ -102,6 +105,13 @@ class Application {
 	 * @var DomainsController|null
 	 */
 	private ?DomainsController $domains_controller = null;
+
+	/**
+	 * DashieLink tags controller.
+	 *
+	 * @var TagsController|null
+	 */
+	private ?TagsController $tags_controller = null;
 
 	/** @var Connection Database connection manager. */
 	private Connection $connection;
@@ -152,6 +162,7 @@ class Application {
 
 		$settings_api = new SettingsApi( $db );
 		DomainsRegistry::set_db( $db );
+		TagsStore::set_db( $db );
 		\PeakURL\Core\Plugins\Loader::bootstrap( $this->config, $this->connection, $settings_api );
 		$users_api     = new UsersApi( $db );
 		$links_api     = new LinksApi( $db, null, $settings_api );
@@ -340,6 +351,9 @@ class Application {
 		// DashieLink: short domain management.
 		$this->domains_controller = new DomainsController(
 			new DomainsService( $db, $auth_service, $authorization )
+		);
+		$this->tags_controller    = new TagsController(
+			new TagsService( $auth_service, $authorization )
 		);
 
 		$this->register_routes(
@@ -667,6 +681,19 @@ class Application {
 		$this->register_settings_routes( $settings );
 		$this->register_system_routes( $system );
 		$this->register_mcp_routes( $mcp_controller );
+
+		if ( null !== $this->tags_controller ) {
+			$tags = $this->tags_controller;
+			$this->add_routes(
+				array(
+					array( 'get', '/tags', array( $tags, 'index' ) ),
+					array( 'post', '/tags', array( $tags, 'create' ) ),
+					array( array( 'post', 'put' ), '/tags/settings', array( $tags, 'settings' ) ),
+					array( array( 'post', 'put' ), '/tags/{id}', array( $tags, 'update' ) ),
+					array( 'delete', '/tags/{id}', array( $tags, 'delete' ) ),
+				)
+			);
+		}
 
 		if ( null !== $this->domains_controller ) {
 			$domains = $this->domains_controller;

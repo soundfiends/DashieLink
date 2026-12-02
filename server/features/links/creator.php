@@ -18,6 +18,7 @@ use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
 use PeakURL\Features\Domains\Registry;
+use PeakURL\Features\Tags\Store as TagsStore;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -164,6 +165,9 @@ class Creator {
 			$domain_id = null !== $found ? (string) $found['id'] : Registry::default_id();
 		}
 
+		// DashieLink: resolve tags up front so a missing required tag fails fast.
+		$tag_ids = TagsStore::resolve_for_write( $payload, $user, true ) ?? array();
+
 		if ( '' === $alias ) {
 			$alias = $this->generate_short_code( $domain_id );
 		}
@@ -275,6 +279,10 @@ class Creator {
 				'updated_at'         => $now,
 			),
 		);
+
+		if ( ! empty( $tag_ids ) ) {
+			TagsStore::sync( $id, $tag_ids );
+		}
 
 		$row = $this->repository->find_url_row( $id );
 		if ( ! $row ) {

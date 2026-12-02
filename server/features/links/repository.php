@@ -272,6 +272,18 @@ class Repository {
 			$params['domain_filter'] = null !== $filter_domain ? (string) $filter_domain['id'] : '__none__';
 		}
 
+		// DashieLink: optional tag filter (links having any of the given tags).
+		$tag_filter = \PeakURL\Features\Tags\Store::parse_input( $query['tag'] ?? $query['tags'] ?? '' );
+		if ( ! empty( $tag_filter ) ) {
+			$placeholders = array();
+			foreach ( array_slice( $tag_filter, 0, 20 ) as $index => $tag_value ) {
+				$found                               = \PeakURL\Features\Tags\Store::find( $tag_value );
+				$placeholders[]                      = ':tag_filter_' . $index;
+				$params[ 'tag_filter_' . $index ] = null !== $found ? (string) $found['id'] : '__none__';
+			}
+			$conditions[] = 'EXISTS (SELECT 1 FROM url_tags ut WHERE ut.url_id = u.id AND ut.tag_id IN (' . implode( ', ', $placeholders ) . '))';
+		}
+
 		if ( null !== $filter_callback ) {
 			$filter_callback( $user, $conditions, $params, 'u' );
 		} else {

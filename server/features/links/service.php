@@ -31,6 +31,7 @@ use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Utils\Str;
 use PeakURL\Features\Domains\Registry;
+use PeakURL\Features\Tags\Store as TagsStore;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -997,6 +998,7 @@ class Service {
 			),
 			'domain'         => null !== $link_domain ? (string) $link_domain['hostname'] : null,
 			'domainId'       => $domain_id,
+			'tags'           => TagsStore::for_link( (string) ( $row['id'] ?? '' ) ),
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )

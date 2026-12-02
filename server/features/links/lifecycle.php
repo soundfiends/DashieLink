@@ -25,6 +25,7 @@ use PeakURL\Services\Database\Query;
 use PeakURL\Services\SocialPreview;
 use PeakURL\Utils\Date;
 use PeakURL\Features\Domains\Registry;
+use PeakURL\Features\Tags\Store as TagsStore;
 
 // If this file is called directly, abort.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -454,6 +455,26 @@ class Lifecycle {
 		if ( $domain_changed ) {
 			$updates[]           = 'domain_id = :domain_id';
 			$params['domain_id'] = $target_domain_id;
+		}
+
+		// DashieLink: tags. Only touched when the payload includes them.
+		$tag_ids = TagsStore::resolve_for_write( $payload, $user, false );
+		if ( null !== $tag_ids ) {
+			$current_tags = array_map(
+				static fn( array $tag ): string => (string) $tag['id'],
+				TagsStore::for_link( $id )
+			);
+			$sorted_new   = $tag_ids;
+			sort( $sorted_new );
+			sort( $current_tags );
+
+			if ( $sorted_new !== $current_tags ) {
+				TagsStore::sync( $id, $tag_ids );
+				if ( empty( $updates ) ) {
+					// Make sure updated_at moves even when only tags changed.
+					$updates[] = 'status = status';
+				}
+			}
 		}
 
 		if ( empty( $updates ) ) {

@@ -117,6 +117,7 @@ class Controller extends BaseController {
 					'from'      => '',
 					'to'        => '',
 					'domain'    => '',
+					'tag'       => '',
 				),
 			),
 		);
@@ -143,6 +144,8 @@ class Controller extends BaseController {
 					'sortBy'    => 'createdAt',
 					'sortOrder' => 'desc',
 					'search'    => '',
+					'domain'    => '',
+					'tag'       => '',
 				),
 			),
 		);

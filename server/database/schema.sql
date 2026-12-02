@@ -263,3 +263,24 @@ CREATE TABLE IF NOT EXISTS user_domains (
     CONSTRAINT fk_user_domains_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_user_domains_domain_id FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- DashieLink link tags.
+CREATE TABLE IF NOT EXISTS tags (
+    id VARCHAR(40) NOT NULL PRIMARY KEY,
+    name VARCHAR(64) NOT NULL,
+    color VARCHAR(16) NOT NULL DEFAULT 'gray',
+    created_by BIGINT UNSIGNED DEFAULT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uniq_tags_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS url_tags (
+    url_id VARCHAR(40) NOT NULL,
+    tag_id VARCHAR(40) NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (url_id, tag_id),
+    KEY idx_url_tags_tag_id (tag_id),
+    CONSTRAINT fk_url_tags_url_id FOREIGN KEY (url_id) REFERENCES urls (id) ON DELETE CASCADE,
+    CONSTRAINT fk_url_tags_tag_id FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -193,6 +193,7 @@ class LinkCollection {
 		}
 
 		$row_ids    = array_map( 'strval', array_column( $rows, 'id' ) );
+		\PeakURL\Features\Tags\Store::preload( $row_ids );
 		$health_map = ! empty( $row_ids ) ? $this->repository->get_link_health_by_ids( $row_ids ) : array();
 
 		$items = array_map(
@@ -251,6 +252,8 @@ class LinkCollection {
 			null,
 			$can_view_analytics ? $link_query['statsParams'] : array(),
 		);
+
+		\PeakURL\Features\Tags\Store::preload( array_map( 'strval', array_column( $rows, 'id' ) ) );
 
 		$items = array_map(
 			function ( array $row ) use ( $user ): array {

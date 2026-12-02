@@ -47,6 +47,8 @@ class SchemaSpecs {
 			'link_health',
 			'domains',
 			'user_domains',
+			'tags',
+			'url_tags',
 		);
 	}
 
@@ -806,6 +808,16 @@ class SchemaSpecs {
 				array(
 					'name'       => 'fk_webhooks_user_id',
 					'definition' => 'FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE',
+				),
+			),
+			'url_tags'           => array(
+				array(
+					'name'       => 'fk_url_tags_url_id',
+					'definition' => 'FOREIGN KEY (url_id) REFERENCES urls (id) ON DELETE CASCADE',
+				),
+				array(
+					'name'       => 'fk_url_tags_tag_id',
+					'definition' => 'FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE',
 				),
 			),
 			'user_domains'       => array(

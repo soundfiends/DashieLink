@@ -327,6 +327,42 @@ class RouteInventoryTest extends TestCase {
 			'coverage'   => array( 'contract', 'e2e' ),
 		),
 
+		// DashieLink tags
+		'GET /api/v1/tags' => array(
+			'area'       => 'Tags',
+			'capability' => 'view_links',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/tags' => array(
+			'area'       => 'Tags',
+			'capability' => 'manage_tags',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/tags/settings' => array(
+			'area'       => 'Tags',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/tags/settings' => array(
+			'area'       => 'Tags',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/tags/{id}' => array(
+			'area'       => 'Tags',
+			'capability' => 'manage_tags',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/tags/{id}' => array(
+			'area'       => 'Tags',
+			'capability' => 'manage_tags',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'DELETE /api/v1/tags/{id}' => array(
+			'area'       => 'Tags',
+			'capability' => 'manage_tags',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		// DashieLink domains
 		'GET /api/v1/domains' => array(
 			'area'       => 'Domains',
