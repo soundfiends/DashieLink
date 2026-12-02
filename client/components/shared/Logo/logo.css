@@ -32,7 +32,7 @@
 		@apply h-7 w-7;
 	}
 	.logo-md .logo-wordmark-svg {
-		@apply h-4;
+		height: 15px;
 	}
 	.logo-lg .logo-mark {
 		@apply h-8 w-8;

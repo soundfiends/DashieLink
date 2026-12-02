@@ -105,6 +105,12 @@
 
 	.tag-picker-input {
 		@apply min-w-[8rem] flex-1 border-0 bg-transparent p-0 text-sm text-heading outline-none placeholder:text-text-muted focus:ring-0;
+		border: 0 !important;
+		box-shadow: none !important;
+		outline: none !important;
+		background: transparent !important;
+		min-height: 0 !important;
+		padding: 0 !important;
 	}
 
 	.tag-picker-toggle {
