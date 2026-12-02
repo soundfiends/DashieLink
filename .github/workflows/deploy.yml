@@ -42,3 +42,13 @@ jobs:
           protocol: ftps
           local-dir: ./release/peakurl/
           server-dir: ./
+          # Never touch the live site's own files: config.php holds the
+          # database details, and content/ holds uploads, the GeoIP database,
+          # language packs and any customised landing page. (Both already exist
+          # on the server from the original install.)
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            config.php
+            content/**
