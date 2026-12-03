@@ -9,6 +9,7 @@ import { dashboardPageIcons } from "./icons";
 export const dashboardRoutes = {
 	overview: { path: "", label: () => __("Overview") },
 	links: { path: "/links", label: () => __("Links") },
+	insights: { path: "/insights", label: () => __("Insights") },
 	users: { path: "/users", label: () => __("Users") },
 	plugins: { path: "/plugins", label: () => __("Plugins") },
 	pluginAdd: { path: "/plugins/add", label: () => __("Add New") },
@@ -72,7 +73,8 @@ export function getNavigationGroups(
 	base: string,
 	canManageUsers: boolean,
 	canManagePlugins: boolean,
-	pluginPages: readonly PluginPageDescriptor[] = []
+	pluginPages: readonly PluginPageDescriptor[] = [],
+	canViewInsights = false
 ): NavigationGroup[] {
 	const routeLink = ({
 		path,
@@ -85,11 +87,26 @@ export function getNavigationGroups(
 		href: base + path,
 	});
 
-	const { overview, links, users, plugins, pluginAdd, tools, settings } =
-		dashboardRoutes;
+	const {
+		overview,
+		links,
+		insights,
+		users,
+		plugins,
+		pluginAdd,
+		tools,
+		settings,
+	} = dashboardRoutes;
 	const management: NavigationItem[] = [
 		{ id: "links", icon: dashboardPageIcons.links, ...routeLink(links) },
 	];
+	/* DashieLink: Insights sits under Links. */
+	if (canViewInsights)
+		management.push({
+			id: "insights",
+			icon: dashboardPageIcons.insights,
+			...routeLink(insights),
+		});
 	if (canManageUsers)
 		management.push({
 			id: "users",

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import {
+	ChartNoAxesCombined,
 	Activity,
 	CalendarClock,
 	Download,
@@ -31,6 +32,7 @@ export type DashboardNavIcon = LucideIcon | ComponentType<McpIconProps>;
 export const dashboardPageIcons = {
 	overview: PieChart,
 	links: Link2,
+	insights: ChartNoAxesCombined,
 	activity: History,
 	about: Info,
 	settings: Settings,

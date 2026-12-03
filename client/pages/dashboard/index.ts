@@ -3,6 +3,7 @@ export type * from "./types";
 export * from "./activity";
 export * from "./about";
 export * from "./links";
+export * from "./insights";
 export * from "./plugins";
 export * from "./settings";
 export * from "./tools";

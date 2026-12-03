@@ -143,6 +143,16 @@ export type {
 	SaveDomainPayload,
 } from "./domains";
 
+// DashieLink: insights.
+export { insightsApi, useGetInsightsQuery } from "./insights";
+export type {
+	InsightsData,
+	InsightsFilterKey,
+	InsightsFilters,
+	InsightsItem,
+	InsightsRange,
+} from "./insights";
+
 // DashieLink: team directory.
 export { teamApi, useGetTeamQuery } from "./team";
 

@@ -207,8 +207,13 @@ export const Sidebar = ({
 	const closeButton = useRef<HTMLButtonElement>(null);
 	const isRail = isDesktop && isCollapsed;
 	const { data: urlsRes } = useGetUrlsQuery(undefined);
-	const { canViewUsers, canManagePlugins, hasCapability, user } =
-		useAdminAccess();
+	const {
+		canViewUsers,
+		canManagePlugins,
+		canViewAnalytics,
+		hasCapability,
+		user,
+	} = useAdminAccess();
 	const totalLinks = urlsRes?.data?.meta?.totalItems ?? 0;
 
 	const { data: extensionsResponse } = useGetPluginExtensionsQuery(
@@ -230,7 +235,8 @@ export const Sidebar = ({
 		base,
 		canViewUsers,
 		canManagePlugins,
-		pluginPages
+		pluginPages,
+		canViewAnalytics
 	);
 	const [openSections, setOpenSections] = useState<Record<string, boolean>>(
 		{}

@@ -36,12 +36,20 @@ export function getBreadcrumbs({
 	pluginPages = [],
 }: BreadcrumbOptions): BreadcrumbItem[] {
 	const dashboardRoot = getDashboardBasePath(basePath);
-	const { overview, links, users, plugins, pluginAdd, tools, settings } =
-		dashboardRoutes;
+	const {
+		overview,
+		links,
+		insights,
+		users,
+		plugins,
+		pluginAdd,
+		tools,
+		settings,
+	} = dashboardRoutes;
 	const settingsHome = `${dashboardRoot}${settings.path}/general`;
 	const root: BreadcrumbItem = { label: PEAKURL_NAME, to: dashboardRoot };
 
-	for (const route of [overview, links, users, plugins]) {
+	for (const route of [overview, links, insights, users, plugins]) {
 		if (
 			pathname === dashboardRoot + route.path ||
 			(route === overview && pathname === "/")
