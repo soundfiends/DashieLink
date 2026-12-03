@@ -1,4 +1,13 @@
-import { BarChart3, Link2, ShieldCheck, Terminal } from "lucide-react";
+import {
+	BarChart3,
+	Folders,
+	Globe2,
+	Link2,
+	MapPin,
+	ShieldCheck,
+	Terminal,
+	Users,
+} from "lucide-react";
 import { __ } from "@/i18n";
 
 export function Overview() {
@@ -33,16 +42,69 @@ export function Overview() {
 		},
 	];
 
+	/* DashieLink: what this customised version adds on top of PeakURL. */
+	const additions = [
+		{
+			icon: Globe2,
+			title: __("Multiple short domains"),
+			description: __(
+				"Run several branded short domains from one install, each with its own root redirect."
+			),
+		},
+		{
+			icon: Folders,
+			title: __("Tags, brands and folders"),
+			description: __(
+				"Brand-coloured tags for reporting, with links filed into each brand's folder automatically."
+			),
+		},
+		{
+			icon: MapPin,
+			title: __("Region targeting"),
+			description: __(
+				"Send people to different destinations from one short link, based on where they are."
+			),
+		},
+		{
+			icon: Users,
+			title: __("Team workflow"),
+			description: __(
+				"Email invites, a Manager role, and who created each link."
+			),
+		},
+	];
+
 	return (
 		<section className="about-overview">
-			<h2>{__("About DASHIE Link")}</h2>
+			<h2>{__("Built on PeakURL")}</h2>
 			<p className="about-section-intro">
 				{__(
-					"DASHIE Link brings short links and click analytics into one dashboard. Install it on your own hosting and keep control of the addresses you share and the data behind them."
+					"DASHIE Link is a customised version of PeakURL, an open-source, self-hosted link shortener. PeakURL is the foundation: it brings short links and click analytics into one dashboard on your own hosting, so you keep control of the addresses you share and the data behind them."
 				)}
 			</p>
+			<h3 className="about-overview-subheading">
+				{__("What PeakURL provides")}
+			</h3>
 			<ul className="about-capabilities">
 				{capabilities.map(({ icon: Icon, title, description }) => (
+					<li key={title}>
+						<Icon
+							size={20}
+							className="about-capability-icon"
+							aria-hidden="true"
+						/>
+						<div>
+							<h3>{title}</h3>
+							<p>{description}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+			<h3 className="about-overview-subheading">
+				{__("What DASHIE Link adds")}
+			</h3>
+			<ul className="about-capabilities">
+				{additions.map(({ icon: Icon, title, description }) => (
 					<li key={title}>
 						<Icon
 							size={20}
@@ -60,7 +122,7 @@ export function Overview() {
 				<h3>{__("MIT License")}</h3>
 				<p>
 					{__(
-						"DASHIE Link is built on PeakURL, which is released under the MIT License. The source is open, and this installation is a customised version of it."
+						"PeakURL is released under the MIT License by its original author. DASHIE Link keeps that licence and credits PeakURL as the original project."
 					)}
 				</p>
 				<a

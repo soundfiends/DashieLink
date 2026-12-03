@@ -1,11 +1,10 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useHref, useLocation } from "react-router";
 
-import { PEAKURL_NAME } from "@/constants";
 import { getPeakURLData } from "@/data";
 import { usePageTransition } from "@/hooks";
 import { isDocumentRtl } from "@/i18n/direction";
-import { __, sprintf } from "@/i18n";
+import { __ } from "@/i18n";
 
 import Sidebar from "../Sidebar";
 import { Header } from "../Header";
@@ -65,18 +64,10 @@ export const Layout = ({ children }: LayoutProps) => {
 		hash: "#dashboard-main",
 	});
 	const { version } = getPeakURLData();
-	const footerLink =
-		"https://peakurl.org?utm_source=peakurl_dashboard&utm_medium=dashboard_footer&utm_campaign=app_footer";
 	const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
 	const pageContent = useRef<HTMLDivElement>(null);
 	usePageTransition(pageContent, normalizedPath);
 	const isAboutPage = normalizedPath === "/dashboard/about";
-	const footerCopy = sprintf(
-		__("Thank you for choosing %s."),
-		"__PEAKURL_NAME__"
-	);
-	const [footerCopyBeforeLink, footerCopyAfterLink = ""] =
-		footerCopy.split("__PEAKURL_NAME__");
 
 	return (
 		<div className="dashboard-layout">
@@ -116,21 +107,6 @@ export const Layout = ({ children }: LayoutProps) => {
 					{!isAboutPage && (
 						<footer className="dashboard-layout-footer">
 							<div className="dashboard-layout-footer-inner">
-								<p
-									dir={isRtl ? "rtl" : "ltr"}
-									className="dashboard-layout-footer-copy"
-								>
-									{footerCopyBeforeLink}
-									<a
-										href={footerLink}
-										target="_blank"
-										rel="noreferrer"
-										className="dashboard-layout-footer-link"
-									>
-										{PEAKURL_NAME}
-									</a>
-									{footerCopyAfterLink}
-								</p>
 								<p
 									dir={isRtl ? "rtl" : "ltr"}
 									className="dashboard-layout-footer-version"
