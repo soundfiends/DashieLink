@@ -300,22 +300,9 @@ class Creator {
 			throw new ApiException( __( 'Failed to create link record.', 'peakurl' ), 500 );
 		}
 
+		// DashieLink: clear any cached miss for this domain + alias.
 		$this->repository->get_links_api()->invalidate_link_cache( $row );
-		$this->invalidate_link_cache( (string) ( $row['id'] ?? '' ) );
 
 		return $row;
-	}
-
-	/**
-	 * Invalidate link cache for a specific key.
-	 *
-	 * @param string $key Cache key.
-	 * @return void
-	 * @since 1.7.0
-	 */
-	public function invalidate_link_cache( string $key ): void {
-		if ( '' !== $key ) {
-			$this->repository->get_links_api()->invalidate_link_cache( $key );
-		}
 	}
 }

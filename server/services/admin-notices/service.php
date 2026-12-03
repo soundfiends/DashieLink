@@ -90,23 +90,31 @@ class AdminNotices {
 			return;
 		}
 
+		// DashieLink: only administrators see update notices, even if another
+		// role has been given the Manage System Updates capability.
+		$user = is_array( $context['user'] ?? null ) ? $context['user'] : array();
+		if ( 'admin' !== (string) ( $user['role'] ?? '' ) ) {
+			return;
+		}
+
 		$latest_version  = trim( (string) ( $update_status['latestVersion'] ?? '' ) );
 		$current_version = trim( (string) ( $update_status['currentVersion'] ?? '' ) );
 		$title           = '' !== $latest_version
 			? sprintf(
 				/* translators: %s: latest PeakURL version number. */
-				__( 'DASHIE Link %s is available.', 'peakurl' ),
+				__( 'PeakURL %s is available.', 'peakurl' ),
 				$latest_version,
 			)
-			: __( 'A new DASHIE Link update is available.', 'peakurl' );
-		$message = '' !== $latest_version && '' !== $current_version
+			: __( 'A new PeakURL update is available.', 'peakurl' );
+		// DashieLink: installing from the Updates page would replace DASHIE Link's
+		// customisations, so point admins to merging the release on GitHub.
+		$message = '' !== $current_version
 			? sprintf(
-				/* translators: 1: current version, 2: latest version. */
-				__( 'You are running DASHIE Link %1$s. View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button> and install %2$s from the Updates page.', 'peakurl' ),
+				/* translators: %s: current version. */
+				__( 'DASHIE Link is running PeakURL %s. View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button>. Don’t install it from the Updates page, as that would overwrite DASHIE Link’s changes. Merge the release into the DashieLink GitHub repo instead.', 'peakurl' ),
 				$current_version,
-				$latest_version,
 			)
-			: __( 'View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button> and install the latest release from the Updates page.', 'peakurl' );
+			: __( 'View the <button type="button" class="underline hover:opacity-100 js-update-details-trigger">release notes</button>. Don’t install it from the Updates page, as that would overwrite DASHIE Link’s changes. Merge the release into the DashieLink GitHub repo instead.', 'peakurl' );
 
 		$registry->add(
 			array(
@@ -114,10 +122,6 @@ class AdminNotices {
 				'type'    => 'info',
 				'title'   => $title,
 				'message' => $message,
-				'action'  => array(
-					'label' => __( 'Open Updates', 'peakurl' ),
-					'url'   => '/dashboard/settings/updates',
-				),
 			),
 		);
 	}
