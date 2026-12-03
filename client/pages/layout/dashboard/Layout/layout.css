@@ -41,7 +41,7 @@
 	}
 
 	.dashboard-layout-footer-inner {
-		@apply flex items-center justify-between gap-3;
+		@apply flex items-center justify-end gap-3;
 	}
 
 	.dashboard-layout-footer-copy {

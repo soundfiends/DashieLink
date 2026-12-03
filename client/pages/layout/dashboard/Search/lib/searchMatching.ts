@@ -129,15 +129,16 @@ function getRouteTargets(
 		createRouteTarget({
 			id: "about",
 			href: "/dashboard/about",
-			label: __("About DASHIE Link"),
+			label: __("About PeakURL"),
 			description: __("About"),
 			section: "pages",
 			terms: [
 				__("About"),
-				__("About DASHIE Link"),
+				__("About PeakURL"),
 				"about",
 				"version",
 				"peakurl",
+				"dashie link",
 			],
 		}),
 		createRouteTarget({
@@ -248,7 +249,14 @@ function getRouteTargets(
 			label: __("Tags"),
 			description: __("Settings"),
 			section: "pages",
-			terms: [__("Tags"), "tags", "labels", "categories", "brands", "folders"],
+			terms: [
+				__("Tags"),
+				"tags",
+				"labels",
+				"categories",
+				"brands",
+				"folders",
+			],
 			isAllowed: Boolean(capabilities.canManageTags),
 		}),
 		createRouteTarget({

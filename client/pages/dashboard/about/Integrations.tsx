@@ -95,7 +95,7 @@ const getAddOnLinks = (): AddOnLink[] => [
 export function Integrations() {
 	return (
 		<section className="about-integrations">
-			<h2>{__("Use DASHIE Link with")}</h2>
+			<h2>{__("Use PeakURL with")}</h2>
 			<ul>
 				{getAddOnLinks().map(({ label, href, icon: Icon }) => (
 					<li key={href}>

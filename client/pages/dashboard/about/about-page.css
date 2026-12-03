@@ -70,6 +70,12 @@
 	.about-capabilities {
 		@apply mt-5 space-y-4;
 	}
+	.about-overview-subheading {
+		@apply mt-7 text-xs! font-semibold tracking-wide text-text-muted! uppercase;
+	}
+	.about-overview-subheading + .about-capabilities {
+		@apply mt-3;
+	}
 	.about-capabilities li {
 		@apply flex items-start gap-3.5;
 	}

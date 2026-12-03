@@ -19,7 +19,7 @@ export function AboutTabs({ activeTab, onChange }: AboutTabsProps) {
 		<div
 			className="about-tabs"
 			role="tablist"
-			aria-label={__("About DASHIE Link")}
+			aria-label={__("About PeakURL")}
 		>
 			{tabs.map(({ id, label, icon: Icon }, index) => (
 				<button
