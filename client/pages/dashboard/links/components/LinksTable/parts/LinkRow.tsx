@@ -386,7 +386,19 @@ function LinkRow({
 							canViewStats ? () => onOpenStats(link) : undefined
 						}
 						disabled={!canViewStats}
-						title={__("Open analytics")}
+						title={
+							/* DashieLink: imported clicks only count in lifetime totals. */
+							(link.importedClicks || 0) > 0 &&
+							(link.clicks || 0) >= (link.importedClicks || 0)
+								? sprintf(
+										/* translators: %s: number of clicks */
+										__(
+											"Includes %s clicks imported from another service. Open analytics"
+										),
+										formatNumber(link.importedClicks || 0)
+									)
+								: __("Open analytics")
+						}
 					>
 						<span className="links-row-clicks-value">
 							{formatNumber(link.clicks || 0)}

@@ -1,0 +1,196 @@
+/* DashieLink: import review + tag matching step. */
+@layer components {
+	.import-review {
+		@apply space-y-5;
+	}
+
+	.import-review-file {
+		@apply flex items-center gap-3 rounded-xl border border-stroke bg-surface-alt px-4 py-3;
+	}
+
+	.import-review-file > svg {
+		@apply size-5 shrink-0 text-accent;
+	}
+
+	.import-review-file-name {
+		@apply truncate text-sm font-semibold text-heading;
+	}
+
+	.import-review-file-meta {
+		@apply text-xs text-text-muted;
+	}
+
+	.import-review-stats {
+		@apply grid grid-cols-1 gap-3 sm:grid-cols-3;
+	}
+
+	.import-review-stat {
+		@apply flex flex-col gap-0.5 rounded-xl border border-stroke px-4 py-3;
+	}
+
+	.import-review-stat > svg {
+		@apply mb-1 size-4 text-accent;
+	}
+
+	.import-review-stat-empty {
+		@apply opacity-55;
+	}
+
+	.import-review-stat-empty > svg {
+		@apply text-text-muted;
+	}
+
+	.import-review-stat-value {
+		@apply text-xl font-semibold tabular-nums text-heading;
+	}
+
+	.import-review-stat-label {
+		@apply text-xs text-text-muted;
+	}
+
+	.import-review-note {
+		@apply flex gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100;
+	}
+
+	.import-review-note > svg {
+		@apply mt-0.5 size-4 shrink-0;
+	}
+
+	.import-review-help {
+		@apply text-xs leading-relaxed text-text-muted;
+	}
+
+	.import-review-section {
+		@apply space-y-3 border-t border-stroke pt-5;
+	}
+
+	.import-review-section-warning .form-field-helper {
+		@apply text-amber-700 dark:text-amber-300;
+	}
+
+	.import-review-heading-row {
+		@apply flex flex-wrap items-baseline justify-between gap-2;
+	}
+
+	.import-review-heading {
+		@apply text-sm font-semibold text-heading;
+	}
+
+	.import-review-heading-meta {
+		@apply text-xs text-text-muted;
+	}
+
+	.import-review-choices {
+		@apply grid grid-cols-1 gap-2 sm:grid-cols-2;
+	}
+
+	.import-review-choice {
+		@apply flex cursor-pointer gap-3 rounded-xl border border-stroke px-4 py-3 transition-colors hover:border-accent/50;
+	}
+
+	.import-review-choice input {
+		@apply mt-1 accent-accent;
+	}
+
+	.import-review-choice-active {
+		@apply border-accent bg-accent/5;
+	}
+
+	.import-review-choice-title {
+		@apply block text-sm font-medium text-heading;
+	}
+
+	.import-review-choice-copy {
+		@apply block text-xs text-text-muted;
+	}
+
+	.import-review-bulk {
+		@apply flex flex-wrap items-center gap-2 rounded-xl bg-surface-alt px-3 py-2;
+	}
+
+	.import-review-bulk-label {
+		@apply text-xs font-medium text-text-muted;
+	}
+
+	.import-review-bulk-select {
+		@apply min-w-44 flex-1;
+	}
+
+	.import-review-tags {
+		@apply overflow-hidden rounded-xl border border-stroke;
+	}
+
+	.import-review-tags-head,
+	.import-review-tag {
+		@apply grid items-center gap-3 px-4;
+		grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1.4fr);
+	}
+
+	.import-review-tags-head {
+		@apply bg-surface-alt py-2 text-[11px] font-semibold tracking-wide text-text-muted uppercase;
+	}
+
+	.import-review-tag {
+		@apply border-t border-stroke py-2.5;
+	}
+
+	.import-review-tag-skipped .import-review-tag-source {
+		@apply opacity-50;
+	}
+
+	.import-review-tag-skipped .import-review-tag-name {
+		@apply line-through;
+	}
+
+	.import-review-tag-source {
+		@apply min-w-0;
+	}
+
+	.import-review-tag-name {
+		@apply block truncate text-sm font-medium text-heading;
+	}
+
+	.import-review-tag-count {
+		@apply block text-xs text-text-muted;
+	}
+
+	.import-review-tag-arrow {
+		@apply size-4 text-text-muted rtl:rotate-180;
+	}
+
+	.import-review-tag-target {
+		@apply min-w-0 space-y-1;
+	}
+
+	.import-review-tag-hint {
+		@apply block text-[11px] text-emerald-600 dark:text-emerald-400;
+	}
+
+	.import-review-suggest {
+		@apply inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-heading;
+	}
+
+	.import-review-option {
+		@apply inline-flex min-w-0 items-center gap-2;
+	}
+
+	.import-review-option-brand {
+		@apply truncate text-xs text-text-muted;
+	}
+
+	.import-review-option-create {
+		@apply text-accent;
+	}
+
+	.import-review-option-create > svg {
+		@apply size-3.5;
+	}
+
+	.import-review-option-skip {
+		@apply text-text-muted;
+	}
+
+	.import-review-actions {
+		@apply flex flex-wrap items-center justify-end gap-2 border-t border-stroke pt-5;
+	}
+}

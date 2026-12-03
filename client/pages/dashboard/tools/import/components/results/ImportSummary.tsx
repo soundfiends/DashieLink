@@ -6,7 +6,10 @@ import { __, sprintf } from "@/i18n";
 import type { ImportSummaryProps } from "../types";
 
 function ImportSummary({ results, onReset }: ImportSummaryProps) {
-	const successCount = results.filter((r) => r.status === "success").length;
+	const successCount = results.filter(
+		(r) => r.status === "success" && !r.updated
+	).length;
+	const updatedCount = results.filter((r) => r.updated).length;
 	const errorCount = results.filter((r) => r.status === "error").length;
 
 	return (
@@ -19,6 +22,12 @@ function ImportSummary({ results, onReset }: ImportSummaryProps) {
 					__("Successfully processed %s URLs."),
 					String(successCount)
 				)}{" "}
+				{updatedCount > 0 &&
+					sprintf(
+						/* translators: %s: number of existing links updated */
+						__("%s existing links updated."),
+						String(updatedCount)
+					)}{" "}
 				{errorCount > 0 &&
 					sprintf(
 						/* translators: %s: number of failures */

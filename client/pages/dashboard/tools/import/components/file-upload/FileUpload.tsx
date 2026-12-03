@@ -18,6 +18,7 @@ import FormatRequirements from "./FormatRequirements";
 import SampleData from "./SampleData";
 import type { ImportResult } from "../types";
 import type { FileUploadProps, ImportRecord } from "./types";
+import ImportReview, { type PendingImport } from "./ImportReview";
 
 /**
  * DashieLink: split a "tag1, tag2" (or "tag1|tag2") cell into tag names.
@@ -58,6 +59,9 @@ const FileUpload = ({
 	const [progress, setProgress] = useState<number>(0);
 	const [importResults, setImportResults] = useState<ImportResult[]>([]);
 	const [bulkCreateUrl] = useBulkCreateUrlMutation();
+	/* DashieLink: parsed rows wait on the review step before importing. */
+	const [pendingFile, setPendingFile] = useState<PendingImport | null>(null);
+	const tagColumnSeen = useRef(false);
 
 	const handleFileSelect = (file: File) => {
 		if (!file) {
@@ -72,6 +76,7 @@ const FileUpload = ({
 		reader.onload = (e) => {
 			try {
 				const text = (e.target?.result as string) || "";
+				tagColumnSeen.current = !file.name.endsWith(".csv");
 				let data: ImportRecord[] = [];
 
 				if (file.name.endsWith(".csv")) {
@@ -168,6 +173,24 @@ const FileUpload = ({
 								String(item.utmContent || "").trim() ||
 								undefined;
 
+							/* DashieLink: history from Dub and other services. */
+							const createdAt =
+								String(
+									item.createdAt || item.created_at || ""
+								).trim() || undefined;
+							const updatedAt =
+								String(
+									item.updatedAt || item.updated_at || ""
+								).trim() || undefined;
+							const clicksRaw =
+								item.clicks ??
+								item.totalClicks ??
+								item.clickCount;
+							const clicks =
+								clicksRaw === undefined || clicksRaw === null
+									? undefined
+									: String(clicksRaw).trim() || undefined;
+
 							const tags = Array.isArray(item.tags)
 								? (item.tags as unknown[])
 										.map((tag) =>
@@ -211,6 +234,9 @@ const FileUpload = ({
 								utmCampaign,
 								utmTerm,
 								utmContent,
+								createdAt,
+								updatedAt,
+								clicks,
 							};
 						})
 						.filter((item): item is ImportRecord => item !== null);
@@ -222,7 +248,11 @@ const FileUpload = ({
 				}
 
 				if (data.length > 0) {
-					processImport(data);
+					setPendingFile({
+						name: file.name,
+						rows: data,
+						hasTagColumn: tagColumnSeen.current,
+					});
 				} else {
 					notification.error(__("No valid data found in file"));
 				}
@@ -246,6 +276,9 @@ const FileUpload = ({
 
 		const headers = firstRow.map((header: string) =>
 			normalizeCsvHeader(header)
+		);
+		tagColumnSeen.current = headers.some(
+			(header) => header === "tags" || header === "tag"
 		);
 		const data: ImportRecord[] = [];
 
@@ -305,6 +338,24 @@ const FileUpload = ({
 						entry.utmTerm = value;
 					} else if (header === "utmcontent") {
 						entry.utmContent = value;
+					} else if (
+						header === "createdat" ||
+						header === "created" ||
+						header === "datecreated" ||
+						header === "createddate"
+					) {
+						entry.createdAt = value;
+					} else if (
+						header === "updatedat" ||
+						header === "lastupdated"
+					) {
+						entry.updatedAt = value;
+					} else if (
+						header === "clicks" ||
+						header === "totalclicks" ||
+						header === "clickcount"
+					) {
+						entry.clicks = value;
 					}
 				}
 			});
@@ -360,13 +411,20 @@ const FileUpload = ({
 					utmCampaign: getVal("utmCampaign"),
 					utmTerm: getVal("utmTerm"),
 					utmContent: getVal("utmContent"),
+					createdAt: getVal("createdAt"),
+					updatedAt: getVal("updatedAt"),
+					clicks: getVal("clicks"),
 				});
 			}
 		}
 		return data;
 	};
 
-	const processImport = async (data: ImportRecord[]) => {
+	const processImport = async (
+		data: ImportRecord[],
+		onDuplicate: "skip" | "update" = "update"
+	) => {
+		setPendingFile(null);
 		setImportStatus("processing");
 		setProgress(0);
 		try {
@@ -379,11 +437,13 @@ const FileUpload = ({
 				const chunk = data.slice(i, i + batchSize);
 				const result = await bulkCreateUrl({
 					urls: chunk,
+					onDuplicate,
 				}).unwrap();
 
 				if (result.data) {
 					const createdList = result.data.results || [];
 					const errorList = result.data.errors || [];
+					const updatedList = result.data.updated || [];
 
 					createdList.forEach((item) => {
 						results.push({
@@ -394,6 +454,19 @@ const FileUpload = ({
 								extractAliasFromShortUrl(item.shortUrl || "") ||
 								__("Auto-generated"),
 							status: "success",
+							shortUrl: getShortUrl(item),
+						});
+					});
+
+					updatedList.forEach((item) => {
+						results.push({
+							url: item.destinationUrl,
+							alias:
+								item.alias ||
+								item.shortCode ||
+								extractAliasFromShortUrl(item.shortUrl || ""),
+							status: "success",
+							updated: true,
 							shortUrl: getShortUrl(item),
 						});
 					});
@@ -430,7 +503,13 @@ const FileUpload = ({
 	};
 
 	return (
-		<div className="import-file-grid">
+		<div
+			className={
+				pendingFile && importStatus === "idle"
+					? "import-file-grid import-file-grid-review"
+					: "import-file-grid"
+			}
+		>
 			<div className="import-file-main">
 				<div className="import-panel import-file-panel">
 					<h2 className="import-panel-title">{__("Upload File")}</h2>
@@ -440,7 +519,15 @@ const FileUpload = ({
 						)}
 					</p>
 
-					{importStatus === "idle" && (
+					{importStatus === "idle" && pendingFile && (
+						<ImportReview
+							pending={pendingFile}
+							onCancel={() => setPendingFile(null)}
+							onImport={processImport}
+						/>
+					)}
+
+					{importStatus === "idle" && !pendingFile && (
 						<FileUploadArea
 							fileInputRef={fileInputRef}
 							onFileSelected={handleFileSelect}
@@ -466,10 +553,15 @@ const FileUpload = ({
 					)}
 				</div>
 
-				<FormatRequirements />
+				{!(pendingFile && importStatus === "idle") && (
+					<FormatRequirements />
+				)}
 			</div>
 
-			<div className="import-file-sidebar">
+			<div
+				className="import-file-sidebar"
+				hidden={Boolean(pendingFile && importStatus === "idle")}
+			>
 				{importStatus === "completed" ? (
 					<ImportDetails results={importResults} />
 				) : (

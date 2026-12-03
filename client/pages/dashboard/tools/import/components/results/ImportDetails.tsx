@@ -92,6 +92,11 @@ function ImportDetails({ results }: ImportDetailsProps) {
 							{result.status === "success" ? (
 								<div className="import-results-item-short-url">
 									<bdi>{result.shortUrl}</bdi>
+									{result.updated && (
+										<span className="import-results-item-badge">
+											{__("Updated")}
+										</span>
+									)}
 								</div>
 							) : (
 								<div className="import-results-item-error-text">

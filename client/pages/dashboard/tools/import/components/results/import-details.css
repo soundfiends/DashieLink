@@ -65,3 +65,10 @@
 		@apply h-3.5 w-3.5;
 	}
 }
+
+/* DashieLink: existing link updated by the import. */
+@layer components {
+	.import-results-item-badge {
+		@apply ms-2 inline-flex rounded-full bg-accent/10 px-1.5 py-px align-middle text-[10px] font-semibold tracking-wide text-accent uppercase;
+	}
+}

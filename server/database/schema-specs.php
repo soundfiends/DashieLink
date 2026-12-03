@@ -209,6 +209,10 @@ class SchemaSpecs {
 					'definition' => 'VARCHAR(40) DEFAULT NULL',
 				),
 				array(
+					'name'       => 'imported_clicks',
+					'definition' => 'INT NOT NULL DEFAULT 0',
+				),
+				array(
 					'name'       => 'title',
 					'definition' => 'VARCHAR(191) DEFAULT NULL',
 				),
