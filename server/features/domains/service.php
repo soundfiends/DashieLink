@@ -73,7 +73,9 @@ class Service {
 
 		return array(
 			'items'           => $items,
+			// DashieLink: the domain new links start on for this user.
 			'defaultDomainId' => Registry::default_for_user( $user ),
+			'linkDefaultId'   => Registry::link_default_id(),
 			'restricted'      => null !== Registry::allowed_ids( $user ),
 		);
 	}
@@ -235,6 +237,43 @@ class Service {
 
 		if ( array_key_exists( 'rootRedirectUrl', $payload ) ) {
 			$updates['root_redirect_url'] = $this->normalize_root_url( $payload['rootRedirectUrl'] );
+		}
+
+		// DashieLink: keep a domain off new links (existing links keep working).
+		if ( array_key_exists( 'linksEnabled', $payload ) ) {
+			$enabled = filter_var( $payload['linksEnabled'], FILTER_VALIDATE_BOOLEAN );
+
+			if ( ! $enabled && ! empty( $domain['linksEnabled'] ) ) {
+				if ( Registry::link_default_id() === $id ) {
+					throw new ApiException(
+						__( 'This is the default domain for new links. Choose another default first.', 'peakurl' ),
+						422
+					);
+				}
+
+				$open = array_filter(
+					Registry::all(),
+					static fn( array $other ): bool => ! empty( $other['linksEnabled'] ) && $other['id'] !== $id
+				);
+				if ( empty( $open ) ) {
+					throw new ApiException( __( 'At least one domain must stay available for new links.', 'peakurl' ), 422 );
+				}
+			}
+
+			$updates['links_enabled'] = $enabled ? 1 : 0;
+		}
+
+		// DashieLink: the domain new links start on.
+		if ( ! empty( $payload['isLinkDefault'] ) && filter_var( $payload['isLinkDefault'], FILTER_VALIDATE_BOOLEAN ) ) {
+			$this->db->query(
+				'UPDATE domains SET is_link_default = 0, updated_at = :now WHERE id != :id AND is_link_default = 1',
+				array(
+					'now' => Date::now(),
+					'id'  => $id,
+				),
+			);
+			$updates['is_link_default'] = 1;
+			$updates['links_enabled']   = 1;
 		}
 
 		if ( ! empty( $updates ) ) {

@@ -7,7 +7,7 @@
 import { useEffect } from "react";
 
 import { Select } from "@/components";
-import { __ } from "@/i18n";
+import { __, sprintf } from "@/i18n";
 import { useShortDomains } from "./useShortDomains";
 
 export interface DomainSelectProps {
@@ -26,7 +26,8 @@ export default function DomainSelect({
 	id,
 	className,
 }: DomainSelectProps) {
-	const { domains, defaultDomainId } = useShortDomains();
+	const { pickerDomains, defaultDomainId } = useShortDomains();
+	const domains = pickerDomains(value);
 
 	/* Pick the user's default once domains arrive. */
 	useEffect(() => {
@@ -53,7 +54,14 @@ export default function DomainSelect({
 			}
 			options={domains.map((domain) => ({
 				value: domain.id,
-				label: domain.hostname,
+				label:
+					domain.linksEnabled === false
+						? sprintf(
+								/* translators: %s is a hostname */
+								__("%s (not for new links)"),
+								domain.hostname
+							)
+						: domain.hostname,
 			}))}
 		/>
 	);

@@ -363,6 +363,10 @@ final class Registry {
 			'hostname'        => (string) $row['hostname'],
 			'isDefault'       => ! empty( $row['is_default'] ),
 			'rootRedirectUrl' => (string) ( $row['root_redirect_url'] ?? '' ),
+			// Default short domain for new links (separate from the platform domain).
+			'isLinkDefault'   => ! empty( $row['is_link_default'] ),
+			// False when the domain is kept off new links (existing links still work).
+			'linksEnabled'    => ! array_key_exists( 'links_enabled', $row ) || ! empty( $row['links_enabled'] ),
 			'createdAt'       => (string) ( $row['created_at'] ?? '' ),
 			'updatedAt'       => (string) ( $row['updated_at'] ?? '' ),
 		);
@@ -408,6 +412,48 @@ final class Registry {
 		$default = self::default_domain();
 
 		return null !== $default ? (string) $default['id'] : '';
+	}
+
+	/**
+	 * Whether new links may be created on a domain ('' = platform default).
+	 *
+	 * @param string $id Domain ID.
+	 * @return bool
+	 */
+	public static function links_enabled( string $id ): bool {
+		$domain = self::get( $id );
+
+		return null === $domain || ! empty( $domain['linksEnabled'] );
+	}
+
+	/**
+	 * Default short domain for new links.
+	 *
+	 * The domain marked as the link default, else the platform domain, else the
+	 * first domain that accepts new links.
+	 *
+	 * @return string Domain ID ('' when domains are unavailable).
+	 */
+	public static function link_default_id(): string {
+		$candidates = array();
+		foreach ( self::all() as $id => $domain ) {
+			if ( ! empty( $domain['linksEnabled'] ) ) {
+				$candidates[ (string) $id ] = $domain;
+			}
+		}
+
+		foreach ( $candidates as $id => $domain ) {
+			if ( ! empty( $domain['isLinkDefault'] ) ) {
+				return $id;
+			}
+		}
+
+		$platform = self::default_id();
+		if ( isset( $candidates[ $platform ] ) ) {
+			return $platform;
+		}
+
+		return (string) ( array_key_first( $candidates ) ?? $platform );
 	}
 
 	/**
@@ -767,24 +813,33 @@ final class Registry {
 	 */
 	public static function default_for_user( array $user ): string {
 		$allowed = self::allowed_ids( $user );
+		$default = self::link_default_id();
 
-		if ( null === $allowed || in_array( self::default_id(), $allowed, true ) ) {
-			return self::default_id();
+		if ( null === $allowed || in_array( $default, $allowed, true ) ) {
+			return $default;
 		}
 
-		return (string) ( $allowed[0] ?? '' );
+		// DashieLink: first assigned domain that still accepts new links.
+		foreach ( $allowed as $domain_id ) {
+			if ( self::links_enabled( (string) $domain_id ) ) {
+				return (string) $domain_id;
+			}
+		}
+
+		return '';
 	}
 
 	/**
 	 * Resolve the domain a user is writing a link to.
 	 *
-	 * @param array<string, mixed> $user  User row.
-	 * @param mixed                $input Domain ID or hostname from the request (null/'' = user default).
+	 * @param array<string, mixed> $user       User row.
+	 * @param mixed                $input      Domain ID or hostname from the request (null/'' = user default).
+	 * @param string|null          $current_id Domain the link is already on (edits may keep it even if it's closed to new links).
 	 * @return string Domain ID.
 	 *
 	 * @throws ApiException When the domain is unknown or not permitted.
 	 */
-	public static function resolve_for_write( array $user, mixed $input ): string {
+	public static function resolve_for_write( array $user, mixed $input, ?string $current_id = null ): string {
 		if ( empty( self::all() ) ) {
 			return '';
 		}
@@ -807,6 +862,17 @@ final class Registry {
 					/* translators: %s is a hostname. */
 					__( 'The short domain "%s" is not set up on this install.', 'peakurl' ),
 					$value
+				),
+				422
+			);
+		}
+
+		if ( ! self::links_enabled( (string) $domain['id'] ) && (string) $domain['id'] !== $current_id ) {
+			throw new ApiException(
+				sprintf(
+					/* translators: %s is a hostname. */
+					__( '%s isn’t available for new short links. Choose another domain.', 'peakurl' ),
+					(string) $domain['hostname']
 				),
 				422
 			);

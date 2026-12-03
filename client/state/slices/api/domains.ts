@@ -12,7 +12,12 @@ import type { ApiDataResponse } from "./types";
 export interface ShortDomain {
 	id: string;
 	hostname: string;
+	/** Platform domain (the Site URL, where the dashboard runs). */
 	isDefault: boolean;
+	/** Domain new links start on. */
+	isLinkDefault?: boolean;
+	/** False when the domain is kept off new links (existing links still work). */
+	linksEnabled?: boolean;
 	/** Where visits to the bare domain go (admins only). */
 	rootRedirectUrl?: string;
 	baseUrl: string;
@@ -26,6 +31,8 @@ export interface DomainsList {
 	items: ShortDomain[];
 	/** Domain new links default to for the current user. */
 	defaultDomainId: string;
+	/** Install-wide default domain for new links. */
+	linkDefaultId?: string;
 	/** True when the current user is limited to specific domains. */
 	restricted: boolean;
 }
@@ -40,6 +47,10 @@ export interface UserDomains {
 export interface SaveDomainPayload {
 	hostname?: string;
 	rootRedirectUrl?: string;
+	/** Make this the domain new links start on. */
+	isLinkDefault?: boolean;
+	/** Allow new links on this domain. */
+	linksEnabled?: boolean;
 }
 
 const DOMAIN_TAGS = ["Domains"] as const;

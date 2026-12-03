@@ -8,7 +8,7 @@ each with its own links.
 
 | Area | Change |
 | --- | --- |
-| Domains | New `domains` table. The **default domain** is always the Site URL host, which is where the dashboard runs. Extra domains are added in **Settings → Domains**. |
+| Domains | New `domains` table. The **platform domain** is always the Site URL host, which is where the dashboard runs. Extra domains are added in **Settings → Domains**. **Make default** picks the domain new links start on (every create flow, and API/imports with no domain); it's separate from the platform domain. The **New links** switch keeps a domain out of the pickers and rejects new links on it (422), while its existing links keep redirecting and can still be edited. The default can't be switched off, and at least one domain must stay on. Schema 20 adds `domains.is_link_default` and `domains.links_enabled`. |
 | Links | Every link belongs to one domain (`urls.domain_id`). Short codes only need to be unique **per domain**, so `brand1.com/promo` and `brand2.com/promo` can point to different places. |
 | Redirects | The domain is worked out from the request `Host` header. Unknown hosts fall back to the default domain. Cache keys include the domain. |
 | Root URL | Each domain can have its own **root redirect URL** for visits to the bare domain. If it's empty, the global landing page setting applies. |

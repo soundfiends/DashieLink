@@ -254,6 +254,8 @@ CREATE TABLE IF NOT EXISTS domains (
     hostname VARCHAR(191) NOT NULL,
     is_default TINYINT(1) NOT NULL DEFAULT 0,
     root_redirect_url TEXT DEFAULT NULL,
+    is_link_default TINYINT(1) NOT NULL DEFAULT 0,
+    links_enabled TINYINT(1) NOT NULL DEFAULT 1,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_domains_hostname (hostname)
