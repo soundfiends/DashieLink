@@ -23,6 +23,7 @@ import { computeFilterContextKey } from "./components/LinksTable/lib";
 import { useLinksFilter } from "./hooks";
 import { QuickCreate } from "./components/LinkBuilder";
 import { FolderBar } from "./components/Folders";
+import HealthBanner from "./components/HealthBanner";
 import type { LinkRecord, LinksDateRange, LinksMeta } from "./types";
 
 type LinkStatChangeType = "positive" | "negative";
@@ -413,6 +414,8 @@ function LinksPage() {
 							</div>
 						</div>
 					)}
+
+					<HealthBanner enabled={isAdmin && !isTrashTab} />
 
 					{!isTrashTab ? (
 						<FolderBar

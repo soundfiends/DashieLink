@@ -405,6 +405,41 @@ class RouteInventoryTest extends TestCase {
 			'capability' => 'view_analytics',
 			'coverage'   => array( 'contract', 'auth' ),
 		),
+		'GET /api/v1/health/overview' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'GET /api/v1/health/summary' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/health/schedule' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/health/alerts' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/health/run' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/health/run/next' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'DELETE /api/v1/health/run' => array(
+			'area'       => 'Links',
+			'capability' => 'manage_site_settings',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		// DashieLink domains
 		'GET /api/v1/domains' => array(
 			'area'       => 'Domains',

@@ -244,6 +244,22 @@ function getRouteTargets(
 			isAllowed: Boolean(capabilities.canManageMailDelivery),
 		}),
 		createRouteTarget({
+			id: "settings-health",
+			href: "/dashboard/settings/health",
+			label: __("Link Health"),
+			description: __("Settings"),
+			section: "pages",
+			terms: [
+				__("Link Health"),
+				"health",
+				"broken links",
+				"check links",
+				"alerts",
+				"404",
+			],
+			isAllowed: Boolean(capabilities.isAdmin),
+		}),
+		createRouteTarget({
 			id: "settings-tags",
 			href: "/dashboard/settings/tags",
 			label: __("Tags"),

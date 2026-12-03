@@ -179,6 +179,21 @@ class SchedulerFactory {
 			)
 		);
 
+		// 10. DashieLink: email alerts for newly broken links (every 15 minutes).
+		$registry->register(
+			new JobDefinition(
+				\PeakURL\Features\HealthCenter\AlertsJob::ID,
+				'Link Health Alerts',
+				900,
+				new \PeakURL\Features\HealthCenter\AlertsJob(
+					new \PeakURL\Features\HealthCenter\Alerts( $db, $settings_api )
+				),
+				null,
+				JobDefinition::OVERLAP_PREVENT,
+				300
+			)
+		);
+
 		// Extensibility hook: allow plugins to register custom jobs.
 		if ( function_exists( 'do_action' ) ) {
 			\do_action( 'register_jobs', $registry );

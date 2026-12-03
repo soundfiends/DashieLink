@@ -2,6 +2,7 @@ export { default as ApiKeyModals } from "./api/ApiKeyModals";
 export { default as ApiTab } from "./api/ApiTab";
 export { default as DomainsTab } from "./domains";
 export { default as TagsTab } from "./tags";
+export { default as HealthTab } from "./health";
 export { default as EmailDeliveryTab } from "./email/EmailDeliveryTab";
 export { default as GeneralTab } from "./general/GeneralTab";
 export { default as IntegrationsTab } from "./integrations";

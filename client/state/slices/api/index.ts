@@ -143,6 +143,24 @@ export type {
 	SaveDomainPayload,
 } from "./domains";
 
+// DashieLink: link health centre.
+export {
+	healthCenterApi,
+	useGetHealthOverviewQuery,
+	useGetHealthSummaryQuery,
+	useUpdateHealthScheduleMutation,
+	useUpdateHealthAlertsMutation,
+	useStartHealthRunMutation,
+	useContinueHealthRunMutation,
+	useCancelHealthRunMutation,
+} from "./healthCenter";
+export type {
+	HealthAttentionLink,
+	HealthOverview,
+	HealthRun,
+	HealthRunScope,
+} from "./healthCenter";
+
 // DashieLink: insights.
 export { insightsApi, useGetInsightsQuery } from "./insights";
 export type {

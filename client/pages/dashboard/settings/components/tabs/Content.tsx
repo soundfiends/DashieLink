@@ -51,6 +51,7 @@ import {
 	ApiTab,
 	DomainsTab,
 	TagsTab,
+	HealthTab,
 	EmailDeliveryTab,
 	GeneralTab,
 	IntegrationsTab,
@@ -745,6 +746,7 @@ const Content = ({ activeTab }: ContentProps) => {
 			{activeTab === "domains" && <DomainsTab />}
 
 			{activeTab === "tags" && <TagsTab />}
+			{activeTab === "health" && <HealthTab />}
 
 			{activeTab === "security" && (
 				<SecurityTab
