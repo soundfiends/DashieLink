@@ -4,7 +4,7 @@
  * Everyone picks from the shared tag list. People who can manage tags can
  * also create a new tag straight from the search box.
  */
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
 	Combobox,
 	ComboboxButton,
@@ -24,7 +24,7 @@ import {
 } from "@/state/slices/api";
 
 import TagChip from "./TagChip";
-import { normalizeTagColor } from "./tagColors";
+import { tagColorStyle } from "./tagColors";
 
 const CREATE_ID = "__create__";
 
@@ -62,12 +62,27 @@ export default function TagPicker({
 	);
 
 	const trimmedQuery = query.trim();
+	const brands = useMemo(() => data?.brands ?? [], [data]);
 	const filtered = useMemo(() => {
 		const needle = trimmedQuery.toLowerCase();
-		return needle
-			? tags.filter((tag) => tag.name.toLowerCase().includes(needle))
+		const matches = needle
+			? tags.filter(
+					(tag) =>
+						tag.name.toLowerCase().includes(needle) ||
+						(tag.brandName || "").toLowerCase().includes(needle)
+				)
 			: tags;
-	}, [tags, trimmedQuery]);
+		/* DashieLink: group by brand, in brand order, unbranded last. */
+		const order = new Map(brands.map((brand, index) => [brand.id, index]));
+		const rank = (tag: ManagedTag) =>
+			tag.brandId && order.has(tag.brandId)
+				? (order.get(tag.brandId) as number)
+				: brands.length;
+		return [...matches].sort(
+			(a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)
+		);
+	}, [tags, brands, trimmedQuery]);
+	const hasBrands = filtered.some((tag) => Boolean(tag.brandId));
 	const exactMatch = tags.some(
 		(tag) => tag.name.toLowerCase() === trimmedQuery.toLowerCase()
 	);
@@ -170,26 +185,44 @@ export default function TagPicker({
 				className="tag-picker-options"
 				modal={false}
 			>
-				{filtered.map((tag) => {
+				{filtered.map((tag, index) => {
 					const isSelected = value.includes(tag.id);
+					const group = tag.brandName || "";
+					const showGroup =
+						hasBrands &&
+						(index === 0 ||
+							(filtered[index - 1]?.brandName || "") !== group);
 					return (
-						<ComboboxOption
-							key={tag.id}
-							value={tag}
-							disabled={isFull && !isSelected}
-							className="tag-picker-option"
-						>
-							<span
-								className={`tag-picker-dot tag-color-${normalizeTagColor(tag.color)}`}
-								aria-hidden="true"
-							/>
-							<span className="tag-picker-option-name">
-								{tag.name}
-							</span>
-							{isSelected ? (
-								<Check size={14} className="tag-picker-check" />
+						<Fragment key={tag.id}>
+							{showGroup ? (
+								<div
+									className="tag-picker-group"
+									aria-hidden="true"
+								>
+									{group || __("Other tags")}
+								</div>
 							) : null}
-						</ComboboxOption>
+							<ComboboxOption
+								value={tag}
+								disabled={isFull && !isSelected}
+								className="tag-picker-option"
+							>
+								<span
+									className="tag-picker-dot"
+									style={tagColorStyle(tag.color)}
+									aria-hidden="true"
+								/>
+								<span className="tag-picker-option-name">
+									{tag.name}
+								</span>
+								{isSelected ? (
+									<Check
+										size={14}
+										className="tag-picker-check"
+									/>
+								) : null}
+							</ComboboxOption>
+						</Fragment>
 					);
 				})}
 

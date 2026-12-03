@@ -118,6 +118,7 @@ class Controller extends BaseController {
 					'to'        => '',
 					'domain'    => '',
 					'tag'       => '',
+					'folder'    => '',
 				),
 			),
 		);
@@ -146,6 +147,7 @@ class Controller extends BaseController {
 					'search'    => '',
 					'domain'    => '',
 					'tag'       => '',
+					'folder'    => '',
 				),
 			),
 		);

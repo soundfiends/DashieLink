@@ -103,10 +103,21 @@ final class Store {
 	 * @return array<string, mixed>
 	 */
 	private static function format( array $row ): array {
+		$own_color = (string) $row['color'];
+		if ( ! in_array( $own_color, self::COLORS, true ) && ! Brands::is_hex( $own_color ) ) {
+			$own_color = 'gray';
+		}
+
+		// DashieLink: a tag in a brand takes the brand's colour.
+		$brand_id = (string) ( $row['brand_id'] ?? '' );
+		$brand    = '' !== $brand_id ? ( Brands::all()[ $brand_id ] ?? null ) : null;
+
 		return array(
-			'id'    => (string) $row['id'],
-			'name'  => (string) $row['name'],
-			'color' => in_array( (string) $row['color'], self::COLORS, true ) ? (string) $row['color'] : 'gray',
+			'id'        => (string) $row['id'],
+			'name'      => (string) $row['name'],
+			'color'     => null !== $brand ? (string) $brand['color'] : $own_color,
+			'brandId'   => null !== $brand ? (string) $brand['id'] : null,
+			'brandName' => null !== $brand ? (string) $brand['name'] : null,
 		);
 	}
 
@@ -232,7 +243,31 @@ final class Store {
 	public static function normalize_color( mixed $value ): string {
 		$color = strtolower( trim( is_string( $value ) ? $value : '' ) );
 
+		if ( Brands::is_hex( $color ) ) {
+			return $color;
+		}
+
 		return in_array( $color, self::COLORS, true ) ? $color : self::COLORS[ array_rand( self::COLORS ) ];
+	}
+
+	/**
+	 * Validate a brand reference for a tag (null = no brand).
+	 *
+	 * @param mixed $value Brand ID or name.
+	 * @return string|null
+	 */
+	public static function normalize_brand( mixed $value ): ?string {
+		$value = trim( is_string( $value ) ? $value : '' );
+		if ( '' === $value || 'none' === $value ) {
+			return null;
+		}
+
+		$brand = Brands::find( $value );
+		if ( null === $brand ) {
+			throw new ApiException( __( 'That brand does not exist.', 'peakurl' ), 422 );
+		}
+
+		return (string) $brand['id'];
 	}
 
 	/**
@@ -240,10 +275,11 @@ final class Store {
 	 *
 	 * @param string      $name    Name.
 	 * @param string      $color   Colour key.
-	 * @param string|null $user_id Creator.
+	 * @param string|null $user_id  Creator.
+	 * @param string|null $brand_id Brand.
 	 * @return array<string, mixed>
 	 */
-	public static function create( string $name, string $color, ?string $user_id ): array {
+	public static function create( string $name, string $color, ?string $user_id, ?string $brand_id = null ): array {
 		if ( null !== self::find( $name ) ) {
 			throw new ApiException( __( 'A tag with that name already exists.', 'peakurl' ), 409 );
 		}
@@ -257,6 +293,7 @@ final class Store {
 				'id'         => $id,
 				'name'       => $name,
 				'color'      => $color,
+				'brand_id'   => $brand_id,
 				'created_by' => ( null !== $user_id && '' !== $user_id ) ? $user_id : null,
 				'created_at' => $now,
 				'updated_at' => $now,
@@ -295,10 +332,19 @@ final class Store {
 			$data['color'] = self::normalize_color( $changes['color'] );
 		}
 
+		if ( array_key_exists( 'brandId', $changes ) ) {
+			$data['brand_id'] = self::normalize_brand( $changes['brandId'] );
+		}
+
 		if ( ! empty( $data ) ) {
 			$data['updated_at'] = Date::now();
 			self::db()->update( 'tags', $data, array( 'id' => $id ) );
 			self::reset();
+
+			// File this tag's unfiled links into the new brand folder.
+			if ( ! empty( $data['brand_id'] ) ) {
+				Brands::file_tagged_links( $id, (string) $data['brand_id'] );
+			}
 		}
 
 		return self::all()[ $id ];

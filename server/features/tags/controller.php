@@ -81,6 +81,46 @@ class Controller extends BaseController {
 	}
 
 	/**
+	 * POST /brands
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function create_brand( Request $request ): array {
+		return $this->success_response(
+			$this->service->create_brand( $request, $request->get_body_params() ),
+			__( 'Brand created.', 'peakurl' ),
+			201,
+		);
+	}
+
+	/**
+	 * PUT /brands/{id}
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function update_brand( Request $request ): array {
+		return $this->success_response(
+			$this->service->update_brand( $request, $this->route_param( $request, 'id' ), $request->get_body_params() ),
+			__( 'Brand updated.', 'peakurl' ),
+		);
+	}
+
+	/**
+	 * DELETE /brands/{id}
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function delete_brand( Request $request ): array {
+		return $this->success_response(
+			array( 'deleted' => $this->service->delete_brand( $request, $this->route_param( $request, 'id' ) ) ),
+			__( 'Brand deleted.', 'peakurl' ),
+		);
+	}
+
+	/**
 	 * PUT /tags/settings
 	 *
 	 * @param Request $request Request.

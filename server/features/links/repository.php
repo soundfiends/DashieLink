@@ -272,6 +272,18 @@ class Repository {
 			$params['domain_filter'] = null !== $filter_domain ? (string) $filter_domain['id'] : '__none__';
 		}
 
+		// DashieLink: optional brand folder filter ("none" = not in a folder).
+		$folder_filter = trim( (string) ( $query['folder'] ?? $query['folderId'] ?? '' ) );
+		if ( '' !== $folder_filter && 'all' !== $folder_filter ) {
+			if ( 'none' === $folder_filter ) {
+				$conditions[] = "(u.brand_id IS NULL OR u.brand_id = '')";
+			} else {
+				$filter_brand            = \PeakURL\Features\Tags\Brands::find( $folder_filter );
+				$conditions[]            = 'u.brand_id = :folder_filter';
+				$params['folder_filter'] = null !== $filter_brand ? (string) $filter_brand['id'] : '__none__';
+			}
+		}
+
 		// DashieLink: optional tag filter (links having any of the given tags).
 		$tag_filter = \PeakURL\Features\Tags\Store::parse_input( $query['tag'] ?? $query['tags'] ?? '' );
 		if ( ! empty( $tag_filter ) ) {

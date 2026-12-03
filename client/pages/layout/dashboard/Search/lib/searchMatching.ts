@@ -248,7 +248,7 @@ function getRouteTargets(
 			label: __("Tags"),
 			description: __("Settings"),
 			section: "pages",
-			terms: [__("Tags"), "tags", "labels", "categories"],
+			terms: [__("Tags"), "tags", "labels", "categories", "brands", "folders"],
 			isAllowed: Boolean(capabilities.canManageTags),
 		}),
 		createRouteTarget({

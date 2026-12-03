@@ -66,7 +66,20 @@ export interface GeoRule {
 export interface LinkTag {
 	id: string;
 	name: string;
+	/** Colour key (e.g. "blue") or a #rrggbb brand colour. */
 	color: string;
+	/** DashieLink: brand the tag belongs to. */
+	brandId?: string | null;
+	brandName?: string | null;
+}
+
+/** DashieLink: a brand, shown as a link folder. */
+export interface LinkBrand {
+	id: string;
+	name: string;
+	/** #rrggbb */
+	color: string;
+	linkCount?: number;
 }
 
 export interface LinkRecord {
@@ -75,6 +88,8 @@ export interface LinkRecord {
 	domainId?: string | null;
 	/** DashieLink: tags on the link. */
 	tags?: LinkTag[] | null;
+	/** DashieLink: brand folder ID (null = not in a folder). */
+	folderId?: string | null;
 	/** DashieLink: region targeting rules. */
 	geoRules?: GeoRule[] | null;
 	userId?: string | null;
@@ -157,6 +172,8 @@ export interface UpdateUrlPayload {
 	utmContent?: string;
 	/** DashieLink: replace the link's tags (IDs or names). */
 	tagIds?: string[];
+	/** DashieLink: brand folder ID ("" = no folder). */
+	folderId?: string;
 	/** DashieLink: move the link to another short domain (ID or hostname). */
 	domain?: string;
 	alias?: string;
@@ -182,6 +199,8 @@ export interface CreateUrlPayload {
 	geoRules?: GeoRule[];
 	/** DashieLink: tag IDs (or names). */
 	tagIds?: string[];
+	/** DashieLink: brand folder ID ("" = no folder; omit to file by tag). */
+	folderId?: string;
 	alias?: string;
 	/** DashieLink: short domain ID or hostname (defaults to the user's default). */
 	domain?: string;
