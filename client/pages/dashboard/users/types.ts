@@ -20,6 +20,7 @@ export interface UserDialogFormState {
 	password: string;
 	confirmPassword: string;
 	role: UserRole;
+	accessMode: "invite" | "password";
 }
 
 /**
@@ -63,6 +64,8 @@ export interface UsersTableProps {
 	currentUser: UserSummary | null;
 	onEditUser: (user: UserSummary) => void;
 	onDeleteUser: (user: UserSummary) => void;
+	onResendInvite?: (user: UserSummary) => void;
+	resendingUsername?: string | null;
 	isDeleting: boolean;
 	isLoading?: boolean;
 	usersError?: unknown;
@@ -73,6 +76,8 @@ export interface UserRowProps {
 	currentUser: UserSummary | null;
 	onEdit: (user: UserSummary) => void;
 	onDelete: (user: UserSummary) => void;
+	onResendInvite?: (user: UserSummary) => void;
+	isResending?: boolean;
 	isDeleting: boolean;
 }
 

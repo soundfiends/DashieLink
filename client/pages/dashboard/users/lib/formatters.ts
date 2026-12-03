@@ -48,6 +48,7 @@ export const EMPTY_USER_FORM: UserDialogFormState = {
 	password: "",
 	confirmPassword: "",
 	role: "editor",
+	accessMode: "invite",
 };
 
 export const getRoleMeta = (): Record<string, UserRoleMeta> => ({
@@ -129,6 +130,7 @@ export function getInitialFormState(
 			password: "",
 			confirmPassword: "",
 			role: initialUser.role ?? "editor",
+			accessMode: "password",
 		};
 	}
 

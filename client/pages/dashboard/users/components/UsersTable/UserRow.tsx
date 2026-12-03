@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { MailPlus, Pencil, Trash2 } from "lucide-react";
 
 import { Avatar } from "@/components";
 import { __, sprintf } from "@/i18n";
@@ -14,6 +14,8 @@ export function UserRow({
 	currentUser,
 	onEdit,
 	onDelete,
+	onResendInvite,
+	isResending,
 	isDeleting,
 }: UserRowProps) {
 	const displayName =
@@ -48,6 +50,16 @@ export function UserRow({
 							{isSelf ? (
 								<span className="users-page-self-badge">
 									{__("You")}
+								</span>
+							) : null}
+							{user.invitePending ? (
+								<span
+									className="users-page-invite-badge"
+									title={__(
+										"This user hasn't accepted their email invite yet."
+									)}
+								>
+									{__("Invite pending")}
 								</span>
 							) : null}
 						</div>
@@ -87,6 +99,27 @@ export function UserRow({
 			</td>
 			<td className="users-page-table-cell-actions users-page-col-actions">
 				<div className="users-page-actions">
+					{user.invitePending && onResendInvite ? (
+						<button
+							type="button"
+							onClick={() => onResendInvite(user)}
+							disabled={isResending}
+							className={cn(
+								"users-page-action-button users-page-action-btn-invite",
+								isResending && "cursor-wait opacity-50"
+							)}
+							aria-label={sprintf(
+								__("Resend invite to %s"),
+								getUserDisplayName(user)
+							)}
+							title={sprintf(
+								__("Resend invite to %s"),
+								getUserDisplayName(user)
+							)}
+						>
+							<MailPlus size={14} />
+						</button>
+					) : null}
 					<button
 						type="button"
 						onClick={() => onEdit(user)}

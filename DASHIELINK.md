@@ -44,6 +44,17 @@ and marked with `DashieLink:` comments, which you can find with
    - Run **SSL/TLS Status → Run AutoSSL**.
    - In DashieLink go to **Settings → Domains → Add domain**.
 
+## User invites
+
+**Users → Add User** defaults to **Email an invite**. The new user gets an
+email with a link (valid 7 days) where they choose their own password; that
+also verifies their email. Until then the row shows **Invite pending** with a
+resend button (resending cancels the old link). Choose **Set a password now**
+for the old behaviour.
+
+Invites need outgoing email: configure **Settings → Email SMTP**. If sending
+fails, the invite link is copied to your clipboard so you can send it yourself.
+
 ## Merging new PeakURL releases
 
 ```sh

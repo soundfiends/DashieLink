@@ -396,4 +396,41 @@
 	.users-roles-capability-card {
 		@apply flex items-start justify-between gap-3 p-4 transition-colors hover:bg-surface-alt/30;
 	}
+
+	/* DashieLink: email invites */
+	.users-page-invite-badge {
+		@apply inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-px text-[10px] font-semibold text-amber-600 dark:text-amber-400;
+	}
+
+	.users-page-access-choice {
+		@apply grid grid-cols-1 gap-2 sm:grid-cols-2;
+	}
+
+	.users-page-access-option {
+		@apply flex items-start gap-2.5 rounded-lg border border-stroke bg-surface p-3 text-start text-text-muted transition-colors hover:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/20;
+	}
+
+	.users-page-access-option svg {
+		@apply mt-0.5 shrink-0;
+	}
+
+	.users-page-access-option span {
+		@apply flex flex-col gap-0.5;
+	}
+
+	.users-page-access-option strong {
+		@apply text-sm font-semibold text-heading;
+	}
+
+	.users-page-access-option small {
+		@apply text-xs leading-snug;
+	}
+
+	.users-page-access-option.is-active {
+		@apply border-accent bg-accent/5 text-accent;
+	}
+
+	.users-page-invite-note {
+		@apply rounded-lg border border-dashed border-stroke bg-surface-alt/40 px-3 py-2.5 text-xs leading-relaxed text-text-muted;
+	}
 }

@@ -88,6 +88,7 @@ export {
 	useCreateUserMutation,
 	useDeleteApiKeyMutation,
 	useDeleteUserMutation,
+	useResendUserInviteMutation,
 	useDisableTwoFactorMutation,
 	useDownloadBackupCodesMutation,
 	useForgotPasswordMutation,
