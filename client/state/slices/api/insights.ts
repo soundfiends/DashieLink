@@ -5,7 +5,8 @@
 import baseApi from "./base";
 import type { ApiDataResponse } from "./types";
 
-export type InsightsRange = "24h" | "7d" | "30d" | "90d" | "12m" | "all";
+export type InsightsRange =
+	"24h" | "7d" | "30d" | "90d" | "12m" | "all" | "custom";
 
 /** Keys that can filter Insights (and the matching breakdowns). */
 export type InsightsFilterKey =
@@ -54,6 +55,9 @@ export interface InsightsTotals {
 export interface InsightsData {
 	range: InsightsRange;
 	timezone: string;
+	/** Custom range dates (Y-m-d), when range is custom. */
+	from?: string | null;
+	to?: string | null;
 	scope: "all" | "mine";
 	filters: InsightsFilters;
 	totals: InsightsTotals & { previous: InsightsTotals | null };
@@ -90,7 +94,11 @@ export const insightsApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getInsights: builder.query<
 			InsightsData,
-			{ range: InsightsRange } & InsightsFilters
+			{
+				range: InsightsRange;
+				from?: string;
+				to?: string;
+			} & InsightsFilters
 		>({
 			query: (args) => {
 				const params = new URLSearchParams();

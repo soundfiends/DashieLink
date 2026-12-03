@@ -43,7 +43,7 @@ class Controller extends BaseController {
 				$this->query_params(
 					$request,
 					array_fill_keys(
-						array( 'range', 'link', 'destination', 'folder', 'tag', 'domain', 'creator', 'continent', 'country', 'city', 'device', 'browser', 'os', 'referrer', 'refType', 'utmSource', 'utmMedium', 'utmCampaign', 'utmTerm', 'utmContent' ),
+						array( 'range', 'from', 'to', 'link', 'destination', 'folder', 'tag', 'domain', 'creator', 'continent', 'country', 'city', 'device', 'browser', 'os', 'referrer', 'refType', 'utmSource', 'utmMedium', 'utmCampaign', 'utmTerm', 'utmContent' ),
 						''
 					)
 				)
