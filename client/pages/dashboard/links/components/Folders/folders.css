@@ -44,7 +44,7 @@
 	}
 
 	.folder-picker-options {
-		@apply z-50 mt-1 max-h-80 w-(--button-width) min-w-64 overflow-auto rounded-xl border border-stroke bg-surface p-1 shadow-xl;
+		@apply z-50 mt-1 max-h-80 w-(--button-width) min-w-64 [--anchor-max-height:20rem] overflow-auto rounded-xl border border-stroke bg-surface p-1 shadow-xl;
 	}
 
 	.folder-picker-search {
@@ -62,7 +62,11 @@
 	}
 
 	.folder-picker-option {
-		@apply flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm text-heading data-focus:bg-selected data-selected:bg-surface-alt;
+		@apply flex w-full cursor-pointer select-none items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-start text-sm text-heading hover:bg-selected focus:bg-selected focus:outline-none;
+	}
+
+	.folder-picker-option.is-selected {
+		@apply bg-surface-alt;
 	}
 
 	.folder-picker-option-name {
