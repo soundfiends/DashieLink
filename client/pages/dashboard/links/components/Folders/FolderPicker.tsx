@@ -2,15 +2,13 @@
  * DashieLink: searchable brand-folder picker (Dub-style).
  *
  * "Links" is the default folder (no brand). Each brand is a folder.
+ *
+ * Built on a Popover anchored to the button. (A Combobox anchors its menu
+ * to its search input, which lives inside the menu here, so the menu
+ * chased itself across the screen.)
  */
-import { useMemo, useState } from "react";
-import {
-	Combobox,
-	ComboboxButton,
-	ComboboxInput,
-	ComboboxOption,
-	ComboboxOptions,
-} from "@headlessui/react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { __, sprintf } from "@/i18n";
@@ -43,6 +41,8 @@ export default function FolderPicker({
 }: FolderPickerProps) {
 	const { data } = useGetLinkTagsQuery();
 	const [query, setQuery] = useState("");
+	const [active, setActive] = useState(0);
+	const listRef = useRef<HTMLDivElement>(null);
 
 	const options = useMemo<FolderOption[]>(
 		() => [
@@ -71,85 +71,151 @@ export default function FolderPicker({
 		? options.filter((option) => option.name.toLowerCase().includes(needle))
 		: options;
 
-	return (
-		<Combobox
-			value={selected}
-			by="id"
-			onChange={(next: FolderOption | null) => {
-				if (next) onChange(next.id);
-			}}
-			onClose={() => setQuery("")}
-		>
-			<div className="folder-picker">
-				<ComboboxButton
-					id={id}
-					className="folder-picker-button"
-					aria-label={sprintf(
-						/* translators: %s is a folder name */
-						__("Folder: %s"),
-						selected.name
-					)}
-				>
-					<FolderIcon color={selected.color} />
-					<span className="folder-picker-name">{selected.name}</span>
-					<ChevronsUpDown
-						size={14}
-						className="folder-picker-chevron"
-						aria-hidden="true"
-					/>
-				</ComboboxButton>
-				{autoNote ? (
-					<p className="folder-picker-note">{autoNote}</p>
-				) : null}
-			</div>
+	const focusOption = (index: number) => {
+		const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
+			"[data-folder-option]"
+		);
+		buttons?.[index]?.focus();
+	};
 
-			<ComboboxOptions
-				anchor="bottom start"
-				className="folder-picker-options"
-				modal={false}
-			>
-				<div className="folder-picker-search">
-					<ComboboxInput
-						className="folder-picker-input"
-						placeholder={__("Search folders…")}
-						value={query}
-						onChange={(event) => setQuery(event.target.value)}
-						autoComplete="off"
-					/>
-				</div>
-				{filtered.map((option) => (
-					<ComboboxOption
-						key={option.id || "links"}
-						value={option}
-						className="folder-picker-option"
-					>
-						{({ selected: isSelected }) => (
-							<>
-								<FolderIcon color={option.color} />
-								<span className="folder-picker-option-name">
-									{option.name}
-								</span>
-								{isSelected ? (
-									<Check
-										size={15}
-										className="folder-picker-check"
+	return (
+		<Popover className="folder-picker">
+			{({ close }) => {
+				const choose = (option: FolderOption) => {
+					onChange(option.id);
+					setQuery("");
+					close();
+				};
+
+				const onSearchKey = (
+					event: KeyboardEvent<HTMLInputElement>
+				) => {
+					if (event.key === "ArrowDown") {
+						event.preventDefault();
+						focusOption(0);
+					} else if (event.key === "Enter") {
+						event.preventDefault();
+						const first = filtered[active] ?? filtered[0];
+						if (first) choose(first);
+					}
+				};
+
+				const onOptionKey = (
+					event: KeyboardEvent<HTMLButtonElement>,
+					index: number
+				) => {
+					if (event.key === "ArrowDown") {
+						event.preventDefault();
+						focusOption(Math.min(index + 1, filtered.length - 1));
+					} else if (event.key === "ArrowUp") {
+						event.preventDefault();
+						if (index === 0) {
+							listRef.current
+								?.querySelector<HTMLInputElement>("input")
+								?.focus();
+						} else {
+							focusOption(index - 1);
+						}
+					}
+				};
+
+				return (
+					<>
+						<PopoverButton
+							id={id}
+							className="folder-picker-button"
+							aria-label={sprintf(
+								/* translators: %s is a folder name */
+								__("Folder: %s"),
+								selected.name
+							)}
+						>
+							<FolderIcon color={selected.color} />
+							<span className="folder-picker-name">
+								{selected.name}
+							</span>
+							<ChevronsUpDown
+								size={14}
+								className="folder-picker-chevron"
+								aria-hidden="true"
+							/>
+						</PopoverButton>
+						{autoNote ? (
+							<p className="folder-picker-note">{autoNote}</p>
+						) : null}
+
+						<PopoverPanel
+							anchor={{ to: "bottom start", gap: 4 }}
+							className="folder-picker-options"
+							focus
+						>
+							<div ref={listRef}>
+								<div className="folder-picker-search">
+									<input
+										type="text"
+										className="folder-picker-input"
+										placeholder={__("Search folders…")}
+										value={query}
+										onChange={(event) => {
+											setQuery(event.target.value);
+											setActive(0);
+										}}
+										onKeyDown={onSearchKey}
+										autoComplete="off"
+										aria-label={__("Search folders")}
 									/>
-								) : typeof option.count === "number" &&
-								  option.count > 0 ? (
-									<span className="folder-picker-count">
-										{formatCount(option.count)}
-									</span>
+								</div>
+								<div role="listbox" aria-label={__("Folders")}>
+									{filtered.map((option, index) => {
+										const isSelected =
+											option.id === selected.id;
+										return (
+											<button
+												key={option.id || "links"}
+												type="button"
+												role="option"
+												aria-selected={isSelected}
+												data-folder-option
+												className={`folder-picker-option${isSelected ? " is-selected" : ""}`}
+												onClick={() => choose(option)}
+												onKeyDown={(event) =>
+													onOptionKey(event, index)
+												}
+											>
+												<FolderIcon
+													color={option.color}
+												/>
+												<span className="folder-picker-option-name">
+													{option.name}
+												</span>
+												{isSelected ? (
+													<Check
+														size={15}
+														className="folder-picker-check"
+													/>
+												) : typeof option.count ===
+														"number" &&
+												  option.count > 0 ? (
+													<span className="folder-picker-count">
+														{formatCount(
+															option.count
+														)}
+													</span>
+												) : null}
+											</button>
+										);
+									})}
+								</div>
+								{!filtered.length ? (
+									<div className="folder-picker-empty">
+										{__("No folders match your search.")}
+									</div>
 								) : null}
-							</>
-						)}
-					</ComboboxOption>
-				))}
-				{!filtered.length ? (
-					<div className="folder-picker-empty">
-						{__("No folders match your search.")}
-					</div>
-				) : null}
-			</ComboboxOptions>
-		</Combobox>
+							</div>
+						</PopoverPanel>
+					</>
+				);
+			}}
+		</Popover>
 	);
 }
