@@ -32,7 +32,7 @@
 
 	.links-table-element {
 		@apply w-full table-fixed;
-		min-inline-size: 64rem;
+		min-inline-size: 60rem;
 	}
 
 	.links-table-col-select {
@@ -43,16 +43,35 @@
 		inline-size: 11rem;
 	}
 	.links-table-col-creator {
-		inline-size: 11.5rem;
+		inline-size: 13rem;
 	}
 	.links-table-col-health {
-		inline-size: 10.5rem;
+		inline-size: 11.5rem;
 	}
 	.links-table-col-performance {
 		inline-size: 6.5rem;
 	}
 	.links-table-col-actions {
 		inline-size: 8rem;
+	}
+
+	/* Smaller screens: give the Link column the room. */
+	@media (max-width: 1535px) {
+		.links-table-col-tags {
+			inline-size: 9.5rem;
+		}
+		.links-table-col-creator {
+			inline-size: 11.5rem;
+		}
+		.links-table-col-health {
+			inline-size: 10.5rem;
+		}
+		.links-table-col-performance {
+			inline-size: 5.5rem;
+		}
+		.links-table-col-actions {
+			inline-size: 7.5rem;
+		}
 	}
 
 	.links-table-head {
