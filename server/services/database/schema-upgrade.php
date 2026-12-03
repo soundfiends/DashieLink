@@ -69,6 +69,7 @@ class Upgrade {
 		$this->repair_tables( $changes );
 		\PeakURL\Features\Domains\Migration::run( $this->context, $changes );
 		\PeakURL\Features\Tags\Brands::seed_defaults( $this->context, $changes );
+		\PeakURL\Features\Users\ManagerRole::seed( $this->context, $changes );
 		$this->normalize_ids( $changes );
 		$this->remove_orphans( $changes );
 		$this->repair_foreign_keys( $changes );

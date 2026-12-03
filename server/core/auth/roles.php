@@ -1030,6 +1030,16 @@ class Roles {
 			);
 		}
 
+		// DashieLink: Manager is a standard role, listed between Administrator and Editor.
+		foreach ( $result as $index => $definition ) {
+			if ( 'manager' === $definition['id'] ) {
+				$definition['is_builtin'] = true;
+				array_splice( $result, $index, 1 );
+				array_splice( $result, 1, 0, array( $definition ) );
+				break;
+			}
+		}
+
 		return $result;
 	}
 
