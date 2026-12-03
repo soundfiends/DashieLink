@@ -42,11 +42,10 @@ import type { LinksTableProps } from "./types";
 const columns = [
 	"select",
 	"link",
-	"title",
-	"destination",
-	"health",
+	"tags",
+	"creator",
 	"performance",
-	"created",
+	"health",
 	"actions",
 ] as const;
 

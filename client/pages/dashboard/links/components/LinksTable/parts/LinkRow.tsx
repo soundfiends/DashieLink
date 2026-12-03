@@ -10,7 +10,13 @@ import {
 	Clock,
 	RefreshCw,
 	MapPin,
+	CornerDownRight,
+	Globe,
 } from "lucide-react";
+import { useState } from "react";
+
+import type { LinkCreator } from "@/api";
+import { getAvatarInitials } from "@/shared/formatting";
 
 import { __, _n, sprintf } from "@/i18n";
 import { formatLocalizedDateTime, formatRelativeTime } from "@/shared/dates";
@@ -112,7 +118,7 @@ function LinkRow({
 	const shortCode = `/${link.alias || link.shortCode || ""}`;
 	/* DashieLink: show which short domain the link lives on. */
 	const { domains } = useShortDomains();
-	const linkHost = domains.length > 1 ? getLinkHost(link) : "";
+	const linkHost = getLinkHost(link) || (domains[0]?.hostname ?? "");
 	const destination = sanitizeUrl(link.destinationUrl);
 	const health = link.health;
 	const healthStatus = health?.status;
@@ -140,6 +146,47 @@ function LinkRow({
 		}
 	}
 
+	const createdAtDate = link.createdAt ? new Date(link.createdAt) : null;
+	const isSortByModified = "updatedAt" === sortBy;
+	const activeDateString = isSortByModified
+		? link.updatedAt || link.createdAt
+		: link.createdAt;
+	const displayDateText = activeDateString
+		? formatRelativeTime(new Date(activeDateString), {
+				style: "long",
+				numeric: "auto",
+			})
+		: "";
+	const createdFormatted = createdAtDate
+		? formatLocalizedDateTime(link.createdAt as string)
+		: "";
+	const updatedFormatted = link.updatedAt
+		? formatLocalizedDateTime(link.updatedAt)
+		: "";
+	const dateTooltip = [
+		createdFormatted ? sprintf(__("Created: %s"), createdFormatted) : "",
+		updatedFormatted && updatedFormatted !== createdFormatted
+			? sprintf(__("Modified: %s"), updatedFormatted)
+			: "",
+	]
+		.filter(Boolean)
+		.join("\n");
+
+	const creator = link.createdBy;
+	const creatorName = creator?.name || __("Former team member");
+	const isMine = isOwner;
+	const shortLabel = `${linkHost}${shortCode}`;
+	const destinationLabel = (link.destinationUrl || "")
+		.replace(/^https?:\/\//i, "")
+		.replace(/\/$/, "");
+	const destinationHost = (() => {
+		try {
+			return new URL(link.destinationUrl).hostname;
+		} catch {
+			return "";
+		}
+	})();
+
 	return (
 		<tr
 			className={`links-row group ${
@@ -155,257 +202,267 @@ function LinkRow({
 					aria-label={sprintf(__("Select %s"), title)}
 				/>
 			</td>
+
+			{/* Link: short link on top, where it goes underneath. */}
 			<td className="links-row-cell">
-				<div className="links-row-link">
-					<code
-						className="links-row-short-link links-short-url preserve-ltr-value"
-						title={linkHost ? `${linkHost}${shortCode}` : shortCode}
-					>
-						{shortCode}
-					</code>
-					<button
-						type="button"
-						onClick={() => onCopy(link)}
-						className="links-row-link-copy"
-						aria-label={
-							copiedId === link.id
-								? __("Copied!")
-								: __("Copy short URL")
-						}
-						title={
-							copiedId === link.id ? __("Copied!") : __("Copy")
-						}
-					>
-						{copiedId === link.id ? (
-							<Check size={14} className="text-success" />
-						) : (
-							<Copy size={14} />
-						)}
-					</button>
-				</div>
-				{linkHost ? (
-					<div className="links-row-domain" dir="ltr">
-						{linkHost}
-					</div>
-				) : null}
-			</td>
-			<td className="links-row-cell">
-				<div className="links-row-title" title={title}>
-					{title}
-				</div>
-				<TagList tags={link.tags} />
-				{link.geoRules?.length ? (
-					<span
-						className="links-row-geo"
-						title={link.geoRules
-							.map((rule) =>
-								[rule.city, rule.region, rule.country]
-									.filter(Boolean)
-									.join(", ")
-							)
-							.join(" · ")}
-					>
-						<MapPin size={11} />
-						{sprintf(
-							_n("%d region", "%d regions", link.geoRules.length),
-							link.geoRules.length
-						)}
-					</span>
-				) : null}
-			</td>
-			<td className="links-row-cell">
-				<div className="links-row-destination">
-					{destination ? (
-						<a
-							href={destination}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="links-row-destination-value preserve-ltr-value"
-							title={link.destinationUrl}
-						>
-							{link.destinationUrl}
-						</a>
-					) : (
-						<span
-							className="links-row-destination-value preserve-ltr-value"
-							title={link.destinationUrl}
-						>
-							{link.destinationUrl}
-						</span>
-					)}
-					<div className="links-row-meta">
-						{link.hasPassword && (
-							<div key="password" className="inline-flex">
-								<span className="links-row-badge links-row-badge-warning">
-									<Lock size={10} />
-									{__("Protected")}
-								</span>
-							</div>
-						)}
-						{link.expiresAt && (
-							<span
-								key="expires"
-								className={`links-row-badge ${
-									isExpiredLink
-										? "links-row-badge-error"
-										: "links-row-badge-info"
-								}`}
+				<div className="links-row-main">
+					<Favicon host={destinationHost} />
+					<div className="links-row-main-body">
+						<div className="links-row-link">
+							<code
+								className="links-row-short-link preserve-ltr-value"
+								title={
+									title !== __("Untitled Link")
+										? title
+										: shortLabel
+								}
 							>
-								<Clock size={10} />
+								{linkHost ? (
+									<span className="links-row-short-host">
+										{linkHost}
+									</span>
+								) : null}
+								{shortCode}
+							</code>
+							<button
+								type="button"
+								onClick={() => onCopy(link)}
+								className="links-row-link-copy"
+								aria-label={
+									copiedId === link.id
+										? __("Copied!")
+										: __("Copy short URL")
+								}
+								title={
+									copiedId === link.id
+										? __("Copied!")
+										: __("Copy")
+								}
+							>
+								{copiedId === link.id ? (
+									<Check size={13} className="text-success" />
+								) : (
+									<Copy size={13} />
+								)}
+							</button>
+							{link.hasPassword ? (
 								<span
-									className="links-row-badge-copy"
-									dir="auto"
+									className="links-row-flag links-row-flag-warning"
+									title={__("Password protected")}
 								>
-									{isExpiredLink ? (
-										__("Expired")
-									) : (
-										<>
-											{__("Expires")}{" "}
-											<bdi className="links-row-badge-time">
-												{expirationRelativeTime}
-											</bdi>
-										</>
-									)}
+									<Lock size={11} />
 								</span>
-							</span>
-						)}
+							) : null}
+							{link.expiresAt ? (
+								<span
+									className={`links-row-flag ${
+										isExpiredLink
+											? "links-row-flag-error"
+											: "links-row-flag-info"
+									}`}
+									title={
+										isExpiredLink
+											? __("Expired")
+											: sprintf(
+													__("Expires %s"),
+													expirationRelativeTime
+												)
+									}
+								>
+									<Clock size={11} />
+								</span>
+							) : null}
+							{link.geoRules?.length ? (
+								<span
+									className="links-row-flag links-row-flag-info"
+									title={sprintf(
+										_n(
+											"Region targeting: %s",
+											"Region targeting: %s",
+											link.geoRules.length
+										),
+										link.geoRules
+											.map((rule) =>
+												[
+													rule.city,
+													rule.region,
+													rule.country,
+												]
+													.filter(Boolean)
+													.join(", ")
+											)
+											.join(" · ")
+									)}
+								>
+									<MapPin size={11} />
+									{link.geoRules.length}
+								</span>
+							) : null}
+						</div>
+						<div className="links-row-destination">
+							<CornerDownRight
+								size={12}
+								className="links-row-destination-icon"
+								aria-hidden="true"
+							/>
+							{destination ? (
+								<a
+									href={destination}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="links-row-destination-value preserve-ltr-value"
+									title={link.destinationUrl}
+								>
+									{destinationLabel}
+								</a>
+							) : (
+								<span
+									className="links-row-destination-value preserve-ltr-value"
+									title={link.destinationUrl}
+								>
+									{destinationLabel}
+								</span>
+							)}
+						</div>
 					</div>
 				</div>
 			</td>
-			<td className="links-row-cell links-row-cell-health">
-				<div className="links-row-health">
+
+			{/* Tags */}
+			<td className="links-row-cell">
+				{link.tags?.length ? (
+					<TagList tags={link.tags} max={2} />
+				) : (
+					<span className="links-row-empty">—</span>
+				)}
+			</td>
+
+			{/* Created by */}
+			<td className="links-row-cell">
+				<div
+					className="links-row-creator"
+					title={dateTooltip || undefined}
+				>
+					<CreatorAvatar creator={creator} />
+					<div className="links-row-creator-copy">
+						<span className="links-row-creator-name">
+							{creatorName}
+							{isMine ? (
+								<span className="links-row-creator-you">
+									{__("You")}
+								</span>
+							) : null}
+						</span>
+						{displayDateText ? (
+							<span className="links-row-creator-date">
+								{isSortByModified
+									? sprintf(__("Edited %s"), displayDateText)
+									: displayDateText}
+							</span>
+						) : null}
+					</div>
+				</div>
+			</td>
+
+			{/* Clicks */}
+			<td className="links-row-cell links-row-cell-performance">
+				{showPerformance ? (
 					<button
 						type="button"
-						className="links-row-health-info"
-						onClick={() => onOpenHealthModal?.(link)}
-						title={__("View health details")}
-						aria-label={__("View destination health details")}
+						className="links-row-clicks"
+						onClick={
+							canViewStats ? () => onOpenStats(link) : undefined
+						}
+						disabled={!canViewStats}
+						title={__("Open analytics")}
 					>
-						{healthStatus ? (
-							<>
-								<span className="links-row-health-badge">
+						<span className="links-row-clicks-value">
+							{formatNumber(link.clicks || 0)}
+						</span>
+						<span className="links-row-clicks-label">
+							{sprintf(
+								_n(
+									"%s visitor",
+									"%s visitors",
+									link.uniqueClicks || 0
+								),
+								formatNumber(link.uniqueClicks || 0)
+							)}
+						</span>
+					</button>
+				) : (
+					<span className="links-row-empty">—</span>
+				)}
+			</td>
+
+			{/* Status + destination health */}
+			<td className="links-row-cell">
+				<div className="links-row-status-stack">
+					<span className={`links-row-status ${statusColorClass}`}>
+						<span
+							className={`links-row-status-dot ${statusDotClass}`}
+						/>
+						{statusLabel}
+					</span>
+					<div className="links-row-health">
+						<button
+							type="button"
+							className="links-row-health-info"
+							onClick={() => onOpenHealthModal?.(link)}
+							title={
+								healthSubline
+									? sprintf(
+											__("Destination: %1$s (%2$s)"),
+											healthStatus
+												? healthStatusLabel
+												: __("Not checked"),
+											healthSubline
+										)
+									: __("View destination health")
+							}
+							aria-label={__("View destination health details")}
+						>
+							{healthStatus ? (
+								<>
 									<span
 										className={`links-row-health-dot ${healthStatusDotClass}`}
 									/>
-									<span
-										className={`font-medium ${healthStatusColorClass}`}
-									>
+									<span className={healthStatusColorClass}>
 										{healthStatusLabel}
 									</span>
-								</span>
-								{healthSubline ? (
-									<span className="links-row-health-subline">
-										{healthSubline}
-									</span>
-								) : null}
-							</>
-						) : (
-							<span className="links-row-health-badge text-text-muted">
-								<span>— {__("Not checked")}</span>
-							</span>
-						)}
-					</button>
-					{!isTrashed && onCheckHealth && (
-						<button
-							type="button"
-							onClick={(e) => {
-								e.stopPropagation();
-								onCheckHealth(link.id);
-							}}
-							disabled={isCheckingHealth || isAnyCheckingHealth}
-							className="links-row-health-check"
-							title={__("Check Now")}
-							aria-label={__("Check link health now")}
-						>
-							<RefreshCw
-								size={12}
-								className={`shrink-0 ${
-									isCheckingHealth
-										? "animate-spin text-accent"
-										: ""
-								}`}
-							/>
+								</>
+							) : (
+								<span>{__("Not checked")}</span>
+							)}
 						</button>
-					)}
+						{!isTrashed && onCheckHealth && (
+							<button
+								type="button"
+								onClick={(e) => {
+									e.stopPropagation();
+									onCheckHealth(link.id);
+								}}
+								disabled={
+									isCheckingHealth || isAnyCheckingHealth
+								}
+								className="links-row-health-check"
+								title={__("Check destination now")}
+								aria-label={__("Check link health now")}
+							>
+								<RefreshCw
+									size={11}
+									className={`shrink-0 ${
+										isCheckingHealth
+											? "animate-spin text-accent"
+											: ""
+									}`}
+								/>
+							</button>
+						)}
+					</div>
 				</div>
 			</td>
-			<td className="links-row-cell links-row-cell-performance">
-				{showPerformance ? (
-					<div className="links-row-performance">
-						<div className="links-row-performance-block">
-							<div className="links-row-performance-value">
-								{formatNumber(link.clicks || 0)}
-							</div>
-							<div className="links-row-performance-label">
-								{__("Clicks")}
-							</div>
-						</div>
-						<div className="links-row-performance-divider"></div>
-						<div className="links-row-performance-block">
-							<div className="links-row-performance-value-accent">
-								{formatNumber(link.uniqueClicks || 0)}
-							</div>
-							<div className="links-row-performance-label">
-								{__("Visitors")}
-							</div>
-						</div>
-					</div>
-				) : (
-					<div className="links-row-performance text-text-muted text-xs">
-						—
-					</div>
-				)}
-			</td>
-			<td className="links-row-cell links-row-cell-created">
-				{(() => {
-					const isSortByModified = "updatedAt" === sortBy;
-					const activeDateString = isSortByModified
-						? link.updatedAt || link.createdAt
-						: link.createdAt;
-					const displayDateText = activeDateString
-						? formatRelativeTime(new Date(activeDateString), {
-								style: "compact",
-								numeric: "always",
-							})
-						: __("Unknown");
-					const createdFormatted = link.createdAt
-						? formatLocalizedDateTime(link.createdAt)
-						: "";
-					const updatedFormatted = link.updatedAt
-						? formatLocalizedDateTime(link.updatedAt)
-						: "";
-					const dateTooltip = [
-						createdFormatted
-							? sprintf(__("Created: %s"), createdFormatted)
-							: "",
-						updatedFormatted &&
-						updatedFormatted !== createdFormatted
-							? sprintf(__("Modified: %s"), updatedFormatted)
-							: "",
-					]
-						.filter(Boolean)
-						.join("\n");
 
-					return (
-						<div
-							className="links-row-created"
-							title={dateTooltip || undefined}
-						>
-							{displayDateText}
-						</div>
-					);
-				})()}
-				<div className="links-row-status">
-					<span
-						className={`links-row-status-dot ${statusDotClass}`}
-					></span>
-					<span
-						className={`links-row-status-label ${statusColorClass}`}
-					>
-						{statusLabel}
-					</span>
-				</div>
-			</td>
 			<td className="links-row-cell links-row-cell-actions">
 				<div className="links-row-actions">
 					{isTrashed ? (
@@ -475,6 +532,55 @@ function LinkRow({
 				</div>
 			</td>
 		</tr>
+	);
+}
+
+/** DashieLink: destination site icon, with a globe fallback. */
+function Favicon({ host }: { host: string }) {
+	const [failed, setFailed] = useState(false);
+	const clean = host.replace(/^www\./, "");
+	if (!clean || failed) {
+		return (
+			<span className="links-row-favicon" aria-hidden="true">
+				<Globe size={14} />
+			</span>
+		);
+	}
+	return (
+		<span className="links-row-favicon" aria-hidden="true">
+			<img
+				src={`https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(clean)}`}
+				alt=""
+				loading="lazy"
+				referrerPolicy="no-referrer"
+				onError={() => setFailed(true)}
+			/>
+		</span>
+	);
+}
+
+/** DashieLink: small avatar for the link's creator. */
+function CreatorAvatar({ creator }: { creator?: LinkCreator | null }) {
+	const [failed, setFailed] = useState(false);
+	const initials = getAvatarInitials(
+		creator?.firstName || "",
+		creator?.lastName || "",
+		creator?.name || "?"
+	);
+	return (
+		<span className="links-row-creator-avatar" aria-hidden="true">
+			{creator?.avatarUrl && !failed ? (
+				<img
+					src={creator.avatarUrl}
+					alt=""
+					loading="lazy"
+					referrerPolicy="no-referrer"
+					onError={() => setFailed(true)}
+				/>
+			) : (
+				initials
+			)}
+		</span>
 	);
 }
 

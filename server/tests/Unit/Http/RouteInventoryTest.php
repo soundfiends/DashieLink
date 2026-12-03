@@ -395,6 +395,11 @@ class RouteInventoryTest extends TestCase {
 			'capability' => 'manage_tags',
 			'coverage'   => array( 'contract', 'auth' ),
 		),
+		'GET /api/v1/team' => array(
+			'area'       => 'Users',
+			'capability' => 'view_links',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		// DashieLink domains
 		'GET /api/v1/domains' => array(
 			'area'       => 'Domains',

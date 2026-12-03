@@ -4,7 +4,8 @@ import { PageSizeControl, Select, type SelectOption } from "@/components";
 import { __, sprintf } from "@/i18n";
 import { formatCount } from "@/shared/formatting";
 import { useShortDomains } from "../DomainSelect";
-import { useGetLinkTagsQuery } from "@/state/slices/api";
+import { useGetLinkTagsQuery, useGetTeamQuery } from "@/state/slices/api";
+import { useAdminAccess } from "@/hooks";
 import { tagColorStyle } from "../Tags/tagColors";
 
 import type {
@@ -33,7 +34,22 @@ const TableFooter = ({
 	setDomainFilter,
 	tagFilter = "",
 	setTagFilter,
+	creatorFilter = "",
+	setCreatorFilter,
 }: TableFooterProps) => {
+	/* DashieLink: "Created by" filter. */
+	const { data: team = [] } = useGetTeamQuery(undefined, {
+		skip: !setCreatorFilter,
+	});
+	const { user: me } = useAdminAccess();
+	const myId = me?.id ? String(me.id) : "";
+	const creatorOptions: SelectOption<string>[] = [
+		{ value: "", label: __("Created by: Anyone") },
+		...(myId ? [{ value: myId, label: __("Created by: Me") }] : []),
+		...team
+			.filter((person) => person.id !== myId)
+			.map((person) => ({ value: person.id, label: person.name })),
+	];
 	const { data: tagData } = useGetLinkTagsQuery();
 	const tagOptions: SelectOption<string>[] = [
 		{ value: "", label: __("Tag: All") },
@@ -140,6 +156,17 @@ const TableFooter = ({
 					role="group"
 					aria-label={__("Link filters")}
 				>
+					{setCreatorFilter && team.length > 1 && (
+						<Select
+							value={creatorFilter}
+							onChange={setCreatorFilter}
+							options={creatorOptions}
+							className="links-table-footer-select-wide"
+							ariaLabel={__("Filter links by who created them")}
+							buttonClassName="form-control-compact"
+						/>
+					)}
+
 					{setTagFilter && (tagData?.items?.length ?? 0) > 0 && (
 						<Select
 							value={tagFilter}

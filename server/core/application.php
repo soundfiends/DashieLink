@@ -173,6 +173,7 @@ class Application {
 		DomainsRegistry::set_db( $db );
 		TagsStore::set_db( $db );
 		\PeakURL\Features\Tags\Brands::set_db( $db );
+		\PeakURL\Features\Users\Directory::set_db( $db );
 		\PeakURL\Core\Plugins\Loader::bootstrap( $this->config, $this->connection, $settings_api );
 		$users_api     = new UsersApi( $db );
 		$links_api     = new LinksApi( $db, null, $settings_api );
@@ -801,6 +802,7 @@ class Application {
 				array( 'get', '/users', array( $users, 'index' ) ),
 				array( 'post', '/users', array( $users, 'create' ) ),
 				array( 'get', '/users/me', array( $users, 'me' ) ),
+				array( 'get', '/team', array( $users, 'team' ) ),
 				array( 'put', '/users/me', array( $users, 'update_me' ) ),
 				array( 'put', '/users/{username}', array( $users, 'update' ) ),
 				array( 'delete', '/users/{username}', array( $users, 'delete' ) ),

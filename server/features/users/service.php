@@ -362,6 +362,24 @@ class Service {
 	}
 
 	/**
+	 * DashieLink: names and avatars of everyone, for "Created by" on links.
+	 *
+	 * Any signed-in user who can view links may read it. No emails or roles.
+	 *
+	 * @param Request $request Request.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function get_team( Request $request ): array {
+		$user = $this->auth_service->get_current_user( $request );
+
+		if ( ! $this->roles->is_admin( $user ) && ! $this->roles->has_capability( $user, 'view_links' ) ) {
+			throw new ApiException( __( 'You do not have permission to view the team.', 'peakurl' ), 403 );
+		}
+
+		return array_values( \PeakURL\Features\Users\Directory::all() );
+	}
+
+	/**
 	 * DashieLink: require an admin or a user with one of the given capabilities.
 	 *
 	 * @param Request            $request      Request.

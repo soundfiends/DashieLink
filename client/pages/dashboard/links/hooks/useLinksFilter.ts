@@ -117,6 +117,8 @@ export function useLinksFilter({
 	const [tagFilter, setTagFilterState] = useState("");
 	/* DashieLink: brand folder filter ("" = all, "none" = unfiled). */
 	const [folderFilter, setFolderFilterState] = useState("");
+	/* DashieLink: creator filter ("" = everyone). */
+	const [creatorFilter, setCreatorFilterState] = useState("");
 
 	const [limit, setLimitState] = useState<number>(() => {
 		if (typeof window !== "undefined") {
@@ -228,6 +230,11 @@ export function useLinksFilter({
 		setCurrentPage(1);
 	};
 
+	const setCreatorFilter = (newCreator: string) => {
+		setCreatorFilterState(newCreator);
+		setCurrentPage(1);
+	};
+
 	const setFolderFilter = (newFolder: string) => {
 		setFolderFilterState(newFolder);
 		setCurrentPage(1);
@@ -268,6 +275,7 @@ export function useLinksFilter({
 			domain: domainFilter || undefined,
 			tag: tagFilter || undefined,
 			folder: folderFilter || undefined,
+			creator: creatorFilter || undefined,
 		};
 
 		if ("custom" === clickRange) {
@@ -300,6 +308,7 @@ export function useLinksFilter({
 		domainFilter,
 		tagFilter,
 		folderFilter,
+		creatorFilter,
 	]);
 
 	return {
@@ -315,6 +324,8 @@ export function useLinksFilter({
 		setTagFilter,
 		folderFilter,
 		setFolderFilter,
+		creatorFilter,
+		setCreatorFilter,
 		isTrashTab,
 		limit,
 		setLimit,

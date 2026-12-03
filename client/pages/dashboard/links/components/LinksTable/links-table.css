@@ -38,20 +38,21 @@
 	.links-table-col-select {
 		inline-size: 2.75rem;
 	}
-	.links-table-col-link {
-		inline-size: 10.5rem;
+	/* DashieLink: Link takes the spare width; the rest are fixed. */
+	.links-table-col-tags {
+		inline-size: 12rem;
+	}
+	.links-table-col-creator {
+		inline-size: 11.5rem;
 	}
 	.links-table-col-health {
-		inline-size: 8rem;
+		inline-size: 8.5rem;
 	}
 	.links-table-col-performance {
-		inline-size: 7.5rem;
-	}
-	.links-table-col-created {
-		inline-size: 7rem;
+		inline-size: 6.5rem;
 	}
 	.links-table-col-actions {
-		inline-size: 9rem;
+		inline-size: 8.5rem;
 	}
 
 	.links-table-head {
