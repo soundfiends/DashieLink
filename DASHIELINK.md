@@ -44,6 +44,21 @@ and marked with `DashieLink:` comments, which you can find with
    - Run **SSL/TLS Status → Run AutoSSL**.
    - In DashieLink go to **Settings → Domains → Add domain**.
 
+## Insights
+
+**Management → Insights** shows how links are performing: clicks, visitors
+and links clicked (vs the previous period), clicks over time, and ranked
+breakdowns. These cover short links, destinations, folders, tags, team,
+domains, referrers, UTM, countries, cities, continents, devices, browsers
+and OS.
+
+- Ranges: 24h, 7d, 30d, 90d, 12m, All.
+- Click any row to filter the whole page by it (click again to remove).
+  Range and filters are in the URL, so a view can be shared.
+- Administrators see every link. Anyone else with View Analytics sees the
+  links they created.
+- API: `GET /api/v1/insights?range=30d&folder=…&country=AU…`
+
 ## Manager role
 
 Roles, from most to least access: **Administrator → Manager → Editor**.

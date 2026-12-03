@@ -116,6 +116,13 @@ class Application {
 	private ?TagsController $tags_controller = null;
 
 	/**
+	 * DashieLink insights controller.
+	 *
+	 * @var \PeakURL\Features\Insights\Controller|null
+	 */
+	private ?\PeakURL\Features\Insights\Controller $insights_controller = null;
+
+	/**
 	 * DashieLink link builder helpers controller.
 	 *
 	 * @var TargetingController|null
@@ -368,6 +375,13 @@ class Application {
 			new TagsService( $auth_service, $authorization )
 		);
 		$this->targeting_controller = new TargetingController( $auth_service, $authorization );
+		$this->insights_controller  = new \PeakURL\Features\Insights\Controller(
+			new \PeakURL\Features\Insights\Service(
+				$db,
+				$roles,
+				static fn( $request ): array => $auth_service->get_current_user( $request )
+			)
+		);
 
 		$this->register_routes(
 			$auth_service,
@@ -705,6 +719,7 @@ class Application {
 					array( array( 'post', 'put' ), '/tags/{id}', array( $tags, 'update' ) ),
 					array( 'delete', '/tags/{id}', array( $tags, 'delete' ) ),
 					array( 'post', '/brands', array( $tags, 'create_brand' ) ),
+					array( 'get', '/insights', array( $this->insights_controller, 'index' ) ),
 					array( array( 'post', 'put' ), '/brands/{id}', array( $tags, 'update_brand' ) ),
 					array( 'delete', '/brands/{id}', array( $tags, 'delete_brand' ) ),
 				)

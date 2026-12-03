@@ -91,6 +91,10 @@ export function getPageTitle(pathname: string): string {
 		return withSiteTitleSuffix(__("Links"));
 	}
 
+	if ("/dashboard/insights" === pathname) {
+		return withSiteTitleSuffix(__("Insights"));
+	}
+
 	if ("/dashboard/plugins" === pathname) {
 		return withSiteTitleSuffix(__("Plugins"));
 	}

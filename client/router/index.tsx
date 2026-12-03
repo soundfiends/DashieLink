@@ -12,6 +12,7 @@ import {
 	ImportLayout,
 	ImportTabPage,
 	LinksPage,
+	InsightsPage,
 	LoginPage,
 	NotFoundPage,
 	PluginAdminPageView,
@@ -191,6 +192,7 @@ function AppRouter() {
 					<Route index element={<DashboardPage />} />
 					<Route path="about" element={<AboutPage />} />
 					<Route path="links" element={<LinksPage />} />
+					<Route path="insights" element={<InsightsPage />} />
 					<Route path="tools" element={<ToolsLayoutRoute />}>
 						<Route index element={<ToolsIndexRoute />} />
 						<Route path="export" element={<ExportPage />} />
