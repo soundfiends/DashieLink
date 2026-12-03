@@ -305,4 +305,29 @@
 	.insights-locked h2 {
 		@apply text-lg font-semibold text-heading;
 	}
+
+	/* Custom range */
+	.insights-range {
+		@apply flex-wrap;
+	}
+
+	.insights-custom {
+		@apply inline-flex;
+	}
+
+	.insights-custom-panel {
+		@apply z-50 w-[22rem] max-w-[calc(100vw-2rem)];
+	}
+
+	.insights-custom-presets {
+		@apply mt-2 mb-3 flex flex-wrap gap-1.5;
+	}
+
+	.insights-custom-preset {
+		@apply rounded-full border border-stroke px-2.5 py-1 text-xs font-medium text-text-muted transition-colors hover:border-accent/40 hover:text-heading;
+	}
+
+	.insights-custom-preset.is-active {
+		@apply border-accent bg-accent/10 text-accent;
+	}
 }

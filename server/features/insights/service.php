@@ -42,7 +42,7 @@ class Service {
 	public const LIMIT = 100;
 
 	/** Supported ranges. */
-	public const RANGES = array( '24h', '7d', '30d', '90d', '12m', 'all' );
+	public const RANGES = array( '24h', '7d', '30d', '90d', '12m', 'all', 'custom' );
 
 	/**
 	 * Simple filters on click columns: query key => column.
@@ -94,7 +94,9 @@ class Service {
 
 		$timezone = $this->timezone();
 		$range    = in_array( (string) ( $query['range'] ?? '' ), self::RANGES, true ) ? (string) $query['range'] : '30d';
-		$window   = $this->window( $range, $timezone );
+		$window   = 'custom' === $range
+			? $this->custom_window( (string) ( $query['from'] ?? '' ), (string) ( $query['to'] ?? '' ), $timezone )
+			: $this->window( $range, $timezone );
 
 		// Where clause shared by every query (minus the time window).
 		$conditions = array( "u.status != 'trashed'" );
@@ -128,6 +130,8 @@ class Service {
 			'timezone'   => $timezone->getName(),
 			'start'      => $window['start'],
 			'end'        => $window['end'],
+			'from'       => $window['from'] ?? null,
+			'to'         => $window['to'] ?? null,
 			'scope'      => $is_admin ? 'all' : 'mine',
 			'filters'    => $filters,
 			'totals'     => $totals + array( 'previous' => $previous ),
@@ -211,6 +215,58 @@ class Service {
 			'granularity' => 'day',
 			'local_start' => $start,
 			'local_end'   => $end_local,
+		);
+	}
+
+	/**
+	 * DashieLink: a custom window of whole local days, inclusive.
+	 *
+	 * One day is shown hour by hour, up to ~4 months day by day, and longer
+	 * ranges month by month. The previous period is the same length,
+	 * immediately before.
+	 *
+	 * @param string        $from     Start date (Y-m-d, site timezone).
+	 * @param string        $to       End date (Y-m-d, site timezone).
+	 * @param \DateTimeZone $timezone Site timezone.
+	 * @return array<string, mixed>
+	 */
+	private function custom_window( string $from, string $to, \DateTimeZone $timezone ): array {
+		$utc   = new \DateTimeZone( 'UTC' );
+		$parse = static function ( string $value ) use ( $timezone ): ?\DateTimeImmutable {
+			$date = \DateTimeImmutable::createFromFormat( '!Y-m-d', trim( $value ), $timezone );
+			return false === $date ? null : $date;
+		};
+
+		$start = $parse( $from );
+		$end   = $parse( $to );
+
+		if ( null === $start || null === $end ) {
+			throw new ApiException( __( 'Choose a start and end date for the custom range.', 'peakurl' ), 422 );
+		}
+
+		if ( $end < $start ) {
+			[ $start, $end ] = array( $end, $start );
+		}
+
+		$end_exclusive = $end->modify( '+1 day' );
+		$days          = (int) $start->diff( $end_exclusive )->days;
+
+		if ( $days > 3660 ) {
+			throw new ApiException( __( 'Custom ranges can be at most 10 years long.', 'peakurl' ), 422 );
+		}
+
+		$granularity = 1 === $days ? 'hour' : ( $days > 120 ? 'month' : 'day' );
+		$local_start = 'month' === $granularity ? $start->modify( 'first day of this month' ) : $start;
+
+		return array(
+			'start'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'end'         => $end_exclusive->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'prev_start'  => $start->modify( '-' . $days . ' days' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'granularity' => $granularity,
+			'local_start' => $local_start,
+			'local_end'   => $end_exclusive,
+			'from'        => $start->format( 'Y-m-d' ),
+			'to'          => $end->format( 'Y-m-d' ),
 		);
 	}
 

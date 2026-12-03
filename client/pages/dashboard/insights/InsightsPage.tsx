@@ -34,6 +34,7 @@ import {
 import { StatCard } from "@/pages/dashboard/components/StatsCards";
 import { tagColorStyle } from "../links/components/Tags/tagColors";
 
+import CustomRangePicker from "./CustomRangePicker";
 import BreakdownPanel, {
 	type BreakdownTab,
 	type InsightsMetric,
@@ -122,8 +123,20 @@ export default function InsightsPage() {
 	const [params, setParams] = useSearchParams();
 	const { isAdmin, canViewAnalytics } = useAdminAccess();
 
-	const range = (RANGES.find((item) => item.id === params.get("range"))?.id ??
-		"30d") as InsightsRange;
+	const isDate = (value: string | null) =>
+		Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+	const customRange =
+		isDate(params.get("from")) && isDate(params.get("to"))
+			? {
+					from: params.get("from") as string,
+					to: params.get("to") as string,
+				}
+			: null;
+	const range: InsightsRange =
+		params.get("range") === "custom" && customRange
+			? "custom"
+			: ((RANGES.find((item) => item.id === params.get("range"))?.id ??
+					"30d") as InsightsRange);
 	const metric: InsightsMetric =
 		params.get("metric") === "visitors" ? "visitors" : "clicks";
 	const chartType = params.get("chart") === "bar" ? "bar" : "line";
@@ -138,7 +151,11 @@ export default function InsightsPage() {
 	}, [params]);
 
 	const { data, isFetching, isLoading, isError } = useGetInsightsQuery(
-		{ range, ...filters },
+		{
+			range,
+			...(range === "custom" && customRange ? customRange : {}),
+			...filters,
+		},
 		{ skip: !canViewAnalytics }
 	);
 	const { data: tagData } = useGetLinkTagsQuery();
@@ -225,7 +242,21 @@ export default function InsightsPage() {
 	const previous = totals?.previous;
 	const topReferrer = list("referrers")[0];
 	const periodNote =
-		range === "all" ? __("All time") : __("vs previous period");
+		range === "all"
+			? __("All time")
+			: range === "custom" && customRange
+				? (() => {
+						const days =
+							Math.round(
+								(Date.parse(customRange.to) -
+									Date.parse(customRange.from)) /
+									86400000
+							) + 1;
+						return days === 1
+							? __("vs the day before")
+							: sprintf(__("vs previous %d days"), days);
+					})()
+				: __("vs previous period");
 
 	const linkTabs: BreakdownTab[] = [
 		{
@@ -440,12 +471,25 @@ export default function InsightsPage() {
 							onClick={() =>
 								update({
 									range: item.id === "30d" ? null : item.id,
+									from: null,
+									to: null,
 								})
 							}
 						>
 							{item.label()}
 						</button>
 					))}
+					<CustomRangePicker
+						value={customRange}
+						active={range === "custom"}
+						onApply={(next) =>
+							update({
+								range: "custom",
+								from: next.from,
+								to: next.to,
+							})
+						}
+					/>
 				</div>
 			</header>
 

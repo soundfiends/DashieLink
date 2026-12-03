@@ -52,12 +52,16 @@ breakdowns. These cover short links, destinations, folders, tags, team,
 domains, referrers, UTM, countries, cities, continents, devices, browsers
 and OS.
 
-- Ranges: 24h, 7d, 30d, 90d, 12m, All.
+- Ranges: 24h, 7d, 30d, 90d, 12m, All, or **Custom** (any start and end
+  date, with presets like Last month and This year). A single day is shown
+  hour by hour; custom ranges compare against the same number of days
+  immediately before.
 - Click any row to filter the whole page by it (click again to remove).
   Range and filters are in the URL, so a view can be shared.
 - Administrators see every link. Anyone else with View Analytics sees the
   links they created.
-- API: `GET /api/v1/insights?range=30d&folder=…&country=AU…`
+- API: `GET /api/v1/insights?range=30d&folder=…&country=AU…`, or
+  `range=custom&from=2026-11-01&to=2026-11-30`
 
 ## Manager role
 
