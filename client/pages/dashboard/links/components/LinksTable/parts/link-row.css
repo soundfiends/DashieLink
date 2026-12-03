@@ -182,8 +182,32 @@
 		@apply size-5 rounded-sm;
 	}
 
+	.links-row-short-group {
+		@apply inline-flex max-w-full min-w-0 items-center gap-1;
+		flex: 0 1 auto;
+	}
+
+	/* Never cut a short link off: wrap it if the column is narrow. */
 	.links-row-short-link {
-		@apply font-sans text-sm font-semibold text-heading;
+		@apply min-w-0 font-sans text-sm leading-snug font-semibold text-heading;
+		white-space: normal;
+	}
+
+	/* Break between the domain and the key, never inside a word. */
+	.links-row-short-host,
+	.links-row-short-key {
+		display: inline-block;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	.links-row-creator-avatar.is-mine {
+		@apply ring-2 ring-accent/60 ring-offset-1 ring-offset-surface;
+	}
+
+	/* Badges wrap under the short link instead of squeezing it. */
+	.links-row-main .links-row-link {
+		@apply flex-wrap gap-y-0.5;
 	}
 
 	.links-row-short-host {
@@ -247,7 +271,11 @@
 	}
 
 	.links-row-creator-name {
-		@apply flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-heading;
+		@apply flex min-w-0 items-center gap-1.5 text-sm font-medium text-heading;
+	}
+
+	.links-row-creator-name-text {
+		@apply min-w-0 truncate;
 	}
 
 	.links-row-creator-you {
@@ -295,7 +323,7 @@
 	}
 
 	.links-row-health-subline {
-		@apply mt-0 truncate text-[11px];
+		@apply mt-0 text-[11px] leading-snug whitespace-normal;
 	}
 
 	.links-row-health-check {
@@ -307,6 +335,24 @@
 	}
 
 	.links-row-action {
-		@apply opacity-70 group-hover:opacity-100;
+		@apply size-6 opacity-70 group-hover:opacity-100;
+	}
+
+	@media (max-width: 1535px) {
+		.links-row-creator-you {
+			@apply hidden;
+		}
+
+		.links-row-favicon {
+			@apply size-7;
+		}
+
+		.links-row-favicon img {
+			@apply size-4;
+		}
+
+		.links-row-creator-avatar {
+			@apply size-6;
+		}
 	}
 }

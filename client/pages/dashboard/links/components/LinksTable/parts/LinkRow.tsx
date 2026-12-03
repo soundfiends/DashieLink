@@ -209,42 +209,50 @@ function LinkRow({
 					<Favicon host={destinationHost} />
 					<div className="links-row-main-body">
 						<div className="links-row-link">
-							<code
-								className="links-row-short-link preserve-ltr-value"
-								title={
-									title !== __("Untitled Link")
-										? title
-										: shortLabel
-								}
-							>
-								{linkHost ? (
-									<span className="links-row-short-host">
-										{linkHost}
+							<span className="links-row-short-group">
+								<code
+									className="links-row-short-link preserve-ltr-value"
+									title={
+										title !== __("Untitled Link")
+											? title
+											: shortLabel
+									}
+								>
+									{linkHost ? (
+										<span className="links-row-short-host">
+											{linkHost}
+										</span>
+									) : null}
+									<wbr />
+									<span className="links-row-short-key">
+										{shortCode}
 									</span>
-								) : null}
-								{shortCode}
-							</code>
-							<button
-								type="button"
-								onClick={() => onCopy(link)}
-								className="links-row-link-copy"
-								aria-label={
-									copiedId === link.id
-										? __("Copied!")
-										: __("Copy short URL")
-								}
-								title={
-									copiedId === link.id
-										? __("Copied!")
-										: __("Copy")
-								}
-							>
-								{copiedId === link.id ? (
-									<Check size={13} className="text-success" />
-								) : (
-									<Copy size={13} />
-								)}
-							</button>
+								</code>
+								<button
+									type="button"
+									onClick={() => onCopy(link)}
+									className="links-row-link-copy"
+									aria-label={
+										copiedId === link.id
+											? __("Copied!")
+											: __("Copy short URL")
+									}
+									title={
+										copiedId === link.id
+											? __("Copied!")
+											: __("Copy")
+									}
+								>
+									{copiedId === link.id ? (
+										<Check
+											size={13}
+											className="text-success"
+										/>
+									) : (
+										<Copy size={13} />
+									)}
+								</button>
+							</span>
 							{isTrashed ||
 							isExpiredLink ||
 							"active" !== link.status ? (
@@ -355,10 +363,12 @@ function LinkRow({
 					className="links-row-creator"
 					title={dateTooltip || undefined}
 				>
-					<CreatorAvatar creator={creator} />
+					<CreatorAvatar creator={creator} isMine={isMine} />
 					<div className="links-row-creator-copy">
 						<span className="links-row-creator-name">
-							{creatorName}
+							<span className="links-row-creator-name-text">
+								{creatorName}
+							</span>
 							{isMine ? (
 								<span className="links-row-creator-you">
 									{__("You")}
@@ -563,7 +573,13 @@ function Favicon({ host }: { host: string }) {
 }
 
 /** DashieLink: small avatar for the link's creator. */
-function CreatorAvatar({ creator }: { creator?: LinkCreator | null }) {
+function CreatorAvatar({
+	creator,
+	isMine = false,
+}: {
+	creator?: LinkCreator | null;
+	isMine?: boolean;
+}) {
 	const [failed, setFailed] = useState(false);
 	const initials = getAvatarInitials(
 		creator?.firstName || "",
@@ -571,7 +587,10 @@ function CreatorAvatar({ creator }: { creator?: LinkCreator | null }) {
 		creator?.name || "?"
 	);
 	return (
-		<span className="links-row-creator-avatar" aria-hidden="true">
+		<span
+			className={`links-row-creator-avatar${isMine ? " is-mine" : ""}`}
+			aria-hidden="true"
+		>
 			{creator?.avatarUrl && !failed ? (
 				<img
 					src={creator.avatarUrl}
