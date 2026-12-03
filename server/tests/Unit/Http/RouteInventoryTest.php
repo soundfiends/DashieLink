@@ -142,12 +142,12 @@ class RouteInventoryTest extends TestCase {
 		// Users
 		'GET /api/v1/users'                                => array(
 			'area'       => 'Users',
-			'capability' => 'manage_users',
+			'capability' => 'create_users|edit_users',
 			'coverage'   => array( 'contract', 'auth', 'e2e' ),
 		),
 		'POST /api/v1/users'                               => array(
 			'area'       => 'Users',
-			'capability' => 'manage_users',
+			'capability' => 'create_users',
 			'coverage'   => array( 'contract', 'auth', 'e2e' ),
 		),
 		'GET /api/v1/users/me'                             => array(
@@ -162,7 +162,7 @@ class RouteInventoryTest extends TestCase {
 		),
 		'PUT /api/v1/users/{username}'                     => array(
 			'area'       => 'Users',
-			'capability' => 'manage_users',
+			'capability' => 'edit_users',
 			'coverage'   => array( 'contract', 'auth', 'e2e' ),
 		),
 		'DELETE /api/v1/users/{username}'                  => array(
@@ -330,7 +330,7 @@ class RouteInventoryTest extends TestCase {
 		// DashieLink user invites
 		'POST /api/v1/users/{username}/invite' => array(
 			'area'       => 'Users',
-			'capability' => 'manage_users',
+			'capability' => 'create_users|edit_users',
 			'coverage'   => array( 'contract', 'auth' ),
 		),
 		// DashieLink link builder

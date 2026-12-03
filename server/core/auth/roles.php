@@ -104,6 +104,24 @@ class Roles {
 			'applicable_roles' => array( 'admin' ),
 			'protected_roles'  => array(),
 		),
+		// DashieLink: let non-admin roles (e.g. Manager) add and edit users.
+		// Deleting users and changing roles stay with administrators.
+		'create_users'         => array(
+			'label'            => 'Create Users',
+			'description'      => 'Invite or add new user accounts. New users start as Editors; only administrators can change roles.',
+			'group'            => 'user_access',
+			'group_label'      => 'User & Access',
+			'applicable_roles' => array( 'admin', 'editor' ),
+			'protected_roles'  => array(),
+		),
+		'edit_users'           => array(
+			'label'            => 'Edit Users',
+			'description'      => 'Edit names, emails and passwords of users who can\'t manage users themselves, and resend their invites. Cannot edit administrators, delete users or change roles.',
+			'group'            => 'user_access',
+			'group_label'      => 'User & Access',
+			'applicable_roles' => array( 'admin', 'editor' ),
+			'protected_roles'  => array(),
+		),
 		'manage_api_keys'      => array(
 			'label'            => 'Manage API Keys',
 			'description'      => 'Generate, inspect, and revoke personal API authentication keys.',

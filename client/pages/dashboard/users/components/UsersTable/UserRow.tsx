@@ -24,6 +24,10 @@ export function UserRow({
 		user.username ||
 		__("User");
 	const isSelf = Boolean(currentUser?.id && user.id === currentUser.id);
+	/* DashieLink: per-row permissions from the server (admins: all). */
+	const canEdit = user.canEdit ?? true;
+	const canDelete = user.canDelete ?? true;
+	const canInvite = user.canInvite ?? true;
 	const roleInfo = resolveUserRoleMeta(user.role, user.roleName);
 	const direction = getDocumentDirection();
 
@@ -99,7 +103,7 @@ export function UserRow({
 			</td>
 			<td className="users-page-table-cell-actions users-page-col-actions">
 				<div className="users-page-actions">
-					{user.invitePending && onResendInvite ? (
+					{user.invitePending && onResendInvite && canInvite ? (
 						<button
 							type="button"
 							onClick={() => onResendInvite(user)}
@@ -120,46 +124,53 @@ export function UserRow({
 							<MailPlus size={14} />
 						</button>
 					) : null}
-					<button
-						type="button"
-						onClick={() => onEdit(user)}
-						className="users-page-action-button users-page-action-btn-edit"
-						aria-label={sprintf(
-							__("Edit %s"),
-							getUserDisplayName(user)
-						)}
-						title={sprintf(__("Edit %s"), getUserDisplayName(user))}
-					>
-						<Pencil size={14} />
-					</button>
-					<button
-						type="button"
-						onClick={() => onDelete(user)}
-						disabled={!currentUser?.id || isSelf || isDeleting}
-						className={cn(
-							"users-page-action-button users-page-action-delete users-page-action-btn-delete",
-							(!currentUser?.id || isSelf || isDeleting) &&
-								"pointer-events-none cursor-not-allowed opacity-30"
-						)}
-						aria-label={
-							isSelf
-								? __("Cannot delete your own account")
-								: sprintf(
-										__("Delete %s"),
-										getUserDisplayName(user)
-									)
-						}
-						title={
-							isSelf
-								? __("Cannot delete your own account")
-								: sprintf(
-										__("Delete %s"),
-										getUserDisplayName(user)
-									)
-						}
-					>
-						<Trash2 size={14} />
-					</button>
+					{canEdit ? (
+						<button
+							type="button"
+							onClick={() => onEdit(user)}
+							className="users-page-action-button users-page-action-btn-edit"
+							aria-label={sprintf(
+								__("Edit %s"),
+								getUserDisplayName(user)
+							)}
+							title={sprintf(
+								__("Edit %s"),
+								getUserDisplayName(user)
+							)}
+						>
+							<Pencil size={14} />
+						</button>
+					) : null}
+					{canDelete ? (
+						<button
+							type="button"
+							onClick={() => onDelete(user)}
+							disabled={!currentUser?.id || isSelf || isDeleting}
+							className={cn(
+								"users-page-action-button users-page-action-delete users-page-action-btn-delete",
+								(!currentUser?.id || isSelf || isDeleting) &&
+									"pointer-events-none cursor-not-allowed opacity-30"
+							)}
+							aria-label={
+								isSelf
+									? __("Cannot delete your own account")
+									: sprintf(
+											__("Delete %s"),
+											getUserDisplayName(user)
+										)
+							}
+							title={
+								isSelf
+									? __("Cannot delete your own account")
+									: sprintf(
+											__("Delete %s"),
+											getUserDisplayName(user)
+										)
+							}
+						>
+							<Trash2 size={14} />
+						</button>
+					) : null}
 				</div>
 			</td>
 		</tr>

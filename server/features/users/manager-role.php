@@ -33,11 +33,16 @@ final class ManagerRole {
 	/** Option set once the role has been created. */
 	public const SETTING_SEEDED = 'dashielink_manager_role_seeded';
 
+	/** Option set once Manager has been given the user capabilities. */
+	public const SETTING_USERS_GRANTED = 'dashielink_manager_users_granted';
+
 	/**
 	 * Editor capabilities plus team-wide link management, tags and API keys.
 	 * No user management or site settings.
 	 */
 	public const CAPABILITIES = array(
+		'create_users'         => true,
+		'edit_users'           => true,
 		'manage_api_keys'      => true,
 		'manage_site_settings' => false,
 		'manage_mail_delivery' => false,
@@ -71,6 +76,7 @@ final class ManagerRole {
 	 */
 	public static function seed( $context, array &$changes ): void {
 		if ( '1' === (string) $context->get_option( self::SETTING_SEEDED ) ) {
+			self::grant_user_capabilities( $context, $changes );
 			return;
 		}
 
@@ -108,6 +114,48 @@ final class ManagerRole {
 		}
 
 		$context->update_option( self::SETTING_SEEDED, '1', false );
+		$context->update_option( self::SETTING_USERS_GRANTED, '1', false );
 		$changes[] = 'Added the Manager role.';
+	}
+
+	/**
+	 * Give an existing Manager role Create Users and Edit Users (once).
+	 *
+	 * @param \PeakURL\Services\Database\Schema\Context $context Schema context.
+	 * @param array<int, string>                        $changes Change labels.
+	 * @return void
+	 */
+	private static function grant_user_capabilities( $context, array &$changes ): void {
+		if ( '1' === (string) $context->get_option( self::SETTING_USERS_GRANTED ) ) {
+			return;
+		}
+
+		try {
+			$settings = \get_settings_api();
+			$roles    = new Roles( $settings );
+
+			$settings->update_option_with_lock(
+				Constants::SETTING_ROLE_CAPABILITIES,
+				static function ( ?string $raw ) use ( $roles ): ?string {
+					$stored = $roles->parse_role_settings( $raw ) ?? array();
+					if ( ! isset( $stored['custom_roles'][ self::ID ] ) ) {
+						return $raw;
+					}
+
+					foreach ( array( 'initial_capabilities', 'capabilities' ) as $map ) {
+						$stored['custom_roles'][ self::ID ][ $map ]['create_users'] = true;
+						$stored['custom_roles'][ self::ID ][ $map ]['edit_users']   = true;
+					}
+
+					return Roles::serialize_role_settings( $stored );
+				}
+			);
+			$roles->clear_cache();
+		} catch ( \Throwable $e ) {
+			return;
+		}
+
+		$context->update_option( self::SETTING_USERS_GRANTED, '1', false );
+		$changes[] = 'Let the Manager role create and edit users.';
 	}
 }

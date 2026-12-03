@@ -10,6 +10,10 @@ export const useAdminAccess = () => {
 
 	const isAdmin = user?.role === "admin";
 	const canManageUsers = isAdmin && Boolean(capabilities.manageUsers);
+	/* DashieLink: Managers can open Users to add and edit people. */
+	const canCreateUsers = isAdmin || Boolean(capabilities.createUsers);
+	const canEditUsers = isAdmin || Boolean(capabilities.editUsers);
+	const canViewUsers = canManageUsers || canCreateUsers || canEditUsers;
 	const canEmptyTrash = isAdmin && Boolean(capabilities.emptyTrash);
 	const canEditLinks = Boolean(capabilities.editLinks);
 	const canEditAnyLink = canEditLinks && Boolean(capabilities.editAnyLink);
@@ -52,6 +56,9 @@ export const useAdminAccess = () => {
 		isAdmin,
 		hasCapability,
 		canManageUsers,
+		canCreateUsers,
+		canEditUsers,
+		canViewUsers,
 		canManagePlugins,
 		canManageSiteSettings: Boolean(capabilities.manageSiteSettings),
 		canManageApiKeys: Boolean(capabilities.manageApiKeys),

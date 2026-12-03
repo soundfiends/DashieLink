@@ -52,8 +52,12 @@ Capabilities ("Reset to Defaults" returns to these defaults):
 
 - Everything an Editor can do, plus edit and permanently delete **anyone's**
   links, manage tags & brands, and manage their own API keys.
-- Cannot manage users or site settings (user management is admin-only in
-  PeakURL).
+- **Create Users**: invite or add people. New users always start as Editors.
+- **Edit Users**: edit names, emails, usernames and passwords, and resend
+  invites, but only for users who can't manage users themselves (so not
+  Administrators or other Managers).
+- Cannot delete users, change roles, assign domains, or change site settings.
+  Those stay with Administrators.
 
 ## Brands & folders
 

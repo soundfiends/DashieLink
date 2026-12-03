@@ -144,6 +144,9 @@ export function UserDialog({
 	const setAccessMode = (accessMode: UserDialogFormState["accessMode"]) =>
 		setForm((previous) => ({ ...previous, accessMode }));
 
+	/* DashieLink: only administrators choose roles. */
+	const canChooseRole = "admin" === currentUser?.role;
+
 	const isEditingSelf =
 		"edit" === mode && initialUser?.id === currentUser?.id;
 
@@ -360,7 +363,7 @@ export function UserDialog({
 									}))
 								}
 								options={roleOptions}
-								disabled={isEditingSelf}
+								disabled={isEditingSelf || !canChooseRole}
 								ariaLabel={__("User role")}
 								helperText={
 									(roles.find((role) => role.id === form.role)
@@ -371,7 +374,9 @@ export function UserDialog({
 										)) +
 									(isEditingSelf
 										? ` ${__("Your own role is locked here.")}`
-										: "")
+										: !canChooseRole
+											? ` ${__("Only administrators can change roles.")}`
+											: "")
 								}
 							/>
 						</div>

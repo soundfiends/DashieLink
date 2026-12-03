@@ -136,6 +136,21 @@ function AdminOnlyRoute() {
 	return <Outlet />;
 }
 
+/** DashieLink: Users is open to admins and to roles that add or edit users. */
+function UsersRoute() {
+	const { canViewUsers, isLoading } = useAdminAccess();
+
+	if (isLoading) {
+		return null;
+	}
+
+	if (!canViewUsers) {
+		return <Navigate replace to="/dashboard/links" />;
+	}
+
+	return <Outlet />;
+}
+
 function PluginsManageRoute() {
 	const { canManagePlugins, isLoading } = useAdminAccess();
 
@@ -231,6 +246,8 @@ function AppRouter() {
 					/>
 					<Route element={<AdminOnlyRoute />}>
 						<Route path="activity" element={<ActivityPage />} />
+					</Route>
+					<Route element={<UsersRoute />}>
 						<Route path="users" element={<UsersPage />} />
 					</Route>
 					<Route
