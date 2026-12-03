@@ -32,7 +32,7 @@
 
 	.links-table-element {
 		@apply w-full table-fixed;
-		min-inline-size: 61rem;
+		min-inline-size: 64rem;
 	}
 
 	.links-table-col-select {
@@ -40,19 +40,19 @@
 	}
 	/* DashieLink: Link takes the spare width; the rest are fixed. */
 	.links-table-col-tags {
-		inline-size: 12rem;
+		inline-size: 11rem;
 	}
 	.links-table-col-creator {
 		inline-size: 11.5rem;
 	}
 	.links-table-col-health {
-		inline-size: 8.5rem;
+		inline-size: 10.5rem;
 	}
 	.links-table-col-performance {
 		inline-size: 6.5rem;
 	}
 	.links-table-col-actions {
-		inline-size: 8.5rem;
+		inline-size: 8rem;
 	}
 
 	.links-table-head {

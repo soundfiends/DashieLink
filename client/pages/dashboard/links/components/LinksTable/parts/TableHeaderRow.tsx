@@ -272,7 +272,7 @@ function TableHeaderRow({
 				aria-sort={sortBy === "health" ? appliedSort : undefined}
 			>
 				<SortableHeaderButton
-					label={__("Status")}
+					label={__("Health")}
 					targetSort="health"
 					activeSort={sortBy}
 					sortOrder={sortOrder}

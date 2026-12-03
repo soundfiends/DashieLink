@@ -274,20 +274,32 @@
 		@apply text-[11px] tabular-nums text-text-muted;
 	}
 
-	.links-row-status-stack {
-		@apply flex flex-col items-start gap-1;
-	}
-
 	.links-row-status {
-		@apply m-0 inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-alt px-2 py-0.5 text-xs font-medium;
+		@apply m-0 inline-flex h-5 w-fit shrink-0 items-center gap-1 rounded-full bg-surface-alt px-1.5 text-[10px] font-semibold;
 	}
 
 	.links-row-health {
-		@apply inline-flex items-center gap-1;
+		@apply flex items-start gap-1;
 	}
 
 	.links-row-health-info {
-		@apply m-0 inline-flex flex-row items-center gap-1.5 px-1 py-0 text-[11px] text-text-muted;
+		@apply m-0 min-w-0 flex-1 px-1 py-0.5;
+	}
+
+	.links-row-health-badge {
+		@apply whitespace-nowrap text-[13px] leading-5;
+	}
+
+	.links-row-health-dot {
+		@apply h-2 w-2;
+	}
+
+	.links-row-health-subline {
+		@apply mt-0 truncate text-[11px];
+	}
+
+	.links-row-health-check {
+		@apply mt-0.5 opacity-60 group-hover:opacity-100;
 	}
 
 	.links-row-actions {

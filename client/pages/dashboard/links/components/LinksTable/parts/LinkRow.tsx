@@ -142,7 +142,7 @@ function LinkRow({
 		} else if (healthStatus === "http_error" && health.responseCode) {
 			healthSubline = `${health.responseCode} · ${checkedRelativeTime}`;
 		} else {
-			healthSubline = checkedRelativeTime;
+			healthSubline = sprintf(__("Checked %s"), checkedRelativeTime);
 		}
 	}
 
@@ -245,6 +245,18 @@ function LinkRow({
 									<Copy size={13} />
 								)}
 							</button>
+							{isTrashed ||
+							isExpiredLink ||
+							"active" !== link.status ? (
+								<span
+									className={`links-row-status ${statusColorClass}`}
+								>
+									<span
+										className={`links-row-status-dot ${statusDotClass}`}
+									/>
+									{statusLabel}
+								</span>
+							) : null}
 							{link.hasPassword ? (
 								<span
 									className="links-row-flag links-row-flag-warning"
@@ -395,71 +407,62 @@ function LinkRow({
 				)}
 			</td>
 
-			{/* Status + destination health */}
-			<td className="links-row-cell">
-				<div className="links-row-status-stack">
-					<span className={`links-row-status ${statusColorClass}`}>
-						<span
-							className={`links-row-status-dot ${statusDotClass}`}
-						/>
-						{statusLabel}
-					</span>
-					<div className="links-row-health">
+			{/* Destination health (checked daily, and on create/edit) */}
+			<td className="links-row-cell links-row-cell-health">
+				<div className="links-row-health">
+					<button
+						type="button"
+						className="links-row-health-info"
+						onClick={() => onOpenHealthModal?.(link)}
+						title={__("View destination health details")}
+						aria-label={__("View destination health details")}
+					>
+						<span className="links-row-health-badge">
+							<span
+								className={`links-row-health-dot ${
+									healthStatus
+										? healthStatusDotClass
+										: "bg-stroke"
+								}`}
+							/>
+							<span
+								className={
+									healthStatus
+										? healthStatusColorClass
+										: "text-text-muted"
+								}
+							>
+								{healthStatus
+									? healthStatusLabel
+									: __("Not checked")}
+							</span>
+						</span>
+						<span className="links-row-health-subline">
+							{healthSubline || __("Checks run daily")}
+						</span>
+					</button>
+					{!isTrashed && onCheckHealth && (
 						<button
 							type="button"
-							className="links-row-health-info"
-							onClick={() => onOpenHealthModal?.(link)}
-							title={
-								healthSubline
-									? sprintf(
-											__("Destination: %1$s (%2$s)"),
-											healthStatus
-												? healthStatusLabel
-												: __("Not checked"),
-											healthSubline
-										)
-									: __("View destination health")
-							}
-							aria-label={__("View destination health details")}
+							onClick={(e) => {
+								e.stopPropagation();
+								onCheckHealth(link.id);
+							}}
+							disabled={isCheckingHealth || isAnyCheckingHealth}
+							className="links-row-health-check"
+							title={__("Check now")}
+							aria-label={__("Check link health now")}
 						>
-							{healthStatus ? (
-								<>
-									<span
-										className={`links-row-health-dot ${healthStatusDotClass}`}
-									/>
-									<span className={healthStatusColorClass}>
-										{healthStatusLabel}
-									</span>
-								</>
-							) : (
-								<span>{__("Not checked")}</span>
-							)}
+							<RefreshCw
+								size={12}
+								className={`shrink-0 ${
+									isCheckingHealth
+										? "animate-spin text-accent"
+										: ""
+								}`}
+							/>
 						</button>
-						{!isTrashed && onCheckHealth && (
-							<button
-								type="button"
-								onClick={(e) => {
-									e.stopPropagation();
-									onCheckHealth(link.id);
-								}}
-								disabled={
-									isCheckingHealth || isAnyCheckingHealth
-								}
-								className="links-row-health-check"
-								title={__("Check destination now")}
-								aria-label={__("Check link health now")}
-							>
-								<RefreshCw
-									size={11}
-									className={`shrink-0 ${
-										isCheckingHealth
-											? "animate-spin text-accent"
-											: ""
-									}`}
-								/>
-							</button>
-						)}
-					</div>
+					)}
 				</div>
 			</td>
 
