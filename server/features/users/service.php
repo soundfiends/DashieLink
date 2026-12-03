@@ -345,12 +345,110 @@ class Service {
 	 * @since 1.0.0
 	 */
 	public function get_all_users( Request $request ): array {
-		$this->auth_service->get_admin_user( $request );
+		$actor    = $this->require_user_capability( $request, array( 'create_users', 'edit_users' ) );
+		$is_admin = $this->roles->is_admin( $actor );
 
+		// DashieLink: tell the dashboard what this person may do with each row.
 		return array_map(
-			fn( array $row ): array => $this->format_user( $row ),
+			function ( array $row ) use ( $actor, $is_admin ): array {
+				$user              = $this->format_user( $row );
+				$user['canEdit']   = $this->can_edit_user( $actor, $row );
+				$user['canInvite'] = $this->can_invite_user( $actor, $row );
+				$user['canDelete'] = $is_admin;
+				return $user;
+			},
 			$this->users_api->list_users(),
 		);
+	}
+
+	/**
+	 * DashieLink: require an admin or a user with one of the given capabilities.
+	 *
+	 * @param Request            $request      Request.
+	 * @param array<int, string> $capabilities Any of these is enough.
+	 * @return array<string, mixed> Acting user.
+	 *
+	 * @throws ApiException 403 when not allowed.
+	 */
+	private function require_user_capability( Request $request, array $capabilities ): array {
+		// Administrators pass exactly as before.
+		try {
+			return $this->auth_service->get_admin_user( $request );
+		} catch ( ApiException $exception ) {
+			if ( 403 !== $exception->get_status() ) {
+				throw $exception;
+			}
+		}
+
+		$user = $this->auth_service->get_current_user( $request );
+
+		foreach ( $capabilities as $capability ) {
+			if ( $this->roles->has_capability( $user, $capability ) ) {
+				return $user;
+			}
+		}
+
+		throw new ApiException( __( 'You do not have permission to manage users.', 'peakurl' ), 403 );
+	}
+
+	/**
+	 * DashieLink: whether a non-admin outranks a target user.
+	 *
+	 * True when the target isn't the actor, isn't an administrator and can't
+	 * manage users themselves (so a Manager can't edit another Manager).
+	 *
+	 * @param array<string, mixed> $actor  Acting user.
+	 * @param array<string, mixed> $target Target user row.
+	 * @return bool
+	 */
+	private function outranks( array $actor, array $target ): bool {
+		if ( (string) ( $target['id'] ?? '' ) === (string) ( $actor['id'] ?? '' ) ) {
+			return false;
+		}
+
+		$role = (string) ( $target['role'] ?? '' );
+		if ( 'admin' === $role ) {
+			return false;
+		}
+
+		foreach ( array( 'manage_users', 'create_users', 'edit_users' ) as $capability ) {
+			if ( $this->roles->has_capability( array( 'role' => $role ), $capability ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * DashieLink: whether the actor may edit the target user.
+	 *
+	 * @param array<string, mixed> $actor  Acting user.
+	 * @param array<string, mixed> $target Target user row.
+	 * @return bool
+	 */
+	public function can_edit_user( array $actor, array $target ): bool {
+		if ( $this->roles->is_admin( $actor ) ) {
+			return true;
+		}
+
+		return $this->roles->has_capability( $actor, 'edit_users' ) && $this->outranks( $actor, $target );
+	}
+
+	/**
+	 * DashieLink: whether the actor may (re)send the target's invite.
+	 *
+	 * @param array<string, mixed> $actor  Acting user.
+	 * @param array<string, mixed> $target Target user row.
+	 * @return bool
+	 */
+	public function can_invite_user( array $actor, array $target ): bool {
+		if ( $this->roles->is_admin( $actor ) ) {
+			return true;
+		}
+
+		return ( $this->roles->has_capability( $actor, 'edit_users' ) || $this->roles->has_capability( $actor, 'create_users' ) )
+			&& $this->outranks( $actor, $target );
 	}
 
 	/**
@@ -367,7 +465,15 @@ class Service {
 	 * @since 1.0.0
 	 */
 	public function create_user( Request $request, array $payload ): array {
-		$current_user = $this->auth_service->get_admin_user( $request );
+		$current_user = $this->require_user_capability( $request, array( 'create_users' ) );
+
+		// DashieLink: only administrators choose roles; everyone else adds Editors.
+		if ( ! $this->roles->is_admin( $current_user ) ) {
+			if ( array_key_exists( 'role', $payload ) && 'editor' !== $payload['role'] && '' !== $payload['role'] && null !== $payload['role'] ) {
+				throw new ApiException( __( 'Only administrators can choose a role. New users start as Editors.', 'peakurl' ), 403 );
+			}
+			$payload['role'] = 'editor';
+		}
 
 		$email      = $this->validator->validate_email( (string) ( $payload['email'] ?? '' ) );
 		$username   = $this->validator->validate_user_login(
@@ -508,11 +614,15 @@ class Service {
 	 * @return array<string, mixed> Invite result.
 	 */
 	public function resend_invite( Request $request, string $username ): array {
-		$current_user = $this->auth_service->get_admin_user( $request );
+		$current_user = $this->require_user_capability( $request, array( 'create_users', 'edit_users' ) );
 		$user         = $this->users_api->get_user_by_username( $username );
 
 		if ( ! $user ) {
 			throw new ApiException( __( 'User not found.', 'peakurl' ), 404 );
+		}
+
+		if ( ! $this->can_invite_user( $current_user, $user ) ) {
+			throw new ApiException( __( 'You can only send invites to users who can\'t manage users themselves.', 'peakurl' ), 403 );
 		}
 
 		if ( empty( $user['invite_pending'] ) ) {
@@ -541,11 +651,25 @@ class Service {
 		string $username,
 		array $changes
 	): ?array {
-		$current_user = $this->auth_service->get_admin_user( $request );
+		$current_user = $this->require_user_capability( $request, array( 'edit_users' ) );
 		$user         = $this->users_api->get_user_by_username( $username );
 
 		if ( ! $user ) {
 			return null;
+		}
+
+		// DashieLink: non-admins edit only users below them, and never roles.
+		if ( ! $this->roles->is_admin( $current_user ) ) {
+			if ( ! $this->can_edit_user( $current_user, $user ) ) {
+				throw new ApiException( __( 'You can only edit users who can\'t manage users themselves.', 'peakurl' ), 403 );
+			}
+
+			if ( array_key_exists( 'role', $changes ) ) {
+				if ( (string) $changes['role'] !== (string) ( $user['role'] ?? '' ) ) {
+					throw new ApiException( __( 'Only administrators can change roles.', 'peakurl' ), 403 );
+				}
+				unset( $changes['role'] );
+			}
 		}
 
 		$user_id          = (string) $user['id'];

@@ -13,6 +13,8 @@ export interface ApiKeySummary {
  */
 export interface ApiUserCapabilities {
 	manage_users?: boolean | null;
+	create_users?: boolean | null;
+	edit_users?: boolean | null;
 	manage_site_settings?: boolean | null;
 	manage_mail_delivery?: boolean | null;
 	manage_location_data?: boolean | null;
@@ -38,6 +40,10 @@ export interface ApiUserCapabilities {
  */
 export interface UserCapabilities {
 	manageUsers: boolean;
+	/** DashieLink: add users (as Editors). */
+	createUsers: boolean;
+	/** DashieLink: edit users below you (no roles, no deletes). */
+	editUsers: boolean;
 	manageSiteSettings: boolean;
 	manageMailDelivery: boolean;
 	manageLocationData: boolean;
@@ -181,6 +187,10 @@ export interface UserSummary {
 	createdAt?: string | null;
 	/** DashieLink: true until the invited user chooses a password. */
 	invitePending?: boolean;
+	/** DashieLink: what the current user may do with this row (users list). */
+	canEdit?: boolean;
+	canInvite?: boolean;
+	canDelete?: boolean;
 }
 
 /**

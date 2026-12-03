@@ -16,6 +16,7 @@ function UsersPage() {
 		users,
 		currentUser,
 		canManageUsers,
+		canCreateUsers,
 		isAdmin,
 		isUsersLoading,
 		usersError,
@@ -63,7 +64,7 @@ function UsersPage() {
 			<UsersOverview
 				items={overviewItems}
 				isLoading={isUsersLoading}
-				onAddUserClick={openCreateDialog}
+				onAddUserClick={canCreateUsers ? openCreateDialog : undefined}
 				onManageRolesClick={isAdmin ? openRolesDrawer : undefined}
 			/>
 
@@ -72,7 +73,7 @@ function UsersPage() {
 				currentUser={currentUser}
 				onEditUser={openEditDialog}
 				onDeleteUser={openDeleteDialog}
-				onResendInvite={isAdmin ? handleResendInvite : undefined}
+				onResendInvite={handleResendInvite}
 				resendingUsername={resendingUsername}
 				isDeleting={isDeleting}
 				isLoading={isUsersLoading}

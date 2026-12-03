@@ -55,7 +55,8 @@ export interface UsersOverviewItem {
 export interface UsersOverviewProps {
 	items: UsersOverviewItem[];
 	isLoading: boolean;
-	onAddUserClick: () => void;
+	/** Omit to hide Add User (no permission). */
+	onAddUserClick?: () => void;
 	onManageRolesClick?: () => void;
 }
 

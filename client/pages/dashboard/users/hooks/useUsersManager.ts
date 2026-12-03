@@ -25,7 +25,11 @@ import type {
 
 export function useUsersManager() {
 	const notification = useNotification();
-	const { canManageUsers, user: authUser } = useAdminAccess();
+	const {
+		canViewUsers: canManageUsers,
+		canCreateUsers,
+		user: authUser,
+	} = useAdminAccess();
 	const { data: userData } = useGetUserProfileQuery(undefined);
 
 	const accountUser = userData?.data ?? authUser ?? null;
@@ -311,6 +315,7 @@ export function useUsersManager() {
 		users,
 		currentUser,
 		canManageUsers,
+		canCreateUsers,
 		isAdmin: currentUser?.role === "admin",
 		isUsersLoading,
 		usersError,

@@ -44,6 +44,8 @@ import type {
 export const DEFAULT_USER_CAPABILITIES: Readonly<UserCapabilities> =
 	Object.freeze({
 		manageUsers: false,
+		createUsers: false,
+		editUsers: false,
 		manageSiteSettings: false,
 		manageMailDelivery: false,
 		manageLocationData: false,
@@ -79,6 +81,8 @@ export function mapApiCapabilities(
 
 	return {
 		manageUsers: Boolean(apiCapabilities.manage_users),
+		createUsers: Boolean(apiCapabilities.create_users),
+		editUsers: Boolean(apiCapabilities.edit_users),
 		manageSiteSettings: Boolean(apiCapabilities.manage_site_settings),
 		manageMailDelivery: Boolean(apiCapabilities.manage_mail_delivery),
 		manageLocationData: Boolean(apiCapabilities.manage_location_data),
@@ -113,6 +117,12 @@ export function mapUserCapabilitiesToApi(
 
 	if (undefined !== capabilities.manageUsers) {
 		apiCapabilitiesPayload.manage_users = Boolean(capabilities.manageUsers);
+	}
+	if (undefined !== capabilities.createUsers) {
+		apiCapabilitiesPayload.create_users = Boolean(capabilities.createUsers);
+	}
+	if (undefined !== capabilities.editUsers) {
+		apiCapabilitiesPayload.edit_users = Boolean(capabilities.editUsers);
 	}
 	if (undefined !== capabilities.manageSiteSettings) {
 		apiCapabilitiesPayload.manage_site_settings = Boolean(

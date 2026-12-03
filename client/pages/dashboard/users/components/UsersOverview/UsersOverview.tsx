@@ -34,14 +34,16 @@ export function UsersOverview({
 								</span>
 							</Button>
 						) : null}
-						<Button
-							onClick={onAddUserClick}
-							disabled={isLoading}
-							className="users-page-hero-action-button"
-						>
-							<Plus size={16} />
-							<span>{__("Add User")}</span>
-						</Button>
+						{onAddUserClick ? (
+							<Button
+								onClick={onAddUserClick}
+								disabled={isLoading}
+								className="users-page-hero-action-button"
+							>
+								<Plus size={16} />
+								<span>{__("Add User")}</span>
+							</Button>
+						) : null}
 					</div>
 				}
 			/>

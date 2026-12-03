@@ -207,7 +207,7 @@ export const Sidebar = ({
 	const closeButton = useRef<HTMLButtonElement>(null);
 	const isRail = isDesktop && isCollapsed;
 	const { data: urlsRes } = useGetUrlsQuery(undefined);
-	const { canManageUsers, canManagePlugins, hasCapability, user } =
+	const { canViewUsers, canManagePlugins, hasCapability, user } =
 		useAdminAccess();
 	const totalLinks = urlsRes?.data?.meta?.totalItems ?? 0;
 
@@ -228,7 +228,7 @@ export const Sidebar = ({
 	const base = getDashboardBasePath(basePath);
 	const navigation = getNavigationGroups(
 		base,
-		canManageUsers,
+		canViewUsers,
 		canManagePlugins,
 		pluginPages
 	);
