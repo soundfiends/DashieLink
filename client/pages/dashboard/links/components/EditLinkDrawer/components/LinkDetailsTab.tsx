@@ -44,7 +44,7 @@ function LinkDetailsTab({
 	setStatus,
 	statusOptions,
 }: LinkDetailsTabProps) {
-	const { domains } = useShortDomains();
+	const { pickerDomains } = useShortDomains();
 
 	return (
 		<>
@@ -60,7 +60,7 @@ function LinkDetailsTab({
 					/>
 				</div>
 			</div>
-			{domains.length > 1 && (
+			{pickerDomains(domainId).length > 1 && (
 				<div>
 					<label className="links-modal-field-label">
 						{__("Short domain")}

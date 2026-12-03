@@ -44,3 +44,22 @@
 		@apply text-sm text-text-muted;
 	}
 }
+
+/* DashieLink: default domain for new links, and domains kept off new links. */
+@layer components {
+	.settings-domains-badge-muted {
+		@apply bg-surface-alt text-text-muted;
+	}
+
+	.settings-domains-badge-off {
+		@apply bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300;
+	}
+
+	.settings-domains-item-off .settings-domains-name bdi {
+		@apply text-text-muted;
+	}
+
+	.settings-domains-toggle {
+		@apply me-2 inline-flex items-center gap-2 text-xs font-medium text-text-muted;
+	}
+}

@@ -112,7 +112,7 @@ export default function LinkBuilderModal({
 	const isEdit = Boolean(link?.id);
 	const notification = useNotification();
 	const { canManageTags } = useAdminAccess();
-	const { domains, defaultDomainId } = useShortDomains();
+	const { domains, pickerDomains, defaultDomainId } = useShortDomains();
 	const { data: tagData } = useGetLinkTagsQuery();
 	const tagsRequired = Boolean(tagData?.requireTags);
 	const [createUrl, { isLoading: isCreating }] = useCreateUrlMutation();
@@ -291,6 +291,7 @@ export default function LinkBuilderModal({
 	const domain =
 		domains.find((d) => d.id === domainId) ??
 		linkDomainFallback ??
+		domains.find((d) => d.id === defaultDomainId) ??
 		domains[0];
 	const baseUrl = (domain?.baseUrl || window.location.origin).replace(
 		/\/+$/,
@@ -659,7 +660,8 @@ export default function LinkBuilderModal({
 											</button>
 										</div>
 										<div className="lb-shortlink">
-											{domains.length > 1 ? (
+											{pickerDomains(domainId).length >
+											1 ? (
 												<DomainSelect
 													value={domainId}
 													onChange={(next) => {

@@ -163,7 +163,7 @@ class Creator {
 			$domain_id = Registry::resolve_for_write( $user, $domain_input );
 		} else {
 			$found     = is_string( $domain_input ) ? Registry::find( $domain_input ) : null;
-			$domain_id = null !== $found ? (string) $found['id'] : Registry::default_id();
+			$domain_id = null !== $found && Registry::links_enabled( (string) $found['id'] ) ? (string) $found['id'] : Registry::link_default_id();
 		}
 
 		// DashieLink: resolve tags up front so a missing required tag fails fast.

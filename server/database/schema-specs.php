@@ -195,6 +195,17 @@ class SchemaSpecs {
 					'definition' => 'VARCHAR(191) DEFAULT NULL',
 				),
 			),
+			// DashieLink: default domain for new links, and domains kept off new links.
+			'domains'            => array(
+				array(
+					'name'       => 'is_link_default',
+					'definition' => 'TINYINT(1) NOT NULL DEFAULT 0',
+				),
+				array(
+					'name'       => 'links_enabled',
+					'definition' => 'TINYINT(1) NOT NULL DEFAULT 1',
+				),
+			),
 			'urls'               => array(
 				array(
 					'name'       => 'domain_id',

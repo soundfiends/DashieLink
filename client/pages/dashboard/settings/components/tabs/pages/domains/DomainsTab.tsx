@@ -5,12 +5,21 @@
  * visit to each bare domain goes, and remove unused domains.
  */
 import { useState, type FormEvent } from "react";
-import { Globe, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import {
+	Ban,
+	Globe,
+	LayoutDashboard,
+	Pencil,
+	Plus,
+	Star,
+	Trash2,
+} from "lucide-react";
 
 import { Button, ConfirmDialog, Input, useNotification } from "@/components";
 import { SectionTitle } from "@/pages/dashboard/settings/components/SectionTitle";
 import { __, _n, sprintf } from "@/i18n";
 import { getErrorMessage } from "@/shared/errors";
+import { cn } from "@/shared/formatting";
 import {
 	useCreateDomainMutation,
 	useDeleteDomainMutation,
@@ -18,6 +27,46 @@ import {
 	useUpdateDomainMutation,
 	type ShortDomain,
 } from "@/state/slices/api";
+
+/** DashieLink: on/off switch (same look as the Integrations switches). */
+function Switch({
+	checked,
+	onChange,
+	label,
+	disabled,
+}: {
+	checked: boolean;
+	onChange: (next: boolean) => void;
+	label: string;
+	disabled?: boolean;
+}) {
+	return (
+		<button
+			type="button"
+			role="switch"
+			aria-checked={checked}
+			aria-label={label}
+			title={label}
+			disabled={disabled}
+			onClick={() => onChange(!checked)}
+			className={cn(
+				"integrations-tab-switch-track",
+				checked
+					? "integrations-tab-switch-track-active"
+					: "integrations-tab-switch-track-inactive"
+			)}
+		>
+			<span
+				className={cn(
+					"integrations-tab-switch-thumb",
+					checked
+						? "integrations-tab-switch-thumb-active"
+						: "integrations-tab-switch-thumb-inactive"
+				)}
+			/>
+		</button>
+	);
+}
 
 interface EditState {
 	id: string;
@@ -41,6 +90,28 @@ export default function DomainsTab() {
 	);
 
 	const domains = data?.items ?? [];
+	const linkDefaultId = data?.linkDefaultId ?? data?.defaultDomainId ?? "";
+	const [busyId, setBusyId] = useState<string | null>(null);
+
+	/* DashieLink: default domain for new links / keep a domain off new links. */
+	const saveLinkSettings = async (
+		domain: ShortDomain,
+		changes: { isLinkDefault?: boolean; linksEnabled?: boolean },
+		success: string
+	) => {
+		setBusyId(domain.id);
+		try {
+			await updateDomain({ id: domain.id, ...changes }).unwrap();
+			notification.success(success);
+		} catch (error) {
+			notification.error(
+				__("Could not update domain"),
+				getErrorMessage(error, __("Please try again."))
+			);
+		} finally {
+			setBusyId(null);
+		}
+	};
 
 	const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -113,7 +184,7 @@ export default function DomainsTab() {
 					<SectionTitle>{__("Short domains")}</SectionTitle>
 					<p className="settings-group-description">
 						{__(
-							"Links can live on any of these domains. The same short code can be used once per domain. The default domain is your Site URL and is where the dashboard runs."
+							"Links can live on any of these domains, and the same short code can be used once per domain. New links start on the default domain. The platform domain is your Site URL, where the dashboard runs; switch any domain off to keep it out of new links."
 						)}
 					</p>
 				</div>
@@ -127,7 +198,11 @@ export default function DomainsTab() {
 						{domains.map((domain) => (
 							<li
 								key={domain.id}
-								className="settings-domains-item"
+								className={cn(
+									"settings-domains-item",
+									domain.linksEnabled === false &&
+										"settings-domains-item-off"
+								)}
 							>
 								{editing?.id === domain.id ? (
 									<form
@@ -191,10 +266,35 @@ export default function DomainsTab() {
 												<bdi dir="ltr">
 													{domain.hostname}
 												</bdi>
-												{domain.isDefault && (
+												{domain.id ===
+													linkDefaultId && (
 													<span className="settings-domains-badge">
 														<Star size={12} />
-														{__("Default")}
+														{__(
+															"Default for new links"
+														)}
+													</span>
+												)}
+												{domain.isDefault && (
+													<span
+														className="settings-domains-badge settings-domains-badge-muted"
+														title={__(
+															"Your Site URL. The dashboard runs here."
+														)}
+													>
+														<LayoutDashboard
+															size={12}
+														/>
+														{__("Platform")}
+													</span>
+												)}
+												{domain.linksEnabled ===
+													false && (
+													<span className="settings-domains-badge settings-domains-badge-off">
+														<Ban size={12} />
+														{__(
+															"Not used for new links"
+														)}
 													</span>
 												)}
 											</div>
@@ -223,6 +323,82 @@ export default function DomainsTab() {
 											</p>
 										</div>
 										<div className="settings-domains-actions">
+											<label className="settings-domains-toggle">
+												<span>{__("New links")}</span>
+												<Switch
+													checked={
+														domain.linksEnabled !==
+														false
+													}
+													label={sprintf(
+														/* translators: %s is a hostname */
+														__(
+															"Allow new links on %s"
+														),
+														domain.hostname
+													)}
+													disabled={
+														busyId === domain.id ||
+														(domain.id ===
+															linkDefaultId &&
+															domain.linksEnabled !==
+																false)
+													}
+													onChange={(next) =>
+														void saveLinkSettings(
+															domain,
+															{
+																linksEnabled:
+																	next,
+															},
+															next
+																? sprintf(
+																		/* translators: %s is a hostname */
+																		__(
+																			"%s can be used for new links"
+																		),
+																		domain.hostname
+																	)
+																: sprintf(
+																		/* translators: %s is a hostname */
+																		__(
+																			"%s won’t be offered for new links. Existing links keep working."
+																		),
+																		domain.hostname
+																	)
+														)
+													}
+												/>
+											</label>
+											{domain.id !== linkDefaultId &&
+												domain.linksEnabled !==
+													false && (
+													<Button
+														variant="ghost"
+														size="sm"
+														icon={Star}
+														loading={
+															busyId === domain.id
+														}
+														onClick={() =>
+															void saveLinkSettings(
+																domain,
+																{
+																	isLinkDefault: true,
+																},
+																sprintf(
+																	/* translators: %s is a hostname */
+																	__(
+																		"New links will start on %s"
+																	),
+																	domain.hostname
+																)
+															)
+														}
+													>
+														{__("Make default")}
+													</Button>
+												)}
 											<Button
 												variant="ghost"
 												size="sm"

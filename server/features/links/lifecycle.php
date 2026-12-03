@@ -422,7 +422,7 @@ class Lifecycle {
 		$target_domain_id   = $existing_domain_id;
 		$domain_input       = $payload['domain'] ?? $payload['domainId'] ?? null;
 		if ( is_string( $domain_input ) && '' !== trim( $domain_input ) ) {
-			$target_domain_id = Registry::resolve_for_write( $user, $domain_input );
+			$target_domain_id = Registry::resolve_for_write( $user, $domain_input, $existing_domain_id );
 		}
 		$domain_changed = $target_domain_id !== $existing_domain_id;
 
