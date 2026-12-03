@@ -151,6 +151,9 @@ export interface TableFooterProps {
 	/** DashieLink: selected tag filter ("" = all). */
 	tagFilter?: string;
 	setTagFilter?: (value: string) => void;
+	/** DashieLink: "Created by" filter ("" = everyone). */
+	creatorFilter?: string;
+	setCreatorFilter?: (value: string) => void;
 	totalLinks?: number;
 	totalClicks?: number;
 	sortBy?: LinksSortBy;

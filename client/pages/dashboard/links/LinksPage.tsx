@@ -107,6 +107,8 @@ function LinksPage() {
 		setTagFilter,
 		folderFilter,
 		setFolderFilter,
+		creatorFilter,
+		setCreatorFilter,
 		isTrashTab,
 		limit,
 		setLimit,
@@ -466,6 +468,8 @@ function LinksPage() {
 							setDomainFilter={setDomainFilter}
 							tagFilter={tagFilter}
 							setTagFilter={setTagFilter}
+							creatorFilter={creatorFilter}
+							setCreatorFilter={setCreatorFilter}
 							trashedCount={trashedLinksCount}
 							expiredCount={expiredLinksCount}
 							canViewAnalytics={canViewAnalytics}

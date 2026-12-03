@@ -99,6 +99,7 @@ function getUrlsRoute({
 	domain,
 	tag,
 	folder,
+	creator,
 	range,
 	from,
 	to,
@@ -113,6 +114,7 @@ function getUrlsRoute({
 		domain: domain || undefined,
 		tag: tag || undefined,
 		folder: folder || undefined,
+		creator: creator || undefined,
 	});
 
 	if (range === "custom") {

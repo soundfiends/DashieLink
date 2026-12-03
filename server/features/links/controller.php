@@ -119,6 +119,7 @@ class Controller extends BaseController {
 					'domain'    => '',
 					'tag'       => '',
 					'folder'    => '',
+					'creator'   => '',
 				),
 			),
 		);
@@ -148,6 +149,7 @@ class Controller extends BaseController {
 					'domain'    => '',
 					'tag'       => '',
 					'folder'    => '',
+					'creator'   => '',
 				),
 			),
 		);

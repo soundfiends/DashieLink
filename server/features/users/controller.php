@@ -101,11 +101,23 @@ class Controller extends BaseController {
 	}
 
 	/**
-	 * Return the currently authenticated user.
+	 * DashieLink: GET /team — names and avatars for "Created by".
 	 *
-	 * @param Request $request Incoming HTTP request (session-authenticated).
+	 * @param Request $request Incoming HTTP request.
+	 * @return array<string, mixed> JSON envelope with the team.
+	 */
+	public function team( Request $request ): array {
+		return $this->success_response(
+			$this->users_service->get_team( $request ),
+			__( 'Team loaded.', 'peakurl' ),
+		);
+	}
+
+	/**
+	 * Return the authenticated user's profile.
+	 *
+	 * @param Request $request Incoming HTTP request.
 	 * @return array<string, mixed> JSON envelope with the current user profile.
-	 * @since 1.0.0
 	 */
 	public function me( Request $request ): array {
 		return $this->success_response(

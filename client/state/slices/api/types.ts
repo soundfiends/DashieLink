@@ -332,6 +332,9 @@ interface GetUrlsQueryBaseArgs {
 	/** DashieLink: limit the list to a brand folder (ID, or "none"). */
 	folder?: string;
 
+	/** DashieLink: limit the list to links created by this user ID. */
+	creator?: string;
+
 	/** Page number to request. */
 	page?: number;
 

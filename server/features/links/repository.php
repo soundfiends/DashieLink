@@ -272,6 +272,20 @@ class Repository {
 			$params['domain_filter'] = null !== $filter_domain ? (string) $filter_domain['id'] : '__none__';
 		}
 
+		// DashieLink: optional creator filter (user ID or username).
+		$creator_filter = trim( (string) ( $query['creator'] ?? $query['createdBy'] ?? '' ) );
+		if ( '' !== $creator_filter && 'all' !== $creator_filter ) {
+			$creator_id = '';
+			foreach ( \PeakURL\Features\Users\Directory::all() as $person ) {
+				if ( $person['id'] === $creator_filter || strtolower( (string) $person['username'] ) === strtolower( $creator_filter ) ) {
+					$creator_id = (string) $person['id'];
+					break;
+				}
+			}
+			$conditions[]             = 'u.user_id = :creator_filter';
+			$params['creator_filter'] = '' !== $creator_id ? $creator_id : '0';
+		}
+
 		// DashieLink: optional brand folder filter ("none" = not in a folder).
 		$folder_filter = trim( (string) ( $query['folder'] ?? $query['folderId'] ?? '' ) );
 		if ( '' !== $folder_filter && 'all' !== $folder_filter ) {

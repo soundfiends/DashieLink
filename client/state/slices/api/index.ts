@@ -143,6 +143,9 @@ export type {
 	SaveDomainPayload,
 } from "./domains";
 
+// DashieLink: team directory.
+export { teamApi, useGetTeamQuery } from "./team";
+
 // DashieLink: link tags.
 export { linkTagsApi } from "./linkTags";
 export {

@@ -374,6 +374,7 @@ class LinkExportHookTest extends TestCase {
 					'domain'    => '',
 					'tag'       => '',
 					'folder'    => '',
+					'creator'   => '',
 				)
 			)
 			->willReturn( $export_data );

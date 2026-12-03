@@ -979,6 +979,8 @@ class Service {
 		return array(
 			'id'             => (string) ( $row['id'] ?? '' ),
 			'userId'         => (string) ( $row['user_id'] ?? $row['userId'] ?? '' ),
+			// DashieLink: who created the link (name + avatar, no email).
+			'createdBy'      => \PeakURL\Features\Users\Directory::person( (string) ( $row['user_id'] ?? $row['userId'] ?? '' ) ),
 			'shortCode'      => (string) ( $row['short_code'] ?? $row['shortCode'] ?? '' ),
 			'alias'          => (string) ( $row['alias'] ?? '' ),
 			'shortUrl'       => $short_url,

@@ -139,7 +139,7 @@ function TableHeaderRow({
 						aria-label={__("Deselect all links")}
 					/>
 				</th>
-				<th colSpan={7} className="links-table-header-cell-actions">
+				<th colSpan={6} className="links-table-header-cell-actions">
 					<div className="links-table-header-actions-group">
 						<span className="links-table-selection-count">
 							{sprintf(__("%s selected"), String(selectedCount))}
@@ -230,26 +230,18 @@ function TableHeaderRow({
 				)}
 			</th>
 			<th className="links-table-header-cell">{__("Link")}</th>
+			<th className="links-table-header-cell">{__("Tags")}</th>
 			<th
 				className="links-table-header-cell"
-				aria-sort={sortBy === "title" ? appliedSort : undefined}
+				aria-sort={
+					sortBy === "createdAt" || sortBy === "updatedAt"
+						? appliedSort
+						: undefined
+				}
 			>
 				<SortableHeaderButton
-					label={__("Title")}
-					targetSort="title"
-					activeSort={sortBy}
-					sortOrder={sortOrder}
-					onSort={onSortChange}
-				/>
-			</th>
-			<th className="links-table-header-cell">{__("Destination")}</th>
-			<th
-				className="links-table-header-cell links-table-header-cell-health"
-				aria-sort={sortBy === "health" ? appliedSort : undefined}
-			>
-				<SortableHeaderButton
-					label={__("Health")}
-					targetSort="health"
+					label={__("Created by")}
+					targetSort="createdAt"
 					activeSort={sortBy}
 					sortOrder={sortOrder}
 					onSort={onSortChange}
@@ -261,7 +253,7 @@ function TableHeaderRow({
 			>
 				{canViewAnalytics && isAdmin ? (
 					<SortableHeaderButton
-						label={__("Performance")}
+						label={__("Clicks")}
 						targetSort="clicks"
 						activeSort={sortBy}
 						sortOrder={sortOrder}
@@ -271,28 +263,20 @@ function TableHeaderRow({
 					/>
 				) : (
 					<span className="w-full text-center block">
-						{__("Performance")}
+						{__("Clicks")}
 					</span>
 				)}
 			</th>
 			<th
-				className="links-table-header-cell links-table-header-cell-created"
-				aria-sort={
-					sortBy === "createdAt" || sortBy === "updatedAt"
-						? appliedSort
-						: undefined
-				}
+				className="links-table-header-cell links-table-header-cell-health"
+				aria-sort={sortBy === "health" ? appliedSort : undefined}
 			>
 				<SortableHeaderButton
-					label={
-						"updatedAt" === sortBy ? __("Modified") : __("Created")
-					}
-					targetSort="createdAt"
+					label={__("Status")}
+					targetSort="health"
 					activeSort={sortBy}
 					sortOrder={sortOrder}
 					onSort={onSortChange}
-					align="center"
-					className="w-full"
 				/>
 			</th>
 			<th className="links-table-header-cell links-table-header-cell-actions">

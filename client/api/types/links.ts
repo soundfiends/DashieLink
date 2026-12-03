@@ -73,6 +73,16 @@ export interface LinkTag {
 	brandName?: string | null;
 }
 
+/** DashieLink: the person who created a link (no email). */
+export interface LinkCreator {
+	id: string;
+	name: string;
+	username?: string;
+	firstName?: string;
+	lastName?: string;
+	avatarUrl?: string | null;
+}
+
 /** DashieLink: a brand, shown as a link folder. */
 export interface LinkBrand {
 	id: string;
@@ -90,6 +100,8 @@ export interface LinkRecord {
 	tags?: LinkTag[] | null;
 	/** DashieLink: brand folder ID (null = not in a folder). */
 	folderId?: string | null;
+	/** DashieLink: creator's name and avatar (null if their account was removed). */
+	createdBy?: LinkCreator | null;
 	/** DashieLink: region targeting rules. */
 	geoRules?: GeoRule[] | null;
 	userId?: string | null;
