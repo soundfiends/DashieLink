@@ -1,0 +1,248 @@
+@layer components {
+	.settings-health {
+		@apply flex flex-col;
+	}
+
+	/* Overview */
+	.health-meter {
+		@apply mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-surface-alt;
+	}
+
+	.health-meter > span {
+		@apply h-full transition-[width] duration-700 ease-out;
+	}
+
+	.health-meter-healthy {
+		@apply bg-success;
+	}
+
+	.health-meter-slow {
+		@apply bg-warning;
+	}
+
+	.health-meter-problems {
+		@apply bg-error;
+	}
+
+	.health-stats {
+		@apply mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4;
+	}
+
+	.health-stat {
+		@apply rounded-xl border border-stroke bg-surface px-4 py-3;
+	}
+
+	.health-stat dt {
+		@apply flex items-center gap-1.5 text-xs font-medium text-text-muted;
+	}
+
+	.health-stat dd {
+		@apply mt-1 text-2xl font-semibold tabular-nums text-heading;
+	}
+
+	.health-stat-healthy dt svg {
+		@apply text-success;
+	}
+
+	.health-stat-problems dt svg {
+		@apply text-error;
+	}
+
+	.health-stat-slow dt svg {
+		@apply text-warning;
+	}
+
+	.health-stat-problems dd {
+		@apply text-error;
+	}
+
+	/* Bulk run */
+	.health-run {
+		@apply mt-4 flex flex-col gap-3 sm:flex-row sm:items-end;
+	}
+
+	.health-run > :first-child {
+		@apply sm:max-w-sm sm:flex-1;
+	}
+
+	.health-progress {
+		@apply mt-4 rounded-xl border border-stroke bg-surface-alt/40 px-4 py-3;
+	}
+
+	.health-progress-row {
+		@apply mb-2 flex items-center justify-between gap-3 text-sm;
+	}
+
+	.health-progress-label {
+		@apply font-medium text-heading;
+	}
+
+	.health-progress-when {
+		@apply text-xs text-text-muted;
+	}
+
+	.health-progress-track {
+		@apply h-2 w-full overflow-hidden rounded-full bg-surface-alt;
+	}
+
+	.health-progress-bar {
+		@apply block h-full rounded-full bg-accent transition-[width] duration-500 ease-out;
+	}
+
+	.health-progress-bar.is-running {
+		background-image: linear-gradient(
+			90deg,
+			transparent 0%,
+			rgb(255 255 255 / 0.35) 50%,
+			transparent 100%
+		);
+		background-size: 200% 100%;
+		animation: health-shimmer 1.4s linear infinite;
+		@apply bg-accent;
+	}
+
+	/* Needs attention */
+	.health-filter {
+		@apply mt-4 inline-flex w-fit gap-1 rounded-xl border border-stroke bg-surface p-1;
+	}
+
+	.health-filter-option {
+		@apply inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-text-muted transition-colors hover:text-heading;
+	}
+
+	.health-filter-option.is-active {
+		@apply bg-surface-alt text-heading ring-1 ring-stroke;
+	}
+
+	.health-filter-count {
+		@apply rounded-full px-1.5 text-[11px] font-semibold tabular-nums;
+	}
+
+	.health-filter-count.is-problems {
+		@apply bg-error/10 text-error;
+	}
+
+	.health-filter-count.is-slow {
+		@apply bg-warning/10 text-warning;
+	}
+
+	.health-empty {
+		@apply mt-4 flex items-center gap-3 rounded-xl border border-dashed border-stroke px-4 py-5 text-sm text-text-muted;
+	}
+
+	.health-empty svg {
+		@apply shrink-0 text-success;
+	}
+
+	.health-list {
+		@apply mt-4 divide-y divide-stroke overflow-hidden rounded-xl border border-stroke;
+	}
+
+	.health-item {
+		@apply flex items-center gap-4 bg-surface px-4 py-3;
+	}
+
+	.health-item-status {
+		@apply inline-flex w-32 shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold;
+	}
+
+	.health-item-status.is-problem {
+		@apply bg-error/10 text-error;
+	}
+
+	.health-item-status.is-slow {
+		@apply bg-warning/10 text-warning;
+	}
+
+	.health-item-dot {
+		@apply h-1.5 w-1.5 shrink-0 rounded-full;
+	}
+
+	.health-item-copy {
+		@apply flex min-w-0 flex-1 flex-col;
+	}
+
+	.health-item-short {
+		@apply truncate text-sm font-semibold text-heading;
+	}
+
+	.health-item-destination {
+		@apply inline-flex min-w-0 items-center gap-1 truncate text-[13px] text-text-muted hover:text-accent;
+	}
+
+	.health-item-meta {
+		@apply mt-0.5 truncate text-xs text-text-muted;
+	}
+
+	/* Automatic checks */
+	.health-schedule {
+		@apply mt-4 grid grid-cols-1 gap-3 sm:max-w-xl sm:grid-cols-2;
+	}
+
+	.health-schedule.is-off {
+		@apply opacity-60;
+	}
+
+	.health-schedule-status {
+		@apply mt-3 flex items-center gap-1.5 text-sm text-heading;
+	}
+
+	.health-schedule-status svg {
+		@apply text-text-muted;
+	}
+
+	/* Alerts */
+	.health-alert-row {
+		@apply mt-4 flex items-center justify-between gap-6 rounded-xl border border-stroke bg-surface px-4 py-3;
+	}
+
+	.health-alert-title {
+		@apply text-sm font-medium text-heading;
+	}
+
+	.health-alert-copy {
+		@apply mt-0.5 text-xs text-text-muted;
+	}
+
+	.health-recipients {
+		@apply mt-3 flex flex-col gap-3 sm:flex-row sm:items-start;
+	}
+
+	.health-recipients > :first-child {
+		@apply sm:flex-1;
+	}
+
+	.health-recipients > button {
+		@apply sm:mt-6;
+	}
+
+	/* Links page banner */
+	.health-banner {
+		@apply flex flex-wrap items-center gap-3 rounded-xl border border-error/25 bg-error/5 px-4 py-3 text-sm text-heading;
+	}
+
+	.health-banner > svg {
+		@apply shrink-0 text-error;
+	}
+
+	.health-banner-text {
+		@apply min-w-0 flex-1;
+	}
+
+	.health-banner-link {
+		@apply inline-flex items-center gap-1 font-semibold text-error hover:underline;
+	}
+
+	.health-banner-dismiss {
+		@apply text-xs text-text-muted hover:text-heading;
+	}
+}
+
+@keyframes health-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+	to {
+		background-position: -200% 0;
+	}
+}

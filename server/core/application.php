@@ -123,6 +123,13 @@ class Application {
 	private ?\PeakURL\Features\Insights\Controller $insights_controller = null;
 
 	/**
+	 * DashieLink link health centre controller.
+	 *
+	 * @var \PeakURL\Features\HealthCenter\Controller|null
+	 */
+	private ?\PeakURL\Features\HealthCenter\Controller $health_center_controller = null;
+
+	/**
 	 * DashieLink link builder helpers controller.
 	 *
 	 * @var TargetingController|null
@@ -318,6 +325,25 @@ class Application {
 		);
 		$links_service->set_scheduler( $scheduler );
 		$this->scheduler   = $scheduler;
+
+		// DashieLink: Settings → Link Health.
+		$this->health_center_controller = new \PeakURL\Features\HealthCenter\Controller(
+			new \PeakURL\Features\HealthCenter\Service(
+				$db,
+				$settings_api,
+				new \PeakURL\Features\Links\Jobs\LinkHealthCheckJob(
+					$db,
+					$health_checker,
+					\PeakURL\Features\Links\Jobs\LinkHealthCheckJob::DEFAULT_BATCH_SIZE,
+					$webhooks_service
+				),
+				$scheduler,
+				new \PeakURL\Features\HealthCenter\Alerts( $db, $settings_api )
+			),
+			static function ( $request ) use ( $auth_service ): void {
+				$auth_service->get_admin_user( $request );
+			}
+		);
 		$background_runner = new BackgroundRunner(
 			$scheduler,
 			$webhooks_service,
@@ -720,6 +746,13 @@ class Application {
 					array( 'delete', '/tags/{id}', array( $tags, 'delete' ) ),
 					array( 'post', '/brands', array( $tags, 'create_brand' ) ),
 					array( 'get', '/insights', array( $this->insights_controller, 'index' ) ),
+					array( 'get', '/health/overview', array( $this->health_center_controller, 'overview' ) ),
+					array( 'get', '/health/summary', array( $this->health_center_controller, 'summary' ) ),
+					array( 'put', '/health/schedule', array( $this->health_center_controller, 'schedule' ) ),
+					array( 'put', '/health/alerts', array( $this->health_center_controller, 'alerts' ) ),
+					array( 'post', '/health/run', array( $this->health_center_controller, 'start' ) ),
+					array( 'post', '/health/run/next', array( $this->health_center_controller, 'next' ) ),
+					array( 'delete', '/health/run', array( $this->health_center_controller, 'cancel' ) ),
 					array( array( 'post', 'put' ), '/brands/{id}', array( $tags, 'update_brand' ) ),
 					array( 'delete', '/brands/{id}', array( $tags, 'delete_brand' ) ),
 				)

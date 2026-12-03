@@ -18,6 +18,9 @@ function getSettingsDescriptions() {
 		domains: __(
 			"Add the short domains your links can use and choose where each bare domain redirects."
 		),
+		health: __(
+			"Check every link's destination in bulk, see which links need attention, and set up automatic checks and alerts."
+		),
 		tags: __(
 			"Manage brands (link folders) and the shared list of link tags, and whether every link needs a tag."
 		),

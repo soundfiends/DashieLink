@@ -44,6 +44,30 @@ and marked with `DashieLink:` comments, which you can find with
    - Run **SSL/TLS Status → Run AutoSSL**.
    - In DashieLink go to **Settings → Domains → Add domain**.
 
+## Link Health
+
+**Settings → Link Health** (administrators):
+
+- Overview of every active link: healthy, needs attention (broken), slow,
+  not checked yet.
+- **Check links now**: all links, links created in the last
+  24h/7d/30d/90d, links not checked in 7 days, or only problem links. It runs
+  in short batches from the page with a progress bar (works on any host),
+  and can be stopped or resumed.
+- **Needs attention**: broken and slow links with the reason, when they were
+  checked and who created them, plus Recheck / Recheck all.
+- **Automatic checks**: on/off, every 1h/6h/12h/day/week, and a time of day
+  for daily/weekly (site timezone). This is the scheduler's
+  `peakurl_link_health_check` job. For exact timing on cPanel, add a cron job
+  running `bin/cron.php` every 5 minutes.
+- **Alerts**: a banner on the Links page, and optional email (to listed
+  addresses, or every administrator) when links newly break. Each problem is
+  reported once until the link recovers. The `dashielink_link_health_alerts`
+  job checks every 15 minutes, and after each bulk run.
+- API: `GET /health/overview`, `GET /health/summary`, `PUT /health/schedule`,
+  `PUT /health/alerts`, `POST /health/run`, `POST /health/run/next`,
+  `DELETE /health/run`.
+
 ## Insights
 
 **Management → Insights** shows how links are performing: clicks, visitors

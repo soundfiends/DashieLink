@@ -148,6 +148,81 @@ class Notifications {
 	}
 
 	/**
+	 * DashieLink: email a digest of links that newly stopped working.
+	 *
+	 * @param array<int, string>               $recipients   Email addresses.
+	 * @param array<int, array<string, string>> $links        short/destination/problem.
+	 * @param string                           $settings_url Link to Settings → Link Health.
+	 * @return bool True when at least one email was sent.
+	 */
+	public function send_health_alert( array $recipients, array $links, string $settings_url ): bool {
+		if ( empty( $recipients ) || empty( $links ) ) {
+			return false;
+		}
+
+		$site_name = \get_site_name();
+		$count     = count( $links );
+		$label     = sprintf(
+			/* translators: %d: number of links. */
+			_n( '%d short link', '%d short links', $count, 'peakurl' ),
+			$count,
+		);
+		$subject   = sprintf(
+			/* translators: 1: number of links, 2: site name. */
+			_n( '%1$d short link needs attention on %2$s', '%1$d short links need attention on %2$s', $count, 'peakurl' ),
+			$count,
+			$site_name,
+		);
+
+		$text_lines = array();
+		$html_rows  = array();
+		foreach ( $links as $link ) {
+			$text_lines[] = sprintf( '- %s → %s (%s)', $link['short'], $link['destination'], $link['problem'] );
+			$html_rows[]  = sprintf(
+				'<li style="margin:0 0 8px"><strong>%s</strong> <span style="color:#b91c1c">%s</span><br><span style="color:#6b7280;font-size:13px">→ %s</span></li>',
+				htmlspecialchars( $link['short'], ENT_QUOTES, 'UTF-8' ),
+				htmlspecialchars( $link['problem'], ENT_QUOTES, 'UTF-8' ),
+				htmlspecialchars( $link['destination'], ENT_QUOTES, 'UTF-8' ),
+			);
+		}
+
+		$bodies = $this->format_email_bodies(
+			'health-alert',
+			array(
+				'count'        => $label,
+				'site_name'    => $site_name,
+				'settings_url' => $settings_url,
+				'links'        => implode( "\n", $text_lines ),
+			),
+		);
+		$html   = str_replace(
+			'<!--DASHIELINK_HEALTH_LINKS-->',
+			'<ul style="padding-left:18px">' . implode( '', $html_rows ) . '</ul>',
+			$bodies['html'],
+		);
+
+		$sent = false;
+		foreach ( $recipients as $recipient ) {
+			try {
+				\PeakURL_Mail(
+					$recipient,
+					$subject,
+					$html,
+					array(
+						'text_body' => $bodies['text'],
+						'html'      => true,
+					),
+				);
+				$sent = true;
+			} catch ( \Throwable $e ) {
+				unset( $e );
+			}
+		}
+
+		return $sent;
+	}
+
+	/**
 	 * Send a password-changed security notification.
 	 *
 	 * @param array<string, mixed> $user User database row.

@@ -1,0 +1,12 @@
+Hello,
+
+{{count}} on {{site_name}} stopped working since the last check:
+
+{{links}}
+
+Review them in Settings → Link Health: {{settings_url}}
+
+You're receiving this because link health email alerts are turned on in {{site_name}}. You can change who gets them, or turn them off, in Settings → Link Health.
+
+Thanks,
+The DASHIE Link team

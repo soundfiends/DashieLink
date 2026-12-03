@@ -11,6 +11,7 @@ export function useSettingsAccess() {
 			general: true,
 			domains: access.isAdmin,
 			tags: access.canManageTags,
+			health: access.isAdmin,
 			security: true,
 			api: access.canManageApiKeys,
 			integrations: access.canManageIntegrations,

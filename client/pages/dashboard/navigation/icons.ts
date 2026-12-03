@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import {
+	HeartPulse,
 	ChartNoAxesCombined,
 	Activity,
 	CalendarClock,
@@ -39,6 +40,7 @@ export const dashboardPageIcons = {
 	"settings-general": Settings,
 	"settings-domains": Globe,
 	"settings-tags": Tags,
+	"settings-health": HeartPulse,
 	"settings-security": Shield,
 	"settings-api": Key,
 	"settings-integrations": Plug,
