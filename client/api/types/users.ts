@@ -179,6 +179,18 @@ export interface UserSummary {
 	role?: UserRole | null;
 	roleName?: string | null;
 	createdAt?: string | null;
+	/** DashieLink: true until the invited user chooses a password. */
+	invitePending?: boolean;
+}
+
+/**
+ * DashieLink: result of sending (or re-sending) an email invitation.
+ */
+export interface UserInviteResult {
+	sent: boolean;
+	url: string;
+	error?: string | null;
+	expiresAt?: string | null;
 }
 
 /**
@@ -192,4 +204,6 @@ export interface UserDialogPayload {
 	email: string;
 	role: UserRole;
 	password?: string;
+	/** DashieLink: email an invite so the user picks their own password. */
+	sendInvite?: boolean;
 }

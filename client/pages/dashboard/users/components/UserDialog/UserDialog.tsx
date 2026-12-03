@@ -6,7 +6,7 @@ import {
 	DialogPanel,
 	DialogTitle,
 } from "@headlessui/react";
-import { UserRound, UserRoundPlus, X } from "lucide-react";
+import { KeyRound, Mail, UserRound, UserRoundPlus, X } from "lucide-react";
 
 import { Button, Input, SelectField, type SelectOption } from "@/components";
 import { __ } from "@/i18n";
@@ -101,7 +101,11 @@ export function UserDialog({
 			role: form.role as UserRole,
 		};
 
-		if ("create" === mode || "" !== form.password.trim()) {
+		const isInvite = "create" === mode && "invite" === form.accessMode;
+
+		if (isInvite) {
+			payload.sendInvite = true;
+		} else if ("create" === mode || "" !== form.password.trim()) {
 			if (form.password.length < 8) {
 				setFormError(__("Use at least 8 characters."));
 				return;
@@ -136,6 +140,10 @@ export function UserDialog({
 		}
 	};
 
+	const isInviteMode = "create" === mode && "invite" === form.accessMode;
+	const setAccessMode = (accessMode: UserDialogFormState["accessMode"]) =>
+		setForm((previous) => ({ ...previous, accessMode }));
+
 	const isEditingSelf =
 		"edit" === mode && initialUser?.id === currentUser?.id;
 
@@ -168,7 +176,7 @@ export function UserDialog({
 								<p className="users-page-dialog-summary">
 									{"create" === mode
 										? __(
-												"Create a new account with admin or editor access."
+												"Invite someone by email or create their account directly."
 											)
 										: __(
 												"Update the account details and role for this user."
@@ -238,51 +246,108 @@ export function UserDialog({
 								required
 							/>
 						</div>
-						<div className="users-page-dialog-grid">
-							<Input
-								label={
-									"create" === mode
-										? __("Password")
-										: __("New Password")
-								}
-								type="password"
-								value={form.password}
-								onChange={handleChange("password")}
-								required={"create" === mode}
-								autoComplete="new-password"
-								helperText={
-									"create" === mode
-										? __("Use at least 8 characters.")
-										: __(
-												"Leave blank to keep the current password."
-											)
-								}
-							/>
-							<Input
-								label={
-									"create" === mode
-										? __("Confirm Password")
-										: __("Confirm New Password")
-								}
-								type="password"
-								value={form.confirmPassword}
-								onChange={handleChange("confirmPassword")}
-								required={
-									"create" === mode ||
-									"" !== form.password.trim()
-								}
-								autoComplete="new-password"
-								helperText={
-									"create" === mode
-										? __(
-												"Re-enter the password to confirm it."
-											)
-										: __(
-												"Re-enter the new password to confirm it."
-											)
-								}
-							/>
-						</div>
+						{"create" === mode && (
+							<div
+								className="users-page-access-choice"
+								role="radiogroup"
+								aria-label={__("How should this user sign in?")}
+							>
+								<button
+									type="button"
+									role="radio"
+									aria-checked={isInviteMode}
+									onClick={() => setAccessMode("invite")}
+									className={`users-page-access-option${
+										isInviteMode ? " is-active" : ""
+									}`}
+								>
+									<Mail size={16} aria-hidden="true" />
+									<span>
+										<strong>{__("Email an invite")}</strong>
+										<small>
+											{__(
+												"Recommended. They choose their own password."
+											)}
+										</small>
+									</span>
+								</button>
+								<button
+									type="button"
+									role="radio"
+									aria-checked={!isInviteMode}
+									onClick={() => setAccessMode("password")}
+									className={`users-page-access-option${
+										!isInviteMode ? " is-active" : ""
+									}`}
+								>
+									<KeyRound size={16} aria-hidden="true" />
+									<span>
+										<strong>
+											{__("Set a password now")}
+										</strong>
+										<small>
+											{__(
+												"You share the password with them yourself."
+											)}
+										</small>
+									</span>
+								</button>
+							</div>
+						)}
+
+						{isInviteMode ? (
+							<p className="users-page-invite-note">
+								{__(
+									"We'll email an invitation link to the address above. The link expires in 7 days, and you can resend it from the users list."
+								)}
+							</p>
+						) : (
+							<div className="users-page-dialog-grid">
+								<Input
+									label={
+										"create" === mode
+											? __("Password")
+											: __("New Password")
+									}
+									type="password"
+									value={form.password}
+									onChange={handleChange("password")}
+									required={"create" === mode}
+									autoComplete="new-password"
+									helperText={
+										"create" === mode
+											? __("Use at least 8 characters.")
+											: __(
+													"Leave blank to keep the current password."
+												)
+									}
+								/>
+								<Input
+									label={
+										"create" === mode
+											? __("Confirm Password")
+											: __("Confirm New Password")
+									}
+									type="password"
+									value={form.confirmPassword}
+									onChange={handleChange("confirmPassword")}
+									required={
+										"create" === mode ||
+										"" !== form.password.trim()
+									}
+									autoComplete="new-password"
+									helperText={
+										"create" === mode
+											? __(
+													"Re-enter the password to confirm it."
+												)
+											: __(
+													"Re-enter the new password to confirm it."
+												)
+									}
+								/>
+							</div>
+						)}
 
 						<div className="users-page-dialog-row">
 							<SelectField
@@ -343,7 +408,9 @@ export function UserDialog({
 								loading={isSubmitting || isSavingDomains}
 							>
 								{"create" === mode
-									? __("Create User")
+									? isInviteMode
+										? __("Send Invite")
+										: __("Create User")
 									: __("Save Changes")}
 							</Button>
 						</div>

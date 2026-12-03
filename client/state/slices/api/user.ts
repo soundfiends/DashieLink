@@ -21,6 +21,7 @@ import type {
 	TwoFactorSetupResponse,
 	UpdateUserPayload,
 	UserDialogPayload,
+	UserInviteResult,
 	UserSummary,
 	VerifyTwoFactorPayload,
 } from "./types";
@@ -249,6 +250,16 @@ export const userApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: USER_LIST_TAGS,
 		}),
+		resendUserInvite: build.mutation<
+			ApiDataResponse<UserInviteResult>,
+			string
+		>({
+			query: (username) => ({
+				url: `${API_ROUTES.users.byUsername(username)}/invite`,
+				method: "POST",
+			}),
+			invalidatesTags: USER_LIST_TAGS,
+		}),
 		deleteUser: build.mutation<void, string>({
 			query: (username) => ({
 				url: API_ROUTES.users.byUsername(username),
@@ -360,6 +371,7 @@ export const {
 	useCreateUserMutation,
 	useUpdateUserMutation,
 	useDeleteUserMutation,
+	useResendUserInviteMutation,
 	useGenerateApiKeyMutation,
 	useDeleteApiKeyMutation,
 	useGetSecuritySettingsQuery,

@@ -373,9 +373,11 @@ class Service {
 		$username   = $this->validator->validate_user_login(
 			(string) ( $payload['username'] ?? '' )
 		);
-		$password   = $this->validator->validate_password(
-			(string) ( $payload['password'] ?? '' )
-		);
+		// DashieLink: invite by email instead of setting a password.
+		$send_invite = in_array( $payload['sendInvite'] ?? false, array( true, 1, '1', 'true', 'yes', 'on' ), true );
+		$password    = $send_invite
+			? bin2hex( random_bytes( 32 ) )
+			: $this->validator->validate_password( (string) ( $payload['password'] ?? '' ) );
 		$first_name = trim( (string) ( $payload['firstName'] ?? '' ) );
 		$last_name  = trim( (string) ( $payload['lastName'] ?? '' ) );
 		if ( array_key_exists( 'role', $payload ) ) {
@@ -460,7 +462,21 @@ class Service {
 			);
 			$user_id = (string) $this->db->insert_id();
 		}
-		$user = $this->users_api->get_user( $user_id );
+		if ( $send_invite ) {
+			// Invited users verify their email when they accept.
+			$this->db->query(
+				'UPDATE users SET is_email_verified = 0, email_verified_at = NULL, invite_pending = 1 WHERE id = :id',
+				array( 'id' => $user_id ),
+			);
+		}
+
+		$user   = $this->users_api->get_user( $user_id );
+		$invite = null;
+
+		if ( $user && $send_invite ) {
+			$invite = $this->auth_service->send_invite( $user, $current_user );
+			$user   = $this->users_api->get_user( $user_id );
+		}
 
 		if ( $user ) {
 			$this->analytics_service->record_activity(
@@ -476,7 +492,34 @@ class Service {
 			$this->webhooks_service->dispatch_user_event( 'user.created', $user );
 		}
 
-		return $this->format_user( $user );
+		$formatted = $this->format_user( $user );
+		if ( null !== $invite ) {
+			$formatted['invite'] = $invite;
+		}
+
+		return $formatted;
+	}
+
+	/**
+	 * DashieLink: resend (or send) an invitation to a user who hasn't set a password yet.
+	 *
+	 * @param Request $request  Request (admin only).
+	 * @param string  $username Username.
+	 * @return array<string, mixed> Invite result.
+	 */
+	public function resend_invite( Request $request, string $username ): array {
+		$current_user = $this->auth_service->get_admin_user( $request );
+		$user         = $this->users_api->get_user_by_username( $username );
+
+		if ( ! $user ) {
+			throw new ApiException( __( 'User not found.', 'peakurl' ), 404 );
+		}
+
+		if ( empty( $user['invite_pending'] ) ) {
+			throw new ApiException( __( 'This user has already accepted their invitation.', 'peakurl' ), 422 );
+		}
+
+		return $this->auth_service->send_invite( $user, $current_user );
 	}
 
 	/**

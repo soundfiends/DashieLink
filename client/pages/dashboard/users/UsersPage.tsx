@@ -36,6 +36,8 @@ function UsersPage() {
 		openDeleteDialog,
 		closeDeleteDialog,
 		handleDeleteUser,
+		handleResendInvite,
+		resendingUsername,
 	} = useUsersManager();
 
 	if (!canManageUsers) {
@@ -70,6 +72,8 @@ function UsersPage() {
 				currentUser={currentUser}
 				onEditUser={openEditDialog}
 				onDeleteUser={openDeleteDialog}
+				onResendInvite={isAdmin ? handleResendInvite : undefined}
+				resendingUsername={resendingUsername}
 				isDeleting={isDeleting}
 				isLoading={isUsersLoading}
 				usersError={usersError}

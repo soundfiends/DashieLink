@@ -9,11 +9,13 @@ import {
 	useDeleteUserMutation,
 	useGetAllUsersQuery,
 	useGetUserProfileQuery,
+	useResendUserInviteMutation,
 	useUpdateUserMutation,
 } from "@/state/slices/api";
 import { formatCount, formatDate } from "@/shared/formatting";
 import { getErrorMessage } from "@/shared/errors";
 
+import type { UserInviteResult } from "@/api";
 import type {
 	UserDialogMode,
 	UserDialogPayload,
@@ -57,6 +59,10 @@ export function useUsersManager() {
 	const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
 	const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 	const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+	const [resendUserInvite] = useResendUserInviteMutation();
+	const [resendingUsername, setResendingUsername] = useState<string | null>(
+		null
+	);
 
 	const [dialogMode, setDialogMode] = useState<UserDialogMode>("create");
 	const [activeUser, setActiveUser] = useState<UserSummary | null>(null);
@@ -173,9 +179,65 @@ export function useUsersManager() {
 		setUserPendingDelete(null);
 	};
 
+	/**
+	 * DashieLink: report the outcome of an invitation email. When the email
+	 * could not be sent, the invite link is copied so the admin can share it.
+	 */
+	const reportInvite = async (
+		invite: UserInviteResult | undefined,
+		email: string
+	) => {
+		if (!invite) {
+			return;
+		}
+
+		if (invite.sent) {
+			notification.success(
+				__("Invitation sent"),
+				sprintf(
+					__(
+						"%s will get an email to choose their password. The link expires in 7 days."
+					),
+					email
+				)
+			);
+			return;
+		}
+
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(invite.url);
+			copied = true;
+		} catch {
+			copied = false;
+		}
+
+		notification.warning(
+			__("Invite email not sent"),
+			copied
+				? __(
+						"The email could not be sent (check Settings → Email SMTP). The invite link has been copied to your clipboard so you can send it yourself."
+					)
+				: sprintf(
+						__(
+							"The email could not be sent (check Settings → Email SMTP). Send this invite link yourself: %s"
+						),
+						invite.url
+					)
+		);
+	};
+
 	const handleSaveUser = async (payload: UserDialogPayload) => {
 		if ("create" === dialogMode) {
-			await createUser(payload).unwrap();
+			const response = await createUser(payload).unwrap();
+			const created = response?.data as
+				(UserSummary & { invite?: UserInviteResult }) | undefined;
+
+			if (payload.sendInvite) {
+				await reportInvite(created?.invite, payload.email);
+				return;
+			}
+
 			notification.success(
 				__("User created"),
 				__("The user account was successfully created.")
@@ -223,6 +285,25 @@ export function useUsersManager() {
 		}
 	};
 
+	const handleResendInvite = async (user: UserSummary) => {
+		if (!user.username || resendingUsername) {
+			return;
+		}
+
+		setResendingUsername(user.username);
+		try {
+			const response = await resendUserInvite(user.username).unwrap();
+			await reportInvite(response?.data, user.email || user.username);
+		} catch (error) {
+			notification.error(
+				__("Unable to resend invite"),
+				getErrorMessage(error, __("Failed to resend the invitation."))
+			);
+		} finally {
+			setResendingUsername(null);
+		}
+	};
+
 	const openRolesDrawer = () => setIsRolesDrawerOpen(true);
 	const closeRolesDrawer = () => setIsRolesDrawerOpen(false);
 
@@ -251,5 +332,7 @@ export function useUsersManager() {
 		openDeleteDialog,
 		closeDeleteDialog,
 		handleDeleteUser,
+		handleResendInvite,
+		resendingUsername,
 	};
 }

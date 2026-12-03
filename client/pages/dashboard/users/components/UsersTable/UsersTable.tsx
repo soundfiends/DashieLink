@@ -15,6 +15,8 @@ export function UsersTable({
 	currentUser,
 	onEditUser,
 	onDeleteUser,
+	onResendInvite,
+	resendingUsername,
 	isDeleting,
 	isLoading = false,
 	usersError,
@@ -117,6 +119,11 @@ export function UsersTable({
 										currentUser={currentUser}
 										onEdit={onEditUser}
 										onDelete={onDeleteUser}
+										onResendInvite={onResendInvite}
+										isResending={
+											Boolean(user.username) &&
+											resendingUsername === user.username
+										}
 										isDeleting={isDeleting}
 									/>
 								))

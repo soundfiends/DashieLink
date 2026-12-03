@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import {
 	AlertCircle,
 	ArrowLeft,
@@ -45,6 +45,9 @@ function ResetPasswordPage() {
 	const navigate = useNavigate();
 	const { token = "" } = useParams();
 	const resetToken = token.trim();
+	// DashieLink: invite links reuse this page with ?invite=1.
+	const [searchParams] = useSearchParams();
+	const isInvite = "1" === searchParams.get("invite");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [formError, setFormError] = useState("");
@@ -108,7 +111,9 @@ function ResetPasswordPage() {
 			setFormError(
 				getErrorMessage(
 					error,
-					__("DASHIE Link could not reset the password with that link.")
+					__(
+						"DASHIE Link could not reset the password with that link."
+					)
 				)
 			);
 		}
@@ -118,20 +123,40 @@ function ResetPasswordPage() {
 		<AuthLayout
 			illustration="password-reset"
 			badgeIcon={LockKeyhole}
-			badgeLabel={__("Secure Reset")}
+			badgeLabel={isInvite ? __("You're invited") : __("Secure Reset")}
 			brandHref={RESET_PASSWORD_LOGO_URL}
-			showcaseTitle={__("Keep your account secure")}
-			showcaseCopy={__(
-				"Choose a password you don’t use elsewhere. Your previous sessions will be signed out."
-			)}
+			showcaseTitle={
+				isInvite
+					? __("Welcome to DASHIE Link")
+					: __("Keep your account secure")
+			}
+			showcaseCopy={
+				isInvite
+					? __(
+							"Your account is ready. Choose a password to finish setting it up, then sign in."
+						)
+					: __(
+							"Choose a password you don’t use elsewhere. Your previous sessions will be signed out."
+						)
+			}
 			noteTitle={__("Use at least 8 characters.")}
 			noteCopy={__(
 				"For best results, combine uppercase, lowercase, numbers, and a unique phrase you do not reuse elsewhere."
 			)}
-			cardTitle={__("Reset your password")}
-			cardCopy={__(
-				"Set a new account password, then sign in again with the updated credentials."
-			)}
+			cardTitle={
+				isInvite
+					? __("Accept your invitation")
+					: __("Reset your password")
+			}
+			cardCopy={
+				isInvite
+					? __(
+							"Choose a password for your DASHIE Link account. You'll use it with your username or email to sign in."
+						)
+					: __(
+							"Set a new account password, then sign in again with the updated credentials."
+						)
+			}
 		>
 			{isCheckingResetLink ? (
 				<div className="auth-page-status" role="status">
@@ -167,27 +192,39 @@ function ResetPasswordPage() {
 							/>
 							<div>
 								<p className="auth-page-status-title">
-									{__("The password reset link is invalid.")}
+									{isInvite
+										? __(
+												"This invitation link is no longer valid."
+											)
+										: __(
+												"The password reset link is invalid."
+											)}
 								</p>
 								<p className="auth-page-status-copy">
-									{__(
-										"This link may have expired or already been used. Request a new password reset link to continue."
-									)}
+									{isInvite
+										? __(
+												"Invitations expire after 7 days or once used. Ask your DASHIE Link admin to resend your invite."
+											)
+										: __(
+												"This link may have expired or already been used. Request a new password reset link to continue."
+											)}
 								</p>
 							</div>
 						</div>
 					</div>
 					<div className="auth-page-status-actions">
-						<Button
-							type="button"
-							size="lg"
-							icon={ReturnArrow}
-							iconPosition="right"
-							className="auth-page-submit"
-							onClick={() => navigate("/forgot-password")}
-						>
-							{__("Send reset link")}
-						</Button>
+						{isInvite ? null : (
+							<Button
+								type="button"
+								size="lg"
+								icon={ReturnArrow}
+								iconPosition="right"
+								className="auth-page-submit"
+								onClick={() => navigate("/forgot-password")}
+							>
+								{__("Send reset link")}
+							</Button>
+						)}
 					</div>
 				</>
 			) : isCompleted ? (
@@ -200,12 +237,18 @@ function ResetPasswordPage() {
 						/>
 						<div>
 							<p className="auth-page-status-title">
-								{__("Password updated")}
+								{isInvite
+									? __("You're all set")
+									: __("Password updated")}
 							</p>
 							<p className="auth-page-status-copy">
-								{__(
-									"DASHIE Link updated your password and revoked the older sessions. Redirecting you to the login page now."
-								)}
+								{isInvite
+									? __(
+											"Your password is saved. Redirecting you to the login page now."
+										)
+									: __(
+											"DASHIE Link updated your password and revoked the older sessions. Redirecting you to the login page now."
+										)}
 							</p>
 						</div>
 					</div>
@@ -263,7 +306,9 @@ function ResetPasswordPage() {
 							loading={isSubmitting || isCheckingResetLink}
 							className="auth-page-submit"
 						>
-							{__("Reset password")}
+							{isInvite
+								? __("Set password & continue")
+								: __("Reset password")}
 						</Button>
 					</form>
 				</>

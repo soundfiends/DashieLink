@@ -800,6 +800,7 @@ class Application {
 				array( 'put', '/users/me', array( $users, 'update_me' ) ),
 				array( 'put', '/users/{username}', array( $users, 'update' ) ),
 				array( 'delete', '/users/{username}', array( $users, 'delete' ) ),
+				array( 'post', '/users/{username}/invite', array( $users, 'resend_invite' ) ),
 			)
 		);
 	}

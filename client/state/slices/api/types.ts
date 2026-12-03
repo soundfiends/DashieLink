@@ -46,6 +46,7 @@ import type {
 	UpdateWebhookPayload,
 	UrlExportResponse,
 	UserDialogPayload,
+	UserInviteResult,
 	UserSummary,
 	WebhookSummary,
 	WebhookTestResult,
@@ -764,6 +765,7 @@ export type {
 	UrlExportResponse,
 	UrlsListResponse,
 	UserDialogPayload,
+	UserInviteResult,
 	UserSummary,
 	WebhookSummary,
 };

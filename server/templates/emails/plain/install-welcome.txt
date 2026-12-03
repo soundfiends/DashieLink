@@ -14,4 +14,4 @@ Help and support: {{support_url}}
 If you did not expect this email, review access to the server and the account that performed the installation.
 
 Thanks,
-The PeakURL.org Team
+The DASHIE Link team
