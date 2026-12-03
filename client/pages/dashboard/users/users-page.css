@@ -257,6 +257,10 @@
 		@apply border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-400;
 	}
 
+	.users-page-role-badge-manager {
+		@apply border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400;
+	}
+
 	.users-page-role-badge-custom {
 		@apply border-purple-500/20 bg-purple-500/10 text-purple-700 dark:text-purple-400;
 	}

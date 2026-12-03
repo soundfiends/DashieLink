@@ -191,7 +191,7 @@ class Constants {
 	/** Default update manifest URL. */
 	public const string DEFAULT_UPDATE_MANIFEST_URL = 'https://api.peakurl.org/v1/update';
 	/** Current managed database schema version. */
-	public const int DB_SCHEMA_VERSION = 16; // DashieLink: 12 domains, 13 link tags, 14 region targeting, 15 user invites, 16 brands/folders.
+	public const int DB_SCHEMA_VERSION = 17; // DashieLink: 12 domains, 13 link tags, 14 region targeting, 15 user invites, 16 brands/folders, 17 Manager role.
 	/** Default content directory. */
 	public const string DEFAULT_CONTENT_DIR = 'content';
 	/** Default site locale. */

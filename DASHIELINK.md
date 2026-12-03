@@ -44,6 +44,17 @@ and marked with `DashieLink:` comments, which you can find with
    - Run **SSL/TLS Status → Run AutoSSL**.
    - In DashieLink go to **Settings → Domains → Add domain**.
 
+## Manager role
+
+Roles, from most to least access: **Administrator → Manager → Editor**.
+Manager is created on upgrade and can be adjusted under Users → Manage Roles &
+Capabilities ("Reset to Defaults" returns to these defaults):
+
+- Everything an Editor can do, plus edit and permanently delete **anyone's**
+  links, manage tags & brands, and manage their own API keys.
+- Cannot manage users or site settings (user management is admin-only in
+  PeakURL).
+
 ## Brands & folders
 
 **Settings → Tags & Brands → Brands** lists brands (Hit Network `#1ececa`,

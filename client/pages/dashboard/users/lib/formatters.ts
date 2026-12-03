@@ -78,6 +78,15 @@ export function resolveUserRoleMeta(
 			badge: "users-page-role-badge-admin",
 		};
 	}
+	if (slug === "manager") {
+		return {
+			label: roleName || __("Manager"),
+			description: __(
+				"Manages every link across the team, plus tags, brands and API keys."
+			),
+			badge: "users-page-role-badge-manager",
+		};
+	}
 	if (slug === "editor") {
 		return {
 			label: __("Editor"),
