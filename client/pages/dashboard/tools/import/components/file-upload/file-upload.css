@@ -15,3 +15,14 @@
 		@apply space-y-5;
 	}
 }
+
+/* DashieLink: the review step uses the full width. */
+@layer components {
+	.import-file-grid-review {
+		@apply xl:grid-cols-1;
+	}
+
+	.import-file-grid-review .import-file-main {
+		@apply mx-auto w-full max-w-4xl;
+	}
+}

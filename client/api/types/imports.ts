@@ -20,6 +20,12 @@ export interface ImportRecord {
 	utmCampaign?: string;
 	utmTerm?: string;
 	utmContent?: string;
+	/** DashieLink: original created date from another service. */
+	createdAt?: string;
+	/** DashieLink: original last-updated date. */
+	updatedAt?: string;
+	/** DashieLink: lifetime clicks recorded by another service. */
+	clicks?: string;
 }
 
 /**
@@ -56,6 +62,8 @@ export interface BulkCreateErrorItem {
 export interface BulkCreateResponse {
 	data?: {
 		results?: BulkCreateSuccessItem[];
+		/** DashieLink: existing links updated with imported history. */
+		updated?: BulkCreateSuccessItem[];
 		errors?: BulkCreateErrorItem[];
 	};
 }

@@ -87,6 +87,18 @@ and OS.
 - API: `GET /api/v1/insights?range=30d&folder=…&country=AU…`, or
   `range=custom&from=2026-11-01&to=2026-11-30`
 
+## Importing from Dub
+
+Tools → Import reads Dub's link export (CSV), plus JSON and XML files.
+
+- **What comes across:** short link (domain + key), destination, **Created at**, **Clicks** and **Tags**. Dub's export only includes Short link, Destination, Clicks and Created at by default, so tick **Tags** under **Columns** in Dub's export dialog.
+- **Review step:** after choosing a file you see how many links carry created dates, clicks and tags before anything is imported.
+- **Existing links:** if a short link already exists (same domain + key), choose **Update it** (default: adds the imported clicks, created date and tags; the destination is never changed) or **Skip it**.
+- **Tag matching:** every tag in the file is listed with its link count. Tags whose names match an existing tag (ignoring case, spaces, punctuation and `&`/`and`) are matched automatically, and close names get a **Did you mean …?** suggestion. Each tag can map to an existing tag, be created as a new tag (tag managers only, with a brand for its colour and folder) or be left out. **Map all / Create all / Skip all** apply to every tag not yet matched.
+- **Links with no tag:** pick a tag to give them (needed when tags are required).
+- **Imported clicks** are stored separately (`urls.imported_clicks`, schema 19). They're added to each link's lifetime click total (hover the number in the Links list to see how many were imported), but they aren't broken down by day, country or device, so Insights and date-filtered views only count clicks recorded in DASHIE Link.
+- API: `POST /urls/bulk` accepts `createdAt`, `updatedAt`, `clicks` per row and `onDuplicate: "skip" | "update"`; the response adds an `updated` list.
+
 ## Manager role
 
 Roles, from most to least access: **Administrator → Manager → Editor**.

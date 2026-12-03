@@ -126,7 +126,8 @@ class LinksApi {
 			array( 'url_id' => $row['id'] ),
 		);
 
-		$row['click_count']        = (int) ( $stats['click_count'] ?? 0 );
+		// DashieLink: lifetime clicks include clicks imported from another service.
+		$row['click_count']        = (int) ( $stats['click_count'] ?? 0 ) + (int) ( $row['imported_clicks'] ?? 0 );
 		$row['unique_click_count'] = (int) ( $stats['unique_click_count'] ?? 0 );
 
 		return $row;
@@ -553,7 +554,7 @@ class LinksApi {
 
 		return 'SELECT
 				u.*,
-				COALESCE(stats.clicks, 0) AS click_count,
+				COALESCE(stats.clicks, 0)' . ( empty( $stats_conditions ) ? ' + COALESCE(u.imported_clicks, 0)' : '' ) . ' AS click_count,
 				COALESCE(stats.unique_clicks, 0) AS unique_click_count
 			FROM urls u' . $health_join . '
 			LEFT JOIN (

@@ -29,6 +29,9 @@ export interface ImportResult {
 	/** Result status of the import operation */
 	status: "success" | "error";
 
+	/** DashieLink: the row updated an existing link instead of creating one. */
+	updated?: boolean;
+
 	/** Generated short URL (available on success) */
 	shortUrl?: string;
 

@@ -119,6 +119,8 @@ export interface LinkRecord {
 	} | null;
 	status?: LinkStatus | null;
 	clicks?: number | null;
+	/** DashieLink: clicks imported from another service (included in clicks). */
+	importedClicks?: number | null;
 	uniqueClicks?: number | null;
 	utmSource?: string | null;
 	utmMedium?: string | null;

@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS urls (
     utm_content VARCHAR(120) DEFAULT NULL,
     geo_rules TEXT DEFAULT NULL,
     brand_id VARCHAR(40) DEFAULT NULL,
+    imported_clicks INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_urls_domain_short_code (domain_id, short_code),

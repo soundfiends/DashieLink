@@ -111,6 +111,22 @@ function FormatRequirements() {
 							{__(" - Link title")}
 						</li>
 						<li className="import-format-item">
+							• <code className="import-inline-code">tags</code>{" "}
+							{__(
+								" - Tag names, separated by commas. You can match them to existing tags before importing."
+							)}
+						</li>
+						<li className="import-format-item">
+							•{" "}
+							<code className="import-inline-code">
+								createdAt
+							</code>
+							, <code className="import-inline-code">clicks</code>{" "}
+							{__(
+								" - Original created date and lifetime click total (Dub’s “Created at” and “Clicks” columns work too)"
+							)}
+						</li>
+						<li className="import-format-item">
 							• <code className="import-inline-code">status</code>{" "}
 							{__(
 								" - Link status (active, inactive, paused, archived)"

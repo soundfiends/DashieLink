@@ -715,6 +715,11 @@ class Service {
 
 		$results = array();
 		$errors  = array();
+		$updated = array();
+
+		// DashieLink: links that already exist (same domain + key) can be
+		// updated with the imported history instead of failing.
+		$update_existing = 'update' === (string) ( $payload['onDuplicate'] ?? 'skip' );
 
 		foreach ( $payload['urls'] as $item ) {
 			if ( ! is_array( $item ) ) {
@@ -727,10 +732,23 @@ class Service {
 			}
 
 			try {
-				$results[] = $this->create_url(
+				$existing = $this->find_import_match( $item );
+
+				if ( null !== $existing ) {
+					if ( ! $update_existing ) {
+						throw new ApiException( __( 'This short link already exists.', 'peakurl' ), 409 );
+					}
+
+					$updated[] = $this->apply_import_to_existing( $request, $user, $existing, $item );
+					continue;
+				}
+
+				$created = $this->create_url(
 					$request,
 					$item,
 				);
+
+				$results[] = $this->apply_import_history( $request, $user, (string) ( $created['id'] ?? '' ), $item ) ?? $created;
 			} catch ( \Throwable $e ) {
 				$errors[] = array(
 					'destinationUrl' => (string) ( $item['destinationUrl'] ?? '' ),
@@ -742,6 +760,7 @@ class Service {
 
 		$summary = array(
 			'created' => count( $results ),
+			'updated' => count( $updated ),
 			'failed'  => count( $errors ),
 			'results' => $results,
 			'errors'  => $errors,
@@ -765,8 +784,167 @@ class Service {
 
 		return array(
 			'results' => $results,
+			'updated' => $updated,
 			'errors'  => $errors,
 		);
+	}
+
+	/**
+	 * DashieLink: find an existing link with the same domain and key as an import row.
+	 *
+	 * @param array<string, mixed> $item Import row.
+	 * @return array<string, mixed>|null URL row.
+	 */
+	private function find_import_match( array $item ): ?array {
+		$alias = trim( (string) ( $item['alias'] ?? $item['key'] ?? '' ) );
+		if ( '' === $alias ) {
+			return null;
+		}
+
+		$domain_input = $item['domain'] ?? null;
+		$domain       = is_string( $domain_input ) && '' !== trim( $domain_input ) ? Registry::find( $domain_input ) : null;
+		$domain_id    = null !== $domain ? (string) $domain['id'] : Registry::default_id();
+
+		$row = $this->db_handle()->get_row(
+			'SELECT * FROM urls WHERE domain_id = :domain_id AND (alias = :alias OR short_code = :code) LIMIT 1',
+			array(
+				'domain_id' => $domain_id,
+				'alias'     => $alias,
+				'code'      => $alias,
+			)
+		);
+
+		return is_array( $row ) && ! empty( $row['id'] ) ? $row : null;
+	}
+
+	/**
+	 * DashieLink: database handle for import helpers.
+	 *
+	 * @return \PeakURL\Services\Database\PeakURL_DB
+	 */
+	private function db_handle(): \PeakURL\Services\Database\PeakURL_DB {
+		return new \PeakURL\Services\Database\PeakURL_DB( \get_peakurl_connection() );
+	}
+
+	/**
+	 * DashieLink: parse an imported date (ISO 8601, "Y-m-d H:i:s", …) to UTC.
+	 * Future dates are clamped to now.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string|null
+	 */
+	private static function import_date( $value ): ?string {
+		$raw = trim( (string) ( $value ?? '' ) );
+		if ( '' === $raw ) {
+			return null;
+		}
+
+		$time = strtotime( $raw );
+		if ( false === $time || $time < 315532800 ) {
+			return null;
+		}
+
+		return gmdate( 'Y-m-d H:i:s', min( $time, time() ) );
+	}
+
+	/**
+	 * DashieLink: parse an imported click count ("1,234" allowed).
+	 *
+	 * @param array<string, mixed> $item Import row.
+	 * @return int|null
+	 */
+	private static function import_clicks( array $item ): ?int {
+		$raw = $item['importedClicks'] ?? $item['clicks'] ?? null;
+		if ( null === $raw || '' === trim( (string) $raw ) ) {
+			return null;
+		}
+
+		$clean = preg_replace( '/[^0-9]/', '', (string) $raw ) ?? '';
+
+		return '' === $clean ? null : min( (int) $clean, 2000000000 );
+	}
+
+	/**
+	 * DashieLink: write imported created date and click count onto a link.
+	 *
+	 * @param Request              $request Request.
+	 * @param array<string, mixed> $user    Acting user.
+	 * @param string               $id      Link ID.
+	 * @param array<string, mixed> $item    Import row.
+	 * @return array<string, mixed>|null Fresh formatted link when changed.
+	 */
+	private function apply_import_history( Request $request, array $user, string $id, array $item ): ?array {
+		if ( '' === $id ) {
+			return null;
+		}
+
+		$changes = array();
+		$created = self::import_date( $item['createdAt'] ?? null );
+		if ( null !== $created ) {
+			$changes['created_at'] = $created;
+			$updated_at            = self::import_date( $item['updatedAt'] ?? null );
+			$changes['updated_at'] = null !== $updated_at && $updated_at >= $created ? $updated_at : $created;
+		}
+
+		$clicks = self::import_clicks( $item );
+		if ( null !== $clicks ) {
+			$changes['imported_clicks'] = $clicks;
+		}
+
+		if ( empty( $changes ) ) {
+			return null;
+		}
+
+		$this->db_handle()->update( 'urls', $changes, array( 'id' => $id ) );
+		unset( $user );
+
+		return $this->find_url( $request, $id );
+	}
+
+	/**
+	 * DashieLink: update an existing link from an import row.
+	 *
+	 * Sets the created date and imported clicks, and adds the row's tags to
+	 * the link's tags (nothing is removed). The destination is not changed.
+	 *
+	 * @param Request              $request  Request.
+	 * @param array<string, mixed> $user     Acting user.
+	 * @param array<string, mixed> $existing Existing URL row.
+	 * @param array<string, mixed> $item     Import row.
+	 * @return array<string, mixed>
+	 */
+	private function apply_import_to_existing( Request $request, array $user, array $existing, array $item ): array {
+		Registry::assert_link_access( $user, $existing );
+
+		$is_owner = (string) ( $existing['user_id'] ?? '' ) === (string) ( $user['id'] ?? '' );
+		if ( ! $is_owner && ! $this->roles->is_admin( $user ) && ! $this->roles->has_capability( $user, 'edit_any_link' ) ) {
+			throw new ApiException( __( 'This short link already exists and belongs to someone else.', 'peakurl' ), 403 );
+		}
+
+		$id = (string) $existing['id'];
+
+		if ( TagsStore::payload_has_tags( $item ) ) {
+			$incoming = TagsStore::resolve_for_write( $item, $user, false ) ?? array();
+			$current  = array_map(
+				static fn( array $tag ): string => (string) $tag['id'],
+				TagsStore::for_link( $id )
+			);
+			$merged   = array_values( array_unique( array_merge( $current, $incoming ) ) );
+			if ( $merged !== $current ) {
+				TagsStore::sync( $id, array_slice( $merged, 0, TagsStore::MAX_PER_LINK ) );
+
+				if ( '' === trim( (string) ( $existing['brand_id'] ?? '' ) ) ) {
+					$brand_id = \PeakURL\Features\Tags\Brands::from_tags( $merged );
+					if ( null !== $brand_id ) {
+						$this->db_handle()->update( 'urls', array( 'brand_id' => $brand_id ), array( 'id' => $id ) );
+					}
+				}
+			}
+		}
+
+		$fresh = $this->apply_import_history( $request, $user, $id, $item ) ?? $this->find_url( $request, $id );
+
+		return ( $fresh ?? array( 'id' => $id ) ) + array( 'importAction' => 'updated' );
 	}
 
 	/**
@@ -1008,6 +1186,8 @@ class Service {
 				? \PeakURL\Features\Targeting\Geo::decode( $row['geo_rules'] )
 				: ( is_array( $row['geoRules'] ?? null ) ? $row['geoRules'] : array() ),
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
+			// DashieLink: clicks imported from another service (already in `clicks` unless a date range is applied).
+			'importedClicks' => (int) ( $row['imported_clicks'] ?? 0 ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )
 				? 'expired'
@@ -1046,8 +1226,9 @@ class Service {
 	 */
 	public function filter_link_analytics( array $url, array $user, ?string $owner_id ): array {
 		if ( ! $this->roles->can_view_link_analytics( $user, $owner_id ) ) {
-			$url['clicks']       = null;
-			$url['uniqueClicks'] = null;
+			$url['clicks']         = null;
+			$url['uniqueClicks']   = null;
+			$url['importedClicks'] = null;
 		}
 
 		return $url;

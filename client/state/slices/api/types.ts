@@ -413,6 +413,8 @@ export type UrlResponse = ApiDataResponse<LinkRecord>;
 export interface BulkCreateUrlsPayload {
 	/** Link records parsed from file or pasted import sources. */
 	urls: Array<ImportRecord | PasteImportRequestItem>;
+	/** DashieLink: what to do when a short link already exists. */
+	onDuplicate?: "skip" | "update";
 }
 
 /**
