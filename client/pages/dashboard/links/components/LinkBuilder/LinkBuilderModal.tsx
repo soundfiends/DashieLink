@@ -122,6 +122,8 @@ export default function LinkBuilderModal({
 	/* ---------------------------------------------------------- state */
 	const [destination, setDestination] = useState("");
 	const [domainId, setDomainId] = useState("");
+	/* Only a domain the person picks moves an existing link. */
+	const [domainTouched, setDomainTouched] = useState(false);
 	const [alias, setAlias] = useState("");
 	const [title, setTitle] = useState("");
 	const [tagIds, setTagIds] = useState<string[]>([]);
@@ -173,6 +175,7 @@ export default function LinkBuilderModal({
 		};
 		setDestination(startUrl);
 		setDomainId(link?.domainId || "");
+		setDomainTouched(false);
 		setAlias(link ? link.alias || link.shortCode || "" : randomKey());
 		setTitle(link?.title || "");
 		setTagIds((link?.tags ?? []).map((tag) => tag.id));
@@ -223,8 +226,9 @@ export default function LinkBuilderModal({
 
 	/* Pick the user's default domain for new links. */
 	useEffect(() => {
-		if (open && !domainId && defaultDomainId) setDomainId(defaultDomainId);
-	}, [open, domainId, defaultDomainId]);
+		if (open && !link && !domainId && defaultDomainId)
+			setDomainId(defaultDomainId);
+	}, [open, link, domainId, defaultDomainId]);
 
 	/* Fetch destination metadata (debounced). */
 	const normalizedDestination = useMemo(
@@ -273,7 +277,21 @@ export default function LinkBuilderModal({
 	}, [previewFile]);
 
 	/* Short URL + QR. */
-	const domain = domains.find((d) => d.id === domainId) ?? domains[0];
+	const linkDomainFallback = useMemo(() => {
+		/* Editing a link on a domain this user can't pick (or before the
+		   domain list loads): show the link's own domain, not the first one. */
+		if (!link || domainTouched || !link.shortUrl) return null;
+		try {
+			const url = new URL(link.shortUrl);
+			return { hostname: url.host, baseUrl: url.origin };
+		} catch {
+			return null;
+		}
+	}, [link, domainTouched]);
+	const domain =
+		domains.find((d) => d.id === domainId) ??
+		linkDomainFallback ??
+		domains[0];
 	const baseUrl = (domain?.baseUrl || window.location.origin).replace(
 		/\/+$/,
 		""
@@ -386,7 +404,11 @@ export default function LinkBuilderModal({
 					alias.trim() !== (link.alias || link.shortCode)
 				)
 					payload.alias = alias.trim();
-				if (domainId && link.domainId && domainId !== link.domainId)
+				if (
+					domainTouched &&
+					domainId &&
+					domainId !== (link.domainId || "")
+				)
 					payload.domain = domainId;
 				const before = (link.tags ?? [])
 					.map((t) => t.id)
@@ -425,6 +447,7 @@ export default function LinkBuilderModal({
 		createUrl,
 		alias,
 		domainId,
+		domainTouched,
 		password,
 		expiresAt,
 		geoRules,
@@ -639,7 +662,10 @@ export default function LinkBuilderModal({
 											{domains.length > 1 ? (
 												<DomainSelect
 													value={domainId}
-													onChange={setDomainId}
+													onChange={(next) => {
+														setDomainId(next);
+														setDomainTouched(true);
+													}}
 													className="lb-shortlink-domain"
 												/>
 											) : (
