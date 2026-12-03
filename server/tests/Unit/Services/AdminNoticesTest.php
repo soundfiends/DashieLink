@@ -77,6 +77,37 @@ class AdminNoticesTest extends TestCase {
 		$this->assertStringContainsString( '1.8.0', $update_notice['title'] );
 	}
 
+	/**
+	 * DashieLink: update notices are for administrators only.
+	 */
+	public function test_update_notice_is_hidden_from_non_admin_roles(): void {
+		$service = new AdminNotices();
+
+		foreach ( array( 'editor', 'manager' ) as $role ) {
+			$notices = $service->get_notices(
+				array(
+					'user'         => array(
+						'id'   => '2',
+						'role' => $role,
+					),
+					'capabilities' => array(
+						'manageUpdates' => true,
+					),
+					'updateStatus' => array(
+						'updateAvailable' => true,
+						'latestVersion'   => '1.9.2',
+						'currentVersion'  => '1.9.1',
+					),
+				)
+			);
+
+			$this->assertEmpty(
+				array_filter( $notices, static fn( array $item ) => 'update_available' === ( $item['id'] ?? null ) ),
+				"{$role} must not see the update notice."
+			);
+		}
+	}
+
 	public function test_admin_notices_action_and_filter_hooks_remain_functional(): void {
 		$service = new AdminNotices();
 

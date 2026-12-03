@@ -143,12 +143,30 @@ fails, the invite link is copied to your clipboard so you can send it yourself.
 
 ## Merging new PeakURL releases
 
+**Never install a PeakURL update from Settings → Updates.** It replaces the
+app's files with stock PeakURL and wipes out every DASHIE Link change. The update
+banner is shown to administrators only and says so.
+
+Bring each release in through Git instead:
+
 ```sh
 git remote add upstream https://github.com/PeakURL/PeakURL.git   # once
 git fetch upstream --tags
-git checkout -b merge-upstream-vX.Y.Z
+git checkout -B merge-peakurl-X.Y.Z origin/main
 git merge vX.Y.Z            # resolve conflicts, keeping DashieLink: blocks
 ```
 
-If upstream raised `DB_SCHEMA_VERSION`, set DashieLink's to **upstream + 1**
-so the multi-domain migration runs again. It's idempotent.
+Open a PR and merge it with **Create a merge commit**, not Squash. A merge
+commit records that the release is in DASHIE Link, so the next merge only
+brings in what's new. A squash would replay the same conflicts every time.
+
+Notes:
+- If upstream raised `DB_SCHEMA_VERSION`, set DashieLink's to **upstream + 1**
+  so the multi-domain migration runs again. It's idempotent.
+- `.version` comes from upstream, so the app reports the PeakURL version it's built on.
+- Files that usually conflict: `server/api/links.php` (public lookups and the
+  link cache are scoped by domain: keys are `domainId|alias`),
+  `server/core/auth/roles.php` (Manager role, extra capabilities) and
+  `server/features/links/creator.php` (tags on create).
+- After merging, check that the same alias on two domains redirects to
+  separate destinations, including straight after an edit.
