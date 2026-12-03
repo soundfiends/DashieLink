@@ -172,6 +172,7 @@ class Application {
 		$settings_api = new SettingsApi( $db );
 		DomainsRegistry::set_db( $db );
 		TagsStore::set_db( $db );
+		\PeakURL\Features\Tags\Brands::set_db( $db );
 		\PeakURL\Core\Plugins\Loader::bootstrap( $this->config, $this->connection, $settings_api );
 		$users_api     = new UsersApi( $db );
 		$links_api     = new LinksApi( $db, null, $settings_api );
@@ -702,6 +703,9 @@ class Application {
 					array( array( 'post', 'put' ), '/tags/settings', array( $tags, 'settings' ) ),
 					array( array( 'post', 'put' ), '/tags/{id}', array( $tags, 'update' ) ),
 					array( 'delete', '/tags/{id}', array( $tags, 'delete' ) ),
+					array( 'post', '/brands', array( $tags, 'create_brand' ) ),
+					array( array( 'post', 'put' ), '/brands/{id}', array( $tags, 'update_brand' ) ),
+					array( 'delete', '/brands/{id}', array( $tags, 'delete_brand' ) ),
 				)
 			);
 		}

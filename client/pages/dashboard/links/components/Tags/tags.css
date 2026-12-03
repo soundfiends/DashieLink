@@ -1,73 +1,39 @@
 @layer components {
-	/* Colour tokens: light background with readable text, tuned for dark mode. */
-	.tag-color-gray {
-		--tag-fg: #4b5563;
-		--tag-bg: #f3f4f6;
-		--tag-dot: #9ca3af;
-	}
-	.tag-color-red {
-		--tag-fg: #b91c1c;
-		--tag-bg: #fee2e2;
-		--tag-dot: #ef4444;
-	}
-	.tag-color-orange {
-		--tag-fg: #c2410c;
-		--tag-bg: #ffedd5;
-		--tag-dot: #f97316;
-	}
-	.tag-color-yellow {
-		--tag-fg: #a16207;
-		--tag-bg: #fef9c3;
-		--tag-dot: #eab308;
-	}
-	.tag-color-green {
-		--tag-fg: #15803d;
-		--tag-bg: #dcfce7;
-		--tag-dot: #22c55e;
-	}
-	.tag-color-teal {
-		--tag-fg: #0f766e;
-		--tag-bg: #ccfbf1;
-		--tag-dot: #14b8a6;
-	}
-	.tag-color-blue {
-		--tag-fg: #1d4ed8;
-		--tag-bg: #dbeafe;
-		--tag-dot: #3b82f6;
-	}
-	.tag-color-purple {
-		--tag-fg: #7e22ce;
-		--tag-bg: #f3e8ff;
-		--tag-dot: #a855f7;
-	}
-	.tag-color-pink {
-		--tag-fg: #be185d;
-		--tag-bg: #fce7f3;
-		--tag-dot: #ec4899;
-	}
-	.tag-color-brown {
-		--tag-fg: #92400e;
-		--tag-bg: #f5ebe0;
-		--tag-dot: #a16207;
+	/*
+	 * Tags are drawn from one colour (--tag-dot, set inline): a soft tint for
+	 * the background, a deeper shade for text and a solid dot.
+	 */
+	.tag-chip {
+		--tag-dot: #94a3b8;
+		@apply inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full font-medium whitespace-nowrap;
+		background: color-mix(in srgb, var(--tag-dot) 13%, white);
+		color: color-mix(in srgb, var(--tag-dot) 45%, #1f2937);
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--tag-dot) 32%, transparent);
 	}
 
 	.dark .tag-chip {
-		background: color-mix(in srgb, var(--tag-dot) 22%, transparent);
-		color: color-mix(in srgb, var(--tag-dot) 70%, white);
+		background: color-mix(in srgb, var(--tag-dot) 18%, transparent);
+		color: color-mix(in srgb, var(--tag-dot) 65%, white);
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--tag-dot) 35%, transparent);
 	}
 
-	.tag-chip {
-		@apply inline-flex max-w-full min-w-0 items-center gap-1 rounded-md font-medium;
-		background: var(--tag-bg);
-		color: var(--tag-fg);
+	.tag-chip-dot {
+		@apply h-1.5 w-1.5 shrink-0 rounded-full;
+		background: var(--tag-dot);
 	}
 
 	.tag-chip-sm {
-		@apply px-1.5 py-0.5 text-[11px] leading-4;
+		@apply px-2 py-0.5 text-[11px] leading-4;
 	}
 
 	.tag-chip-md {
-		@apply px-2 py-1 text-xs;
+		@apply px-2.5 py-1 text-xs;
+	}
+
+	.tag-chip-md .tag-chip-dot {
+		@apply h-2 w-2;
 	}
 
 	.tag-chip-name {
@@ -130,8 +96,19 @@
 	}
 
 	.tag-picker-dot {
+		--tag-dot: #94a3b8;
 		@apply h-2.5 w-2.5 shrink-0 rounded-full;
 		background: var(--tag-dot);
+		box-shadow: 0 0 0 3px
+			color-mix(in srgb, var(--tag-dot) 18%, transparent);
+	}
+
+	.tag-picker-group {
+		@apply px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-text-muted uppercase;
+	}
+
+	.tag-picker-option-brand {
+		@apply ms-auto shrink-0 text-[11px] text-text-muted;
 	}
 
 	.tag-picker-check {

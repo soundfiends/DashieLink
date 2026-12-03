@@ -29,7 +29,7 @@ export function getSettingsLabels() {
 	return {
 		general: __("General"),
 		domains: __("Domains"),
-		tags: __("Tags"),
+		tags: __("Tags & Brands"),
 		security: __("Security"),
 		api: __("API Keys"),
 		integrations: __("Integrations"),

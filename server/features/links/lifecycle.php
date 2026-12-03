@@ -501,6 +501,19 @@ class Lifecycle {
 			}
 		}
 
+		// DashieLink: brand folder. Set explicitly, or filed from the tags
+		// when the link isn't in a folder yet.
+		if ( \PeakURL\Features\Tags\Brands::payload_has_folder( $payload ) ) {
+			$updates[]          = 'brand_id = :brand_id';
+			$params['brand_id'] = \PeakURL\Features\Tags\Brands::resolve_folder( $payload );
+		} elseif ( null !== $tag_ids && '' === trim( (string) ( $existing['brand_id'] ?? '' ) ) ) {
+			$derived_brand = \PeakURL\Features\Tags\Brands::from_tags( $tag_ids );
+			if ( null !== $derived_brand ) {
+				$updates[]          = 'brand_id = :brand_id';
+				$params['brand_id'] = $derived_brand;
+			}
+		}
+
 		if ( empty( $updates ) ) {
 			$raw_row = $this->repository->find_url_row( $id );
 			if ( ! $raw_row ) {

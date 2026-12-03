@@ -49,6 +49,7 @@ import { useAdminAccess } from "@/hooks";
 
 import DomainSelect, { useShortDomains } from "../DomainSelect";
 import { TagPicker } from "../Tags";
+import { FolderPicker } from "../Folders";
 import {
 	EMPTY_UTM,
 	ExpirationDialog,
@@ -124,6 +125,10 @@ export default function LinkBuilderModal({
 	const [alias, setAlias] = useState("");
 	const [title, setTitle] = useState("");
 	const [tagIds, setTagIds] = useState<string[]>([]);
+	/* DashieLink: brand folder ("" = Links). Follows the first branded tag
+	   until someone picks a folder by hand. */
+	const [folderId, setFolderId] = useState("");
+	const [folderLocked, setFolderLocked] = useState(false);
 	const [utm, setUtm] = useState<UtmValues>(EMPTY_UTM);
 	const [geoRules, setGeoRules] = useState<GeoRule[]>([]);
 	const [password, setPassword] = useState("");
@@ -171,6 +176,8 @@ export default function LinkBuilderModal({
 		setAlias(link ? link.alias || link.shortCode || "" : randomKey());
 		setTitle(link?.title || "");
 		setTagIds((link?.tags ?? []).map((tag) => tag.id));
+		setFolderId(link?.folderId || "");
+		setFolderLocked(Boolean(link?.folderId));
 		const fromUrl = readUtm(startUrl);
 		setUtm({
 			source: fromUrl.source || link?.utmSource || "",
@@ -202,6 +209,17 @@ export default function LinkBuilderModal({
 		setDialog(null);
 		lastFetched.current = "";
 	}, [open, link, initialDestination]);
+
+	/* DashieLink: file the link into the brand of its first branded tag. */
+	const tagBrandId = useMemo(() => {
+		for (const tagId of tagIds) {
+			const tag = tagData?.items.find((item) => item.id === tagId);
+			if (tag?.brandId) return tag.brandId;
+		}
+		return "";
+	}, [tagIds, tagData]);
+	const folderFromTag = !folderLocked && Boolean(tagBrandId);
+	const effectiveFolderId = folderLocked ? folderId : tagBrandId;
 
 	/* Pick the user's default domain for new links. */
 	useEffect(() => {
@@ -323,6 +341,7 @@ export default function LinkBuilderModal({
 					domain: domainId || undefined,
 					title: autoTitle || undefined,
 					tagIds: tagIds.length ? tagIds : undefined,
+					folderId: effectiveFolderId,
 					socialTitle: preview.title.trim() || undefined,
 					socialDescription: preview.description.trim() || undefined,
 					socialImageFile: previewFile,
@@ -375,6 +394,8 @@ export default function LinkBuilderModal({
 					.join(",");
 				if ([...tagIds].sort().join(",") !== before)
 					payload.tagIds = tagIds;
+				if (effectiveFolderId !== (link.folderId || ""))
+					payload.folderId = effectiveFolderId;
 				if (clearPassword) payload.clearPassword = true;
 				else if (password) payload.password = password;
 				await updateUrl(payload).unwrap();
@@ -393,6 +414,7 @@ export default function LinkBuilderModal({
 		destination,
 		tagsRequired,
 		tagIds,
+		effectiveFolderId,
 		utm,
 		previewFile,
 		removeStoredImage,
@@ -790,6 +812,31 @@ export default function LinkBuilderModal({
 
 								{/* Right column */}
 								<aside className="lb-side">
+									<div className="lb-field">
+										<span className="lb-label">
+											{__("Folder")}
+											<Hint
+												text={__(
+													"Links are filed into their tag's brand folder automatically. Pick a folder to override it."
+												)}
+											/>
+										</span>
+										<FolderPicker
+											value={effectiveFolderId}
+											onChange={(next) => {
+												setFolderId(next);
+												setFolderLocked(true);
+											}}
+											autoNote={
+												folderFromTag
+													? __(
+															"Filed automatically from the tag."
+														)
+													: null
+											}
+										/>
+									</div>
+
 									<div className="lb-field">
 										<span className="lb-label">
 											{__("QR Code")}

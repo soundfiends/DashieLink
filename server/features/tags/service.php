@@ -73,8 +73,23 @@ class Service {
 			array_values( Store::all() )
 		);
 
+		// DashieLink: brand folders with link counts for this user's domains.
+		$conditions = array();
+		$params     = array();
+		\PeakURL\Features\Domains\Registry::scope( $user, $conditions, $params, 'u' );
+		$folder_counts = Brands::link_counts( $conditions, $params );
+		$brands        = array_map(
+			static function ( array $brand ) use ( $folder_counts ): array {
+				$brand['linkCount'] = (int) ( $folder_counts[ $brand['id'] ] ?? 0 );
+				return $brand;
+			},
+			array_values( Brands::all() )
+		);
+
 		return array(
 			'items'        => $items,
+			'brands'       => $brands,
+			'unfiledCount' => (int) ( $folder_counts['none'] ?? 0 ),
 			'requireTags'  => Store::tags_required(),
 			'canManage'    => $can_manage,
 			'canConfigure' => $this->authorization->is_admin( $user ),
@@ -96,7 +111,8 @@ class Service {
 		return Store::create(
 			Store::normalize_name( $payload['name'] ?? '' ),
 			Store::normalize_color( $payload['color'] ?? '' ),
-			(string) ( $user['id'] ?? '' )
+			(string) ( $user['id'] ?? '' ),
+			Store::normalize_brand( $payload['brandId'] ?? null )
 		);
 	}
 
@@ -111,7 +127,51 @@ class Service {
 	public function update_tag( Request $request, string $id, array $payload ): array {
 		$this->require_manager( $request );
 
-		return Store::update( $id, array_intersect_key( $payload, array_flip( array( 'name', 'color' ) ) ) );
+		return Store::update( $id, array_intersect_key( $payload, array_flip( array( 'name', 'color', 'brandId' ) ) ) );
+	}
+
+	/**
+	 * Create a brand.
+	 *
+	 * @param Request              $request Request.
+	 * @param array<string, mixed> $payload Body.
+	 * @return array<string, mixed>
+	 */
+	public function create_brand( Request $request, array $payload ): array {
+		$this->require_manager( $request );
+
+		return Brands::create(
+			Brands::normalize_name( $payload['name'] ?? '' ),
+			Brands::normalize_color( $payload['color'] ?? '' )
+		);
+	}
+
+	/**
+	 * Update a brand.
+	 *
+	 * @param Request              $request Request.
+	 * @param string               $id      Brand ID.
+	 * @param array<string, mixed> $payload Body.
+	 * @return array<string, mixed>
+	 */
+	public function update_brand( Request $request, string $id, array $payload ): array {
+		$this->require_manager( $request );
+
+		return Brands::update( $id, array_intersect_key( $payload, array_flip( array( 'name', 'color' ) ) ) );
+	}
+
+	/**
+	 * Delete a brand.
+	 *
+	 * @param Request $request Request.
+	 * @param string  $id      Brand ID.
+	 * @return bool
+	 */
+	public function delete_brand( Request $request, string $id ): bool {
+		$this->require_manager( $request );
+		Brands::delete( $id );
+
+		return true;
 	}
 
 	/**

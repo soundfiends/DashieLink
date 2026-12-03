@@ -21,6 +21,7 @@
 	}
 
 	.settings-tags-swatch {
+		--tag-dot: #94a3b8;
 		@apply inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-transparent text-white transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
 		background: var(--tag-dot);
 	}
@@ -51,5 +52,46 @@
 
 	.settings-tags-note {
 		@apply text-sm text-text-muted;
+	}
+
+	/* DashieLink: brands */
+	.settings-tags-group {
+		@apply mt-4 first:mt-0;
+	}
+
+	.settings-tags-group-title {
+		@apply mb-2 flex items-center gap-2 text-sm font-semibold text-heading;
+	}
+
+	.settings-brand-copy {
+		@apply flex min-w-0 flex-col;
+	}
+
+	.settings-brand-name {
+		@apply truncate text-sm font-semibold text-heading;
+	}
+
+	.settings-brand-copy code {
+		@apply font-mono text-[11px];
+	}
+
+	.settings-brand-create {
+		@apply mt-4 rounded-lg border border-dashed border-stroke p-4;
+	}
+
+	.settings-brand-preview {
+		@apply me-auto inline-flex items-center gap-2 text-sm font-medium text-heading;
+	}
+
+	.settings-brand-color {
+		@apply mt-1.5 flex items-center gap-2;
+	}
+
+	.settings-brand-color-well {
+		@apply h-10 w-12 cursor-pointer rounded-lg border border-stroke bg-surface p-1;
+	}
+
+	.settings-brand-color-hex {
+		@apply h-10 w-28 rounded-lg border border-stroke bg-surface px-3 font-mono text-sm text-heading uppercase focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
 	}
 }

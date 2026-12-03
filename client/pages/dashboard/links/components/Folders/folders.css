@@ -1,0 +1,109 @@
+@layer components {
+	.folder-icon {
+		--tag-dot: #64748b;
+		@apply inline-flex shrink-0 items-center justify-center rounded-md;
+		background: color-mix(in srgb, var(--tag-dot) 20%, transparent);
+		color: color-mix(in srgb, var(--tag-dot) 80%, #0f172a);
+	}
+
+	.dark .folder-icon {
+		color: color-mix(in srgb, var(--tag-dot) 75%, white);
+	}
+
+	.folder-icon-default {
+		--tag-dot: #64748b;
+	}
+
+	.folder-icon-md {
+		@apply h-7 w-7;
+	}
+
+	.folder-icon-sm {
+		@apply h-5 w-5 rounded;
+	}
+
+	/* Picker */
+	.folder-picker {
+		@apply flex flex-col gap-1;
+	}
+
+	.folder-picker-button {
+		@apply flex h-10 w-full items-center gap-2.5 rounded-lg border border-stroke bg-surface ps-1.5 pe-3 text-start text-sm font-medium text-heading transition-colors hover:border-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 data-open:border-accent;
+	}
+
+	.folder-picker-name {
+		@apply min-w-0 flex-1 truncate;
+	}
+
+	.folder-picker-chevron {
+		@apply shrink-0 text-text-muted;
+	}
+
+	.folder-picker-note {
+		@apply text-[11px] text-text-muted;
+	}
+
+	.folder-picker-options {
+		@apply z-50 mt-1 max-h-80 w-(--button-width) min-w-64 overflow-auto rounded-xl border border-stroke bg-surface p-1 shadow-xl;
+	}
+
+	.folder-picker-search {
+		@apply -mx-1 -mt-1 mb-1 border-b border-stroke px-3 py-2.5;
+	}
+
+	.folder-picker-input {
+		@apply w-full text-sm text-heading placeholder:text-text-muted;
+		border: 0 !important;
+		box-shadow: none !important;
+		outline: none !important;
+		background: transparent !important;
+		min-height: 0 !important;
+		padding: 0 !important;
+	}
+
+	.folder-picker-option {
+		@apply flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm text-heading data-focus:bg-selected data-selected:bg-surface-alt;
+	}
+
+	.folder-picker-option-name {
+		@apply min-w-0 flex-1 truncate;
+	}
+
+	.folder-picker-count {
+		@apply pe-1.5 text-xs tabular-nums text-text-muted;
+	}
+
+	.folder-picker-check {
+		@apply me-1 text-heading;
+	}
+
+	.folder-picker-empty {
+		@apply px-2.5 py-2 text-sm text-text-muted;
+	}
+
+	/* Links page folder bar */
+	.folder-bar {
+		@apply flex flex-wrap items-center gap-1.5;
+	}
+
+	.folder-bar-item {
+		@apply inline-flex items-center gap-2 rounded-full border border-stroke bg-surface py-1 ps-1 pe-3 text-sm font-medium text-text-muted transition-colors hover:border-accent/40 hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20;
+	}
+
+	.folder-bar-item .folder-icon {
+		@apply rounded-full;
+	}
+
+	.folder-bar-item.is-active {
+		@apply text-heading shadow-sm;
+		border-color: var(--tag-dot, currentColor);
+	}
+
+	.folder-bar-name {
+		@apply whitespace-nowrap;
+	}
+
+	.folder-bar-count {
+		@apply rounded-full bg-surface-alt px-1.5 text-[11px] tabular-nums text-text-muted;
+	}
+}

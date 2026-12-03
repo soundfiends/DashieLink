@@ -22,6 +22,7 @@ import { Header, LinksTable, TableFooter, Pagination } from "./components";
 import { computeFilterContextKey } from "./components/LinksTable/lib";
 import { useLinksFilter } from "./hooks";
 import { QuickCreate } from "./components/LinkBuilder";
+import { FolderBar } from "./components/Folders";
 import type { LinkRecord, LinksDateRange, LinksMeta } from "./types";
 
 type LinkStatChangeType = "positive" | "negative";
@@ -104,6 +105,8 @@ function LinksPage() {
 		setDomainFilter,
 		tagFilter,
 		setTagFilter,
+		folderFilter,
+		setFolderFilter,
 		isTrashTab,
 		limit,
 		setLimit,
@@ -408,6 +411,13 @@ function LinksPage() {
 							</div>
 						</div>
 					)}
+
+					{!isTrashTab ? (
+						<FolderBar
+							value={folderFilter}
+							onChange={setFolderFilter}
+						/>
+					) : null}
 
 					<LinksTable
 						filterContextKey={filterContextKey}

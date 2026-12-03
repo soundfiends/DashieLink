@@ -90,12 +90,14 @@ CREATE TABLE IF NOT EXISTS urls (
     utm_term VARCHAR(120) DEFAULT NULL,
     utm_content VARCHAR(120) DEFAULT NULL,
     geo_rules TEXT DEFAULT NULL,
+    brand_id VARCHAR(40) DEFAULT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_urls_domain_short_code (domain_id, short_code),
     UNIQUE KEY uniq_urls_domain_alias (domain_id, alias),
     KEY idx_urls_user_status_created (user_id, status, created_at),
     KEY idx_urls_status (status),
+    KEY idx_urls_brand_id (brand_id),
     KEY idx_urls_created_at (created_at),
     KEY idx_urls_expires_at (expires_at),
     CONSTRAINT fk_urls_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
@@ -266,11 +268,23 @@ CREATE TABLE IF NOT EXISTS user_domains (
     CONSTRAINT fk_user_domains_domain_id FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- DashieLink brands (link folders). Tags belong to a brand and take its colour.
+CREATE TABLE IF NOT EXISTS brands (
+    id VARCHAR(40) NOT NULL PRIMARY KEY,
+    name VARCHAR(64) NOT NULL,
+    color VARCHAR(16) NOT NULL DEFAULT '#64748b',
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE KEY uniq_brands_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- DashieLink link tags.
 CREATE TABLE IF NOT EXISTS tags (
     id VARCHAR(40) NOT NULL PRIMARY KEY,
     name VARCHAR(64) NOT NULL,
     color VARCHAR(16) NOT NULL DEFAULT 'gray',
+    brand_id VARCHAR(40) DEFAULT NULL,
     created_by BIGINT UNSIGNED DEFAULT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,

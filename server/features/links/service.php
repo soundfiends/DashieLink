@@ -999,6 +999,9 @@ class Service {
 			'domain'         => null !== $link_domain ? (string) $link_domain['hostname'] : null,
 			'domainId'       => $domain_id,
 			'tags'           => TagsStore::for_link( (string) ( $row['id'] ?? '' ) ),
+			'folderId'       => isset( \PeakURL\Features\Tags\Brands::all()[ (string) ( $row['brand_id'] ?? '' ) ] )
+				? (string) $row['brand_id']
+				: null,
 			'geoRules'       => isset( $row['geo_rules'] )
 				? \PeakURL\Features\Targeting\Geo::decode( $row['geo_rules'] )
 				: ( is_array( $row['geoRules'] ?? null ) ? $row['geoRules'] : array() ),

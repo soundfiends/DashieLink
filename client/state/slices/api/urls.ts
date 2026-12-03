@@ -24,7 +24,8 @@ import type {
 import { URL_LIST_TAG } from "./tags";
 
 const urlTag = (id: string) => ({ type: "Urls" as const, id });
-const URL_LIST_CHANGE_TAGS = [URL_LIST_TAG, "Analytics"] as const;
+// DashieLink: "Tags" refreshes brand folder link counts.
+const URL_LIST_CHANGE_TAGS = [URL_LIST_TAG, "Analytics", "Tags"] as const;
 
 type CreateUrlRequestBody =
 	Omit<CreateUrlPayload, "socialImageFile"> | FormData;
@@ -97,6 +98,7 @@ function getUrlsRoute({
 	search = "",
 	domain,
 	tag,
+	folder,
 	range,
 	from,
 	to,
@@ -110,6 +112,7 @@ function getUrlsRoute({
 		search: search || undefined,
 		domain: domain || undefined,
 		tag: tag || undefined,
+		folder: folder || undefined,
 	});
 
 	if (range === "custom") {
@@ -237,6 +240,7 @@ export const urlsApi = baseApi.injectEndpoints({
 				urlTag(id),
 				URL_LIST_TAG,
 				"Analytics",
+				"Tags",
 			],
 		}),
 		restoreUrl: build.mutation<UrlResponse, string>({

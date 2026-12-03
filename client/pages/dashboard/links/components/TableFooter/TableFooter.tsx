@@ -5,6 +5,7 @@ import { __, sprintf } from "@/i18n";
 import { formatCount } from "@/shared/formatting";
 import { useShortDomains } from "../DomainSelect";
 import { useGetLinkTagsQuery } from "@/state/slices/api";
+import { tagColorStyle } from "../Tags/tagColors";
 
 import type {
 	LinksSortBy,
@@ -41,7 +42,8 @@ const TableFooter = ({
 			label: (
 				<span className="inline-flex items-center gap-2">
 					<span
-						className={`tag-picker-dot tag-color-${tag.color}`}
+						className="tag-picker-dot"
+						style={tagColorStyle(tag.color)}
 						aria-hidden="true"
 					/>
 					{tag.name}

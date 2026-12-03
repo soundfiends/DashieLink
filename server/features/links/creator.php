@@ -169,6 +169,11 @@ class Creator {
 		// DashieLink: resolve tags up front so a missing required tag fails fast.
 		$tag_ids = TagsStore::resolve_for_write( $payload, $user, true ) ?? array();
 
+		// DashieLink: brand folder — explicit, else from the first branded tag.
+		$brand_id = \PeakURL\Features\Tags\Brands::payload_has_folder( $payload )
+			? \PeakURL\Features\Tags\Brands::resolve_folder( $payload )
+			: \PeakURL\Features\Tags\Brands::from_tags( $tag_ids );
+
 		// DashieLink: region targeting rules.
 		$geo_rules = GeoTargeting::normalize_rules( $payload['geoRules'] ?? null );
 
@@ -280,6 +285,7 @@ class Creator {
 				'utm_term'           => $utm_term,
 				'utm_content'        => $utm_content,
 				'geo_rules'          => GeoTargeting::encode( $geo_rules ),
+				'brand_id'           => $brand_id,
 				'created_at'         => $now,
 				'updated_at'         => $now,
 			),

@@ -47,6 +47,7 @@ class SchemaSpecs {
 			'link_health',
 			'domains',
 			'user_domains',
+			'brands',
 			'tags',
 			'url_tags',
 		);
@@ -68,6 +69,12 @@ class SchemaSpecs {
 				array(
 					'name'       => 'updated_at',
 					'definition' => 'DATETIME DEFAULT NULL',
+				),
+			),
+			'tags'               => array(
+				array(
+					'name'       => 'brand_id',
+					'definition' => 'VARCHAR(40) DEFAULT NULL',
 				),
 			),
 			'users'              => array(
@@ -196,6 +203,10 @@ class SchemaSpecs {
 				array(
 					'name'       => 'geo_rules',
 					'definition' => 'TEXT DEFAULT NULL',
+				),
+				array(
+					'name'       => 'brand_id',
+					'definition' => 'VARCHAR(40) DEFAULT NULL',
 				),
 				array(
 					'name'       => 'title',
@@ -615,6 +626,11 @@ class SchemaSpecs {
 				),
 			),
 			'urls'               => array(
+				array(
+					'name'    => 'idx_urls_brand_id',
+					'type'    => 'index',
+					'columns' => '(brand_id)',
+				),
 				array(
 					'name'    => 'uniq_urls_domain_short_code',
 					'type'    => 'unique',

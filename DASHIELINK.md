@@ -44,6 +44,22 @@ and marked with `DashieLink:` comments, which you can find with
    - Run **SSL/TLS Status → Run AutoSSL**.
    - In DashieLink go to **Settings → Domains → Add domain**.
 
+## Brands & folders
+
+**Settings → Tags & Brands → Brands** lists brands (Hit Network `#1ececa`,
+Triple M `#ffc20f`, LiSTNR `#10b981` are added on upgrade). Each brand is a
+folder on the Links page and a colour.
+
+- Give a tag a brand and it takes the brand's colour. Links with that tag are
+  filed into the brand folder automatically (including existing unfiled links
+  when you set the tag's brand).
+- In the link builder, **Folder** follows the first branded tag; pick a folder
+  to override it.
+- Deleting a brand moves its links back to **Links** and leaves its tags
+  without a brand.
+- API: `folderId` on create/update (`""` = no folder; omit to file by tag),
+  `?folder=<id>|none` on `GET /urls`, `POST/PUT/DELETE /brands`.
+
 ## User invites
 
 **Users → Add User** defaults to **Email an invite**. The new user gets an

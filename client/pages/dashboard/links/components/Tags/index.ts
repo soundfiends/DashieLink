@@ -5,6 +5,9 @@ export {
 	TAG_COLORS,
 	getTagColorLabel,
 	normalizeTagColor,
+	tagColorHex,
+	tagColorStyle,
+	isHexColor,
 	type TagColor,
 } from "./tagColors";
 export { default as LinkTagsField } from "./LinkTagsField";
