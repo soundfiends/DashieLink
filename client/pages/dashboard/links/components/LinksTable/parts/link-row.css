@@ -454,3 +454,283 @@
 		}
 	}
 }
+
+/* ---------- DashieLink: Dub-style link cards (v3) ---------- */
+@layer components {
+	/* Card: the cells share one rounded, bordered surface. */
+	.links-row {
+		@apply bg-transparent hover:bg-transparent;
+	}
+
+	.links-row > .links-row-cell {
+		@apply border-y border-stroke bg-surface py-4 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none;
+	}
+
+	.links-row > .links-row-cell:first-child {
+		@apply rounded-s-xl border-s ps-4;
+	}
+
+	.links-row > .links-row-cell:last-child {
+		@apply rounded-e-xl border-e pe-3;
+	}
+
+	.links-row:hover > .links-row-cell {
+		@apply border-stroke-strong;
+		box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.02);
+	}
+
+	.links-row:hover {
+		filter: drop-shadow(0 4px 12px rgb(15 23 42 / 0.06));
+	}
+
+	.links-row-selected > .links-row-cell {
+		@apply border-accent/40 bg-selected;
+	}
+
+	.links-row-cell-select {
+		@apply w-auto pe-0;
+	}
+
+	/* Checkbox: faint until you're on the card (or something is selected). */
+	@media (hover: hover) {
+		.links-row .links-checkbox {
+			@apply opacity-30 transition-opacity group-hover:opacity-100 checked:opacity-100;
+		}
+	}
+
+	/* Link */
+	.links-row-main {
+		@apply gap-3.5;
+	}
+
+	.links-row-favicon,
+	.links-row-favicon {
+		@apply size-10 border-stroke bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+	}
+
+	.links-row-favicon img {
+		@apply size-[22px];
+	}
+
+	.links-row-link {
+		@apply flex-wrap gap-x-1.5 gap-y-0.5;
+	}
+
+	.links-row-short-link {
+		@apply text-[15px] leading-6 font-semibold text-heading;
+	}
+
+	.links-row-short-host {
+		@apply font-semibold text-heading;
+	}
+
+	.links-row-link-copy {
+		@apply size-6 rounded-md text-text-muted opacity-100 hover:bg-surface-alt hover:text-heading;
+	}
+
+	@media (hover: hover) {
+		.links-row-link-copy {
+			@apply opacity-60 group-hover:opacity-100;
+		}
+	}
+
+	.links-row-flag,
+	.links-row-flag-error {
+		@apply h-5 gap-1 rounded-md bg-surface-alt px-1.5 text-[10px] font-medium text-text-muted;
+	}
+
+	.links-row-flag-error {
+		@apply bg-error/10 text-error;
+	}
+
+	/* Meta line: destination · who · when · health */
+	.links-row-meta {
+		@apply mt-0.5 flex min-w-0 flex-nowrap items-center gap-2 text-[13px] text-text-muted;
+	}
+
+	.links-row-meta .links-row-destination-value {
+		@apply min-w-0 shrink truncate text-[13px];
+	}
+
+	.links-row-meta .links-row-destination-icon {
+		@apply -me-1 shrink-0;
+	}
+
+	.links-row-meta-avatar,
+	.links-row-meta-time,
+	.links-row-meta-health {
+		@apply inline-flex shrink-0 cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+	}
+
+	.links-row-meta-time {
+		@apply px-0.5 text-[13px] tabular-nums text-text-muted hover:text-heading;
+	}
+
+	.links-row-meta-health {
+		@apply gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-text-muted hover:bg-surface-alt hover:text-heading;
+	}
+
+	.links-row-meta-health.is-problem {
+		@apply bg-error/5 font-medium;
+	}
+
+	.links-row-creator-avatar,
+	.links-row-creator-avatar-sm {
+		@apply size-[22px] bg-surface-alt text-[9px] font-semibold text-text-muted ring-1 ring-stroke;
+	}
+
+	.links-row-creator-avatar-lg {
+		@apply size-10 text-sm ring-0;
+	}
+
+	/* Tags */
+	.links-row-cell-tags .tag-list {
+		@apply flex-nowrap justify-end gap-1.5;
+	}
+
+	.links-row-cell-tags .tag-chip-lg {
+		@apply max-w-[12rem];
+	}
+
+	/* Clicks: a pill that opens analytics */
+	.links-row-cell-performance {
+		@apply text-end;
+	}
+
+	.links-row-clicks {
+		@apply ms-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-stroke bg-surface px-2.5 text-[13px] whitespace-nowrap text-heading transition-colors hover:border-accent/40 hover:bg-accent/5;
+		flex-direction: row;
+	}
+
+	.links-row-clicks-icon {
+		@apply shrink-0 text-accent;
+	}
+
+	.links-row-clicks-value {
+		@apply text-[13px] leading-none font-semibold tabular-nums;
+	}
+
+	.links-row-clicks-label {
+		@apply text-[13px] leading-none text-text-muted;
+	}
+
+	/* Actions */
+	.links-row-cell-actions {
+		@apply text-end;
+	}
+
+	.link-menu-trigger {
+		@apply ms-auto grid size-8 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors hover:bg-surface-alt hover:text-heading focus-visible:outline-2 focus-visible:outline-accent data-[open]:bg-surface-alt data-[open]:text-heading;
+	}
+
+	.link-menu {
+		@apply z-50 w-52 rounded-xl border border-stroke bg-surface p-1 shadow-lg shadow-black/10 outline-none transition duration-100 ease-out data-[closed]:scale-95 data-[closed]:opacity-0;
+	}
+
+	.link-menu-item {
+		@apply flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-sm text-heading data-[focus]:bg-surface-alt data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50;
+	}
+
+	.link-menu-item svg {
+		@apply shrink-0 text-text-muted;
+	}
+
+	.link-menu-item-danger,
+	.link-menu-item-danger svg {
+		@apply text-error;
+	}
+
+	.link-menu-item-danger[data-focus] {
+		@apply bg-error/10;
+	}
+
+	.link-menu-item-label {
+		@apply flex-1 truncate;
+	}
+
+	.link-menu-separator {
+		@apply mx-1 my-1 h-px bg-stroke;
+	}
+
+	/* Hover cards */
+	.hover-card-trigger {
+		@apply border-0 bg-transparent p-0;
+	}
+
+	.hover-card {
+		@apply pointer-events-auto fixed z-[60] min-w-44 max-w-72 rounded-xl border border-stroke bg-surface px-3.5 py-3 text-sm text-heading shadow-lg shadow-black/10;
+	}
+
+	.hover-card-person {
+		@apply flex flex-col items-start gap-1;
+	}
+
+	.hover-card-person-name {
+		@apply mt-1 flex items-center gap-1.5 font-semibold;
+	}
+
+	.hover-card-you {
+		@apply rounded border border-accent/20 bg-accent/10 px-1 text-[10px] font-semibold text-accent;
+	}
+
+	.hover-card-muted {
+		@apply text-xs text-text-muted;
+	}
+
+	.hover-card-dates {
+		@apply flex flex-col gap-1.5;
+	}
+
+	.hover-card-date-row {
+		@apply flex items-center justify-between gap-4 text-[13px] whitespace-nowrap;
+	}
+
+	.hover-card-date-label {
+		@apply text-xs text-text-muted;
+	}
+
+	.hover-card-tz {
+		@apply w-fit rounded bg-surface-alt px-1.5 py-0.5 font-mono text-[10px] text-text-muted;
+	}
+
+	.hover-card-stats {
+		@apply flex min-w-40 flex-col gap-1.5;
+	}
+
+	.hover-card-stat {
+		@apply flex items-center justify-between gap-6 text-[13px];
+	}
+
+	.hover-card-stat span {
+		@apply text-text-muted;
+	}
+
+	.hover-card-stat strong {
+		@apply font-semibold tabular-nums;
+	}
+
+	.hover-card-hint {
+		@apply mt-0.5 border-t border-stroke pt-1.5;
+	}
+
+	@media (max-width: 1535px) {
+		.links-row-favicon {
+			@apply size-9;
+		}
+
+		.links-row-favicon img {
+			@apply size-5;
+		}
+	}
+}
+
+@layer components {
+	/* Clicks stand out: tinted pill. */
+	.links-row-clicks {
+		@apply border-accent/20 bg-accent/[0.06] hover:border-accent/45 hover:bg-accent/10;
+	}
+
+	.links-row-clicks-value {
+		@apply text-sm;
+	}
+}

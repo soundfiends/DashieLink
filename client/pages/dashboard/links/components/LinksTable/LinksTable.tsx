@@ -39,15 +39,7 @@ import {
 import type { LinkRecord } from "../types";
 import type { LinksTableProps } from "./types";
 
-const columns = [
-	"select",
-	"link",
-	"tags",
-	"creator",
-	"performance",
-	"health",
-	"actions",
-] as const;
+const columns = ["select", "link", "tags", "performance", "actions"] as const;
 
 const LinksTable = ({
 	filterContextKey,

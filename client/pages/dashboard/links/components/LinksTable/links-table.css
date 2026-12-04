@@ -39,38 +39,25 @@
 		inline-size: 2.75rem;
 	}
 	/* DashieLink: Link takes the spare width; the rest are fixed. */
-	.links-table-col-tags {
-		inline-size: 12rem;
+	.links-table-col-select {
+		inline-size: 3rem;
 	}
-	.links-table-col-creator {
-		inline-size: 12rem;
+	.links-table-col-tags {
+		inline-size: 15rem;
 	}
 	.links-table-col-performance {
-		inline-size: 7rem;
-	}
-	.links-table-col-health {
-		inline-size: 10rem;
+		inline-size: 9.5rem;
 	}
 	.links-table-col-actions {
-		inline-size: 8.5rem;
+		inline-size: 3.75rem;
 	}
 
-	/* Smaller screens: give the Link column the room. */
 	@media (max-width: 1535px) {
 		.links-table-col-tags {
-			inline-size: 10.5rem;
-		}
-		.links-table-col-creator {
-			inline-size: 10.5rem;
+			inline-size: 12.5rem;
 		}
 		.links-table-col-performance {
-			inline-size: 6.5rem;
-		}
-		.links-table-col-health {
-			inline-size: 9rem;
-		}
-		.links-table-col-actions {
-			inline-size: 8rem;
+			inline-size: 8.5rem;
 		}
 	}
 
@@ -89,5 +76,63 @@
 	.links-table-placeholder-select,
 	.links-table-selection-placeholder {
 		@apply inline-block size-4 rounded-sm bg-surface-alt;
+	}
+}
+
+/* ---------- DashieLink: Dub-style card list ---------- */
+@layer components {
+	/* The frame steps back; each link is its own card. */
+	.links-table {
+		@apply overflow-visible rounded-none border-0 bg-transparent;
+	}
+
+	.links-table-panel-header {
+		@apply mb-1 rounded-xl border border-stroke bg-surface px-4 py-3;
+	}
+
+	.links-table-element {
+		@apply border-separate;
+		border-spacing: 0 0.625rem;
+		min-inline-size: 52rem;
+	}
+
+	.links-table-head {
+		@apply border-0 bg-transparent;
+	}
+
+	.links-table-body {
+		@apply divide-y-0;
+	}
+
+	.links-table-header-cell {
+		@apply py-1 text-[11px] text-text-muted;
+	}
+
+	.links-table-header-link {
+		@apply flex items-center justify-between gap-4;
+	}
+
+	.links-table-header-sorts {
+		@apply inline-flex items-center gap-4 normal-case;
+	}
+
+	.links-table-header-sorts .links-table-header-sort-btn {
+		@apply text-[11px];
+	}
+
+	.links-table-header-row-selected {
+		@apply bg-transparent;
+	}
+
+	.links-table-header-row-selected > th {
+		@apply bg-accent/5 py-2;
+	}
+
+	.links-table-header-row-selected > th:first-child {
+		@apply rounded-s-xl;
+	}
+
+	.links-table-header-row-selected > th:last-child {
+		@apply rounded-e-xl;
 	}
 }
