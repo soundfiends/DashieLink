@@ -393,8 +393,15 @@ class Application {
 		);
 
 		// DashieLink: short domain management.
+		$domains_cpanel           = new \PeakURL\Features\Domains\Cpanel( $settings_api, $crypto_service );
 		$this->domains_controller = new DomainsController(
-			new DomainsService( $db, $auth_service, $authorization )
+			new DomainsService(
+				$db,
+				$auth_service,
+				$authorization,
+				$domains_cpanel,
+				new \PeakURL\Features\Domains\Checker( $db, $domains_cpanel )
+			)
 		);
 		$this->tags_controller    = new TagsController(
 			new TagsService( $auth_service, $authorization )
@@ -764,6 +771,12 @@ class Application {
 				array(
 					array( 'get', '/domains', array( $domains, 'index' ) ),
 					array( 'post', '/domains', array( $domains, 'create' ) ),
+					array( 'get', '/domains/cpanel', array( $domains, 'cpanel' ) ),
+					array( 'put', '/domains/cpanel', array( $domains, 'save_cpanel' ) ),
+					array( 'delete', '/domains/cpanel', array( $domains, 'disconnect_cpanel' ) ),
+					array( 'post', '/domains/cpanel/test', array( $domains, 'test_cpanel' ) ),
+					array( 'post', '/domains/{id}/check', array( $domains, 'check' ) ),
+					array( 'post', '/domains/{id}/setup', array( $domains, 'setup' ) ),
 					array( array( 'post', 'put' ), '/domains/{id}', array( $domains, 'update' ) ),
 					array( 'delete', '/domains/{id}', array( $domains, 'delete' ) ),
 					array( 'get', '/users/{id}/domains', array( $domains, 'user_domains' ) ),

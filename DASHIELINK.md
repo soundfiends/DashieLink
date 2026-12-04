@@ -196,3 +196,25 @@ the visitor's approximate position from GeoLite2. Nearby matching ignores state
 borders (Wodonga visitors can match an Albury rule). Mobile visitors are often
 only located to the nearest capital, so state rules stay the safety net.
 
+## Adding domains (cPanel connection)
+
+**Settings → Domains → cPanel connection** stores a cPanel API token (encrypted
+with the install's auth keys) plus the cPanel address and username. With it
+connected, adding a domain:
+
+1. parks it in cPanel as an alias of the main site (API 2 `Park::park`). cPanel
+   also creates its DNS zone, so domains that use the hosting's nameservers
+   (`ns1/ns2.syd5.hostingplatform.net.au`) work with no DNS changes;
+2. starts AutoSSL (`SSL::start_autossl_check`);
+3. checks DNS → cPanel → HTTPS and shows *Connected / Waiting for DNS / Points
+   elsewhere / Getting certificate / Needs cPanel setup / Not responding*.
+
+Domains whose DNS is managed elsewhere show the exact record to add (CNAME to
+the platform domain, or A to the server IP for a bare domain) with **Copy
+instructions**. The Settings page re-checks settling domains every 20 seconds,
+and the `dashielink_domain_checks` job re-checks every domain every 6 hours.
+Removing a domain unparks it from cPanel if DASHIE Link added it.
+
+Create the token in cPanel → Security → Manage API Tokens (no expiry).
+Schema 22 adds `domains.cpanel_managed`, `setup_json`, `checked_at`.
+

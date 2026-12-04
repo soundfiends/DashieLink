@@ -25,6 +25,50 @@ export interface ShortDomain {
 	linkCount?: number;
 	createdAt?: string;
 	updatedAt?: string;
+	/** DashieLink: DASHIE Link added this domain to cPanel (admins only). */
+	cpanelManaged?: boolean;
+	/** DashieLink: latest setup check (admins only). */
+	setup?: DomainSetup | null;
+	/** Set when automatic cPanel setup failed on create. */
+	setupError?: string;
+}
+
+/** DashieLink: overall readiness of a short domain. */
+export type DomainSetupStatus =
+	| "connected"
+	| "needs_cpanel"
+	| "waiting_dns"
+	| "points_elsewhere"
+	| "securing"
+	| "attention";
+
+export interface DomainSetup {
+	status: DomainSetupStatus;
+	dns: {
+		status: "ok" | "missing" | "elsewhere";
+		current?: string[];
+		knownAs?: string | null;
+		cname?: string;
+	};
+	cpanel: {
+		status: "ok" | "missing" | "not_connected" | "error";
+		message?: string;
+	};
+	https: {
+		status: "ok" | "pending" | "waiting" | "unreachable" | "unknown";
+		message?: string;
+	};
+	serverIps: string[];
+	checkedAt: string;
+}
+
+/** DashieLink: saved cPanel connection (never includes the token). */
+export interface CpanelConnection {
+	configured: boolean;
+	url: string;
+	username: string;
+	tokenHint: string;
+	test?: { mainDomain: string; domainCount: number };
 }
 
 export interface DomainsList {
@@ -35,6 +79,12 @@ export interface DomainsList {
 	linkDefaultId?: string;
 	/** True when the current user is limited to specific domains. */
 	restricted: boolean;
+	/** DashieLink: cPanel connection (admins only). */
+	cpanel?: CpanelConnection | null;
+	/** DashieLink: addresses short domains should point to (admins only). */
+	serverIps?: string[];
+	/** DashieLink: the hosting's nameservers (admins only). */
+	nameservers?: string[];
 }
 
 export interface UserDomains {
@@ -98,6 +148,55 @@ export const domainsApi = baseApi.injectEndpoints({
 			invalidatesTags: (_result, error) => (error ? [] : DOMAIN_TAGS),
 		}),
 
+		/* DashieLink: cPanel connection + domain setup. */
+		saveCpanel: builder.mutation<
+			CpanelConnection,
+			{ url: string; username: string; token?: string }
+		>({
+			query: (body) => ({ url: "domains/cpanel", method: "PUT", body }),
+			transformResponse: (response: ApiDataResponse<CpanelConnection>) =>
+				response.data as CpanelConnection,
+			invalidatesTags: () => DOMAIN_TAGS,
+		}),
+
+		testCpanel: builder.mutation<
+			{ mainDomain: string; domainCount: number },
+			void
+		>({
+			query: () => ({ url: "domains/cpanel/test", method: "POST" }),
+			transformResponse: (
+				response: ApiDataResponse<{
+					mainDomain: string;
+					domainCount: number;
+				}>
+			) => response.data as { mainDomain: string; domainCount: number },
+		}),
+
+		disconnectCpanel: builder.mutation<void, void>({
+			query: () => ({ url: "domains/cpanel", method: "DELETE" }),
+			invalidatesTags: (_result, error) => (error ? [] : DOMAIN_TAGS),
+		}),
+
+		checkDomain: builder.mutation<ShortDomain, string>({
+			query: (id) => ({
+				url: `domains/${encodeURIComponent(id)}/check`,
+				method: "POST",
+			}),
+			transformResponse: (response: ApiDataResponse<ShortDomain>) =>
+				response.data as ShortDomain,
+			invalidatesTags: (_result, error) => (error ? [] : DOMAIN_TAGS),
+		}),
+
+		setupDomain: builder.mutation<ShortDomain, string>({
+			query: (id) => ({
+				url: `domains/${encodeURIComponent(id)}/setup`,
+				method: "POST",
+			}),
+			transformResponse: (response: ApiDataResponse<ShortDomain>) =>
+				response.data as ShortDomain,
+			invalidatesTags: () => DOMAIN_TAGS,
+		}),
+
 		getUserDomains: builder.query<UserDomains, string>({
 			query: (userId) => ({
 				url: `users/${encodeURIComponent(userId)}/domains`,
@@ -134,4 +233,9 @@ export const {
 	useDeleteDomainMutation,
 	useGetUserDomainsQuery,
 	useSetUserDomainsMutation,
+	useSaveCpanelMutation,
+	useTestCpanelMutation,
+	useDisconnectCpanelMutation,
+	useCheckDomainMutation,
+	useSetupDomainMutation,
 } = domainsApi;

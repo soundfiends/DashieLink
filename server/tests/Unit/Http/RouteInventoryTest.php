@@ -451,6 +451,36 @@ class RouteInventoryTest extends TestCase {
 			'capability' => 'admin',
 			'coverage'   => array( 'contract', 'auth' ),
 		),
+		'GET /api/v1/domains/cpanel' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'PUT /api/v1/domains/cpanel' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'DELETE /api/v1/domains/cpanel' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/domains/cpanel/test' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/domains/{id}/check' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
+		'POST /api/v1/domains/{id}/setup' => array(
+			'area'       => 'Domains',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		'POST /api/v1/domains/{id}' => array(
 			'area'       => 'Domains',
 			'capability' => 'admin',

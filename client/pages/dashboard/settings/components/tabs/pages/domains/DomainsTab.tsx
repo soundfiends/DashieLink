@@ -4,9 +4,10 @@
  * Administrators add the short domains this install answers on, set where a
  * visit to each bare domain goes, and remove unused domains.
  */
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
 	Ban,
+	ChevronDown,
 	Globe,
 	LayoutDashboard,
 	Pencil,
@@ -21,12 +22,21 @@ import { __, _n, sprintf } from "@/i18n";
 import { getErrorMessage } from "@/shared/errors";
 import { cn } from "@/shared/formatting";
 import {
+	useCheckDomainMutation,
 	useCreateDomainMutation,
 	useDeleteDomainMutation,
 	useGetDomainsQuery,
 	useUpdateDomainMutation,
 	type ShortDomain,
 } from "@/state/slices/api";
+
+import CpanelConnection from "./CpanelConnection";
+import DomainSetup, { DomainStatusBadge } from "./DomainSetup";
+
+/** Statuses that resolve on their own, so the page keeps checking. */
+const SETTLING = new Set(["waiting_dns", "securing"]);
+const POLL_MS = 20_000;
+const POLL_LIMIT = 45; // ~15 minutes
 
 /** DashieLink: on/off switch (same look as the Integrations switches). */
 function Switch({
@@ -90,6 +100,37 @@ export default function DomainsTab() {
 	);
 
 	const domains = data?.items ?? [];
+	const [checkDomain] = useCheckDomainMutation();
+	const [openSetup, setOpenSetup] = useState<Record<string, boolean>>({});
+	const platformHost =
+		domains.find((domain) => domain.isDefault)?.hostname ?? "";
+	const cpanelConnected = Boolean(data?.cpanel?.configured);
+
+	/* DashieLink: keep checking domains that are still settling. */
+	const settlingIds = domains
+		.filter((domain) => SETTLING.has(domain.setup?.status ?? ""))
+		.map((domain) => domain.id)
+		.join(",");
+	const polls = useRef(0);
+	useEffect(() => {
+		if (!settlingIds) {
+			polls.current = 0;
+			return;
+		}
+		const timer = window.setInterval(() => {
+			if (polls.current >= POLL_LIMIT || document.hidden) return;
+			polls.current += 1;
+			for (const id of settlingIds.split(",")) {
+				void checkDomain(id);
+			}
+		}, POLL_MS);
+		return () => window.clearInterval(timer);
+	}, [settlingIds, checkDomain]);
+
+	/* Domains that aren't connected start with their setup steps open. */
+	const isSetupOpen = (domain: ShortDomain) =>
+		openSetup[domain.id] ??
+		(domain.setup ? domain.setup.status !== "connected" : false);
 	const linkDefaultId = data?.linkDefaultId ?? data?.defaultDomainId ?? "";
 	const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -122,16 +163,32 @@ export default function DomainsTab() {
 			}).unwrap();
 			setHostname("");
 			setRootRedirectUrl("");
-			notification.success(
-				__("Domain added"),
-				sprintf(
-					/* translators: %s is a hostname */
-					__(
-						"Point %s at this install in cPanel (as an alias of the main domain) and turn on SSL for it."
-					),
-					created.hostname
-				)
-			);
+			setOpenSetup((open) => ({ ...open, [created.id]: true }));
+			if (created.setupError) {
+				notification.error(
+					__("Domain added, but cPanel setup failed"),
+					created.setupError
+				);
+			} else if (created.setup?.status === "connected") {
+				notification.success(
+					sprintf(
+						/* translators: %s is a hostname */
+						__("%s is connected and ready"),
+						created.hostname
+					)
+				);
+			} else {
+				notification.success(
+					__("Domain added"),
+					sprintf(
+						/* translators: %s is a hostname */
+						__(
+							"Follow the steps under %s to finish connecting it."
+						),
+						created.hostname
+					)
+				);
+			}
 		} catch (error) {
 			notification.error(
 				__("Could not add domain"),
@@ -179,6 +236,8 @@ export default function DomainsTab() {
 
 	return (
 		<div className="settings-domains">
+			<CpanelConnection connection={data?.cpanel} />
+
 			<section className="settings-section">
 				<div className="settings-section-copy">
 					<SectionTitle>{__("Short domains")}</SectionTitle>
@@ -260,177 +319,234 @@ export default function DomainsTab() {
 									</form>
 								) : (
 									<>
-										<div className="settings-domains-info">
-											<div className="settings-domains-name">
-												<Globe size={16} />
-												<bdi dir="ltr">
-													{domain.hostname}
-												</bdi>
-												{domain.id ===
-													linkDefaultId && (
-													<span className="settings-domains-badge">
-														<Star size={12} />
-														{__(
-															"Default for new links"
+										<div className="settings-domains-row">
+											<div className="settings-domains-info">
+												<div className="settings-domains-name">
+													<Globe size={16} />
+													<bdi dir="ltr">
+														{domain.hostname}
+													</bdi>
+													<button
+														type="button"
+														className="domain-status-toggle"
+														aria-expanded={isSetupOpen(
+															domain
 														)}
-													</span>
-												)}
-												{domain.isDefault && (
-													<span
-														className="settings-domains-badge settings-domains-badge-muted"
-														title={__(
-															"Your Site URL. The dashboard runs here."
-														)}
-													>
-														<LayoutDashboard
-															size={12}
-														/>
-														{__("Platform")}
-													</span>
-												)}
-												{domain.linksEnabled ===
-													false && (
-													<span className="settings-domains-badge settings-domains-badge-off">
-														<Ban size={12} />
-														{__(
-															"Not used for new links"
-														)}
-													</span>
-												)}
-											</div>
-											<p className="settings-domains-meta">
-												{sprintf(
-													/* translators: %d is a number of links */
-													_n(
-														"%d link",
-														"%d links",
-														domain.linkCount ?? 0
-													),
-													domain.linkCount ?? 0
-												)}
-												{" · "}
-												{domain.rootRedirectUrl
-													? sprintf(
-															/* translators: %s is a URL */
-															__(
-																"Root goes to %s"
-															),
-															domain.rootRedirectUrl
-														)
-													: __(
-															"Root uses the landing page setting"
-														)}
-											</p>
-										</div>
-										<div className="settings-domains-actions">
-											<label className="settings-domains-toggle">
-												<span>{__("New links")}</span>
-												<Switch
-													checked={
-														domain.linksEnabled !==
-														false
-													}
-													label={sprintf(
-														/* translators: %s is a hostname */
-														__(
-															"Allow new links on %s"
-														),
-														domain.hostname
-													)}
-													disabled={
-														busyId === domain.id ||
-														(domain.id ===
-															linkDefaultId &&
-															domain.linksEnabled !==
-																false)
-													}
-													onChange={(next) =>
-														void saveLinkSettings(
-															domain,
-															{
-																linksEnabled:
-																	next,
-															},
-															next
-																? sprintf(
-																		/* translators: %s is a hostname */
-																		__(
-																			"%s can be used for new links"
-																		),
-																		domain.hostname
-																	)
-																: sprintf(
-																		/* translators: %s is a hostname */
-																		__(
-																			"%s won’t be offered for new links. Existing links keep working."
-																		),
-																		domain.hostname
-																	)
-														)
-													}
-												/>
-											</label>
-											{domain.id !== linkDefaultId &&
-												domain.linksEnabled !==
-													false && (
-													<Button
-														variant="ghost"
-														size="sm"
-														icon={Star}
-														loading={
-															busyId === domain.id
-														}
 														onClick={() =>
-															void saveLinkSettings(
-																domain,
-																{
-																	isLinkDefault: true,
-																},
-																sprintf(
-																	/* translators: %s is a hostname */
-																	__(
-																		"New links will start on %s"
-																	),
-																	domain.hostname
-																)
+															setOpenSetup(
+																(open) => ({
+																	...open,
+																	[domain.id]:
+																		!isSetupOpen(
+																			domain
+																		),
+																})
 															)
 														}
 													>
-														{__("Make default")}
-													</Button>
-												)}
-											<Button
-												variant="ghost"
-												size="sm"
-												icon={Pencil}
-												onClick={() =>
-													setEditing({
-														id: domain.id,
-														hostname:
-															domain.hostname,
-														rootRedirectUrl:
-															domain.rootRedirectUrl ||
-															"",
-														isDefault:
-															domain.isDefault,
-													})
-												}
-											>
-												{__("Edit")}
-											</Button>
-											{!domain.isDefault && (
+														<DomainStatusBadge
+															domain={domain}
+														/>
+														<ChevronDown
+															size={12}
+															className={cn(
+																"domain-status-chevron",
+																isSetupOpen(
+																	domain
+																) &&
+																	"rotate-180"
+															)}
+															aria-hidden="true"
+														/>
+													</button>
+													{domain.id ===
+														linkDefaultId && (
+														<span className="settings-domains-badge">
+															<Star size={12} />
+															{__(
+																"Default for new links"
+															)}
+														</span>
+													)}
+													{domain.isDefault && (
+														<span
+															className="settings-domains-badge settings-domains-badge-muted"
+															title={__(
+																"Your Site URL. The dashboard runs here."
+															)}
+														>
+															<LayoutDashboard
+																size={12}
+															/>
+															{__("Platform")}
+														</span>
+													)}
+													{domain.linksEnabled ===
+														false && (
+														<span className="settings-domains-badge settings-domains-badge-off">
+															<Ban size={12} />
+															{__(
+																"Not used for new links"
+															)}
+														</span>
+													)}
+												</div>
+												<p className="settings-domains-meta">
+													{sprintf(
+														/* translators: %d is a number of links */
+														_n(
+															"%d link",
+															"%d links",
+															domain.linkCount ??
+																0
+														),
+														domain.linkCount ?? 0
+													)}
+													{" · "}
+													{domain.rootRedirectUrl
+														? sprintf(
+																/* translators: %s is a URL */
+																__(
+																	"Root goes to %s"
+																),
+																domain.rootRedirectUrl
+															)
+														: __(
+																"Root uses the landing page setting"
+															)}
+												</p>
+											</div>
+											<div className="settings-domains-actions">
+												<label className="settings-domains-toggle">
+													<span>
+														{__("New links")}
+													</span>
+													<Switch
+														checked={
+															domain.linksEnabled !==
+															false
+														}
+														label={sprintf(
+															/* translators: %s is a hostname */
+															__(
+																"Allow new links on %s"
+															),
+															domain.hostname
+														)}
+														disabled={
+															busyId ===
+																domain.id ||
+															(domain.id ===
+																linkDefaultId &&
+																domain.linksEnabled !==
+																	false)
+														}
+														onChange={(next) =>
+															void saveLinkSettings(
+																domain,
+																{
+																	linksEnabled:
+																		next,
+																},
+																next
+																	? sprintf(
+																			/* translators: %s is a hostname */
+																			__(
+																				"%s can be used for new links"
+																			),
+																			domain.hostname
+																		)
+																	: sprintf(
+																			/* translators: %s is a hostname */
+																			__(
+																				"%s won’t be offered for new links. Existing links keep working."
+																			),
+																			domain.hostname
+																		)
+															)
+														}
+													/>
+												</label>
+												{domain.id !== linkDefaultId &&
+													domain.linksEnabled !==
+														false && (
+														<Button
+															variant="ghost"
+															size="sm"
+															icon={Star}
+															loading={
+																busyId ===
+																domain.id
+															}
+															onClick={() =>
+																void saveLinkSettings(
+																	domain,
+																	{
+																		isLinkDefault: true,
+																	},
+																	sprintf(
+																		/* translators: %s is a hostname */
+																		__(
+																			"New links will start on %s"
+																		),
+																		domain.hostname
+																	)
+																)
+															}
+														>
+															{__("Make default")}
+														</Button>
+													)}
 												<Button
 													variant="ghost"
 													size="sm"
-													icon={Trash2}
+													icon={Pencil}
 													onClick={() =>
-														setPendingDelete(domain)
+														setEditing({
+															id: domain.id,
+															hostname:
+																domain.hostname,
+															rootRedirectUrl:
+																domain.rootRedirectUrl ||
+																"",
+															isDefault:
+																domain.isDefault,
+														})
 													}
 												>
-													{__("Remove")}
+													{__("Edit")}
 												</Button>
-											)}
+												{!domain.isDefault && (
+													<Button
+														variant="ghost"
+														size="sm"
+														icon={Trash2}
+														onClick={() =>
+															setPendingDelete(
+																domain
+															)
+														}
+													>
+														{__("Remove")}
+													</Button>
+												)}
+											</div>
 										</div>
+										{isSetupOpen(domain) ? (
+											<DomainSetup
+												domain={domain}
+												serverIps={
+													data?.serverIps ?? []
+												}
+												nameservers={
+													data?.nameservers ?? []
+												}
+												platformHost={platformHost}
+												cpanelConnected={
+													cpanelConnected
+												}
+											/>
+										) : null}
 									</>
 								)}
 							</li>
@@ -444,7 +560,7 @@ export default function DomainsTab() {
 					<SectionTitle>{__("Add a domain")}</SectionTitle>
 					<p className="settings-group-description">
 						{__(
-							"In cPanel, add the domain as an alias of this install (Domains → Create a New Domain, sharing the same document root) and run AutoSSL before using it."
+							"Enter a domain or subdomain you own. With cPanel connected, DASHIE Link adds it to your hosting and requests its certificate straight away. Then point its DNS here, if it doesn’t already."
 						)}
 					</p>
 				</div>
