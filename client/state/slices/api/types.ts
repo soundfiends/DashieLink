@@ -415,6 +415,8 @@ export interface BulkCreateUrlsPayload {
 	urls: Array<ImportRecord | PasteImportRequestItem>;
 	/** DashieLink: what to do when a short link already exists. */
 	onDuplicate?: "skip" | "update";
+	/** DashieLink: label links as imported from this source instead of under the importer. */
+	importSource?: string;
 }
 
 /**

@@ -92,6 +92,7 @@ const FileUpload = ({
 	setImportStatus,
 	sampleData,
 	compact = false,
+	importSource,
 }: FileUploadProps) => {
 	const notification = useNotification();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -461,7 +462,8 @@ const FileUpload = ({
 
 	const processImport = async (
 		data: ImportRecord[],
-		onDuplicate: "skip" | "update" = "update"
+		onDuplicate: "skip" | "update" = "update",
+		source?: string
 	) => {
 		setPendingFile(null);
 		setImportStatus("processing");
@@ -477,6 +479,7 @@ const FileUpload = ({
 				const result = await bulkCreateUrl({
 					urls: chunk,
 					onDuplicate,
+					...(source ? { importSource: source } : {}),
 				}).unwrap();
 
 				if (result.data) {
@@ -563,6 +566,7 @@ const FileUpload = ({
 							pending={pendingFile}
 							onCancel={() => setPendingFile(null)}
 							onImport={processImport}
+							importSource={importSource}
 						/>
 					)}
 

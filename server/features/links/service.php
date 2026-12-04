@@ -721,6 +721,13 @@ class Service {
 		// updated with the imported history instead of failing.
 		$update_existing = 'update' === (string) ( $payload['onDuplicate'] ?? 'skip' );
 
+		// DashieLink: show imported links as "Imported from …" instead of under
+		// the person who ran the import (they stay the internal owner).
+		$import_source = strtolower( trim( (string) ( $payload['importSource'] ?? '' ) ) );
+		if ( 1 !== preg_match( '/^[a-z0-9-]{1,32}$/', $import_source ) ) {
+			$import_source = '';
+		}
+
 		foreach ( $payload['urls'] as $item ) {
 			if ( ! is_array( $item ) ) {
 				$errors[] = array(
@@ -739,6 +746,15 @@ class Service {
 						throw new ApiException( __( 'This short link already exists.', 'peakurl' ), 409 );
 					}
 
+					// Only relabel links the importer owns and that aren't labelled yet.
+					if (
+						'' !== $import_source &&
+						empty( $existing['import_source'] ) &&
+						(string) ( $existing['user_id'] ?? '' ) === (string) ( $user['id'] ?? '' )
+					) {
+						$this->mark_import_source( (string) $existing['id'], $import_source );
+					}
+
 					$updated[] = $this->apply_import_to_existing( $request, $user, $existing, $item );
 					continue;
 				}
@@ -747,6 +763,9 @@ class Service {
 					$request,
 					$item,
 				);
+				if ( '' !== $import_source && ! empty( $created['id'] ) ) {
+					$this->mark_import_source( (string) $created['id'], $import_source );
+				}
 
 				$results[] = $this->apply_import_history( $request, $user, (string) ( $created['id'] ?? '' ), $item ) ?? $created;
 			} catch ( \Throwable $e ) {
@@ -786,6 +805,23 @@ class Service {
 			'results' => $results,
 			'updated' => $updated,
 			'errors'  => $errors,
+		);
+	}
+
+	/**
+	 * DashieLink: label a link as imported (shown instead of its creator).
+	 *
+	 * @param string $id     URL id.
+	 * @param string $source Source, e.g. "dub".
+	 * @return void
+	 */
+	private function mark_import_source( string $id, string $source ): void {
+		$this->db_handle()->query(
+			'UPDATE urls SET import_source = :source WHERE id = :id',
+			array(
+				'source' => $source,
+				'id'     => $id,
+			)
 		);
 	}
 
@@ -1147,7 +1183,9 @@ class Service {
 			'id'             => (string) ( $row['id'] ?? '' ),
 			'userId'         => (string) ( $row['user_id'] ?? $row['userId'] ?? '' ),
 			// DashieLink: who created the link (name + avatar, no email).
-			'createdBy'      => \PeakURL\Features\Users\Directory::person( (string) ( $row['user_id'] ?? $row['userId'] ?? '' ) ),
+			// DashieLink: imported links show where they came from instead of a person.
+			'importSource'   => ! empty( $row['import_source'] ) ? (string) $row['import_source'] : null,
+			'createdBy'      => ! empty( $row['import_source'] ) ? null : \PeakURL\Features\Users\Directory::person( (string) ( $row['user_id'] ?? $row['userId'] ?? '' ) ),
 			'shortCode'      => (string) ( $row['short_code'] ?? $row['shortCode'] ?? '' ),
 			'alias'          => (string) ( $row['alias'] ?? '' ),
 			'shortUrl'       => $short_url,

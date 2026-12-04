@@ -842,3 +842,18 @@
 		@apply h-6 rounded-md px-1.5 text-[11px];
 	}
 }
+
+/* DashieLink: imported links show a source badge instead of a person. */
+@layer components {
+	.links-row-creator-avatar.links-row-import-avatar {
+		@apply bg-surface-alt text-text-muted ring-1 ring-stroke;
+	}
+
+	.links-row-import-avatar svg {
+		@apply size-3;
+	}
+
+	.links-row-creator-avatar-lg.links-row-import-avatar svg {
+		@apply size-5;
+	}
+}

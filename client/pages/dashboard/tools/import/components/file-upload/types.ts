@@ -29,6 +29,9 @@ export interface FileUploadProps {
 
 	/** DashieLink: hide the format guide and sample sidebar (used on the Dub page). */
 	compact?: boolean;
+
+	/** DashieLink: import source label (e.g. "dub"); defaults the "Show as" choice to it. */
+	importSource?: string;
 }
 
 /**

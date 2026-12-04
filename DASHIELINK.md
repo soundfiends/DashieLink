@@ -96,6 +96,8 @@ and OS.
 - Existing links get their clicks, dates and tags updated. Destinations are never changed.
 - Dub separates tags with commas, but show names contain commas too. Short pieces followed by an "X & Y" piece stay together, so "Beau, Cat & Woodsy, Triple M 1000" → "Beau, Cat & Woodsy" + "Triple M 1000". `|` and `;` always separate tags.
 
+- **Shown as "Imported from Dub"** (schema 24, `urls.import_source`): the review step has *Show these links as created by* — *Imported from Dub* (default here) or *Me*. Imported links show a download badge instead of a person, and **Created by: Imported** filters them. Internally the link is still owned (`urls.user_id`) by whoever ran the import — that column is NOT NULL with a cascading foreign key in upstream PeakURL, so it's left alone. Re-running step 1 with *Update it* relabels links already imported by you. The generic File Upload page defaults to *Me* and labels with "file".
+
 **2. Click history** (Dub → Events → date range → Download as CSV):
 - **Reading:** the browser streams the CSV and posts batches of 1,000 to `POST /imports/dub-events` (admin only).
 - **Each click becomes a real `clicks` row:** time converted from the export's time zone, country/city, device, browser, OS and referrer. The visitor is the IP plus device details.

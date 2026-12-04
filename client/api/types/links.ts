@@ -107,6 +107,8 @@ export interface LinkRecord {
 	folderId?: string | null;
 	/** DashieLink: creator's name and avatar (null if their account was removed). */
 	createdBy?: LinkCreator | null;
+	/** DashieLink: where an imported link came from (e.g. "dub"); shown instead of a creator. */
+	importSource?: string | null;
 	/** DashieLink: region targeting rules. */
 	geoRules?: GeoRule[] | null;
 	userId?: string | null;

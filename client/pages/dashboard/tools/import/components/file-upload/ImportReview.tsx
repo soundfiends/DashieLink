@@ -47,7 +47,21 @@ export interface PendingImport {
 interface ImportReviewProps {
 	pending: PendingImport;
 	onCancel: () => void;
-	onImport: (rows: ImportRecord[], onDuplicate: "skip" | "update") => void;
+	onImport: (
+		rows: ImportRecord[],
+		onDuplicate: "skip" | "update",
+		importSource?: string
+	) => void;
+	/** DashieLink: source to label links with (e.g. "dub"). Defaults the choice to it. */
+	importSource?: string;
+}
+
+/** DashieLink: friendly name for an import source. */
+export function importSourceName(source?: string | null): string {
+	if (!source) return "";
+	if (source === "dub") return "Dub";
+	if (source === "file") return __("a file");
+	return source.charAt(0).toUpperCase() + source.slice(1);
 }
 
 /** "skip" | "create" | "tag:<id>" */
@@ -114,6 +128,7 @@ export default function ImportReview({
 	pending,
 	onCancel,
 	onImport,
+	importSource,
 }: ImportReviewProps) {
 	const notification = useNotification();
 	const { data: tagData, isLoading } = useGetLinkTagsQuery();
@@ -188,6 +203,10 @@ export default function ImportReview({
 
 	const [overrides, setOverrides] = useState<Record<string, TagTarget>>({});
 	const [onDuplicate, setOnDuplicate] = useState<"update" | "skip">("update");
+	const labelSource = importSource || "file";
+	const [showAs, setShowAs] = useState<"imported" | "me">(
+		importSource ? "imported" : "me"
+	);
 	const [fallbackTag, setFallbackTag] = useState<string>(NONE);
 	const [newTagBrand, setNewTagBrand] = useState<string>(NONE);
 	const [bulkTarget, setBulkTarget] = useState<string>(NONE);
@@ -324,7 +343,11 @@ export default function ImportReview({
 				return { ...row, tags: ids.length ? ids : undefined };
 			});
 
-			onImport(rows, onDuplicate);
+			onImport(
+				rows,
+				onDuplicate,
+				showAs === "imported" ? labelSource : undefined
+			);
 		} catch (err) {
 			notification.error(
 				__("Couldn’t create the new tags"),
@@ -430,6 +453,63 @@ export default function ImportReview({
 					)}
 				</p>
 			)}
+
+			{/* Who the links show as created by */}
+			<section className="import-review-section">
+				<h3 className="import-review-heading">
+					{__("Show these links as created by")}
+				</h3>
+				<div className="import-review-choices" role="radiogroup">
+					{(
+						[
+							[
+								"imported",
+								sprintf(
+									/* translators: %s is where the links came from, e.g. Dub */
+									__("Imported from %s"),
+									importSourceName(labelSource)
+								),
+								__(
+									"No person is shown as the creator. Links stay owned by your account behind the scenes. With “Update it” below, links you imported before are relabelled too."
+								),
+							],
+							[
+								"me",
+								__("Me"),
+								__(
+									"Show your name and avatar on every imported link."
+								),
+							],
+						] as const
+					).map(([value, title, copy]) => (
+						<label
+							key={value}
+							className={cn(
+								"import-review-choice",
+								showAs === value &&
+									"import-review-choice-active"
+							)}
+						>
+							<input
+								type="radio"
+								aria-label={title}
+								name="import-show-as"
+								value={value}
+								checked={showAs === value}
+								onChange={() => setShowAs(value)}
+							/>
+							<span>
+								<span className="import-review-choice-title">
+									{title}
+								</span>
+								<span className="import-review-choice-copy">
+									{copy}
+								</span>
+							</span>
+						</label>
+					))}
+				</div>
+			</section>
 
 			{/* Existing links */}
 			<section className="import-review-section">

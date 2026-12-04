@@ -7,6 +7,7 @@ import {
 	CornerDownRight,
 	Globe,
 	MousePointerClick,
+	Download,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -31,6 +32,7 @@ import { useShortDomains } from "../../DomainSelect";
 import { TagList } from "../../Tags";
 import { AnimatedNumber } from "@/components";
 import HoverCard from "./HoverCard";
+import { importSourceName } from "@/pages/dashboard/tools/import/components/file-upload/ImportReview";
 import LinkActionsMenu, {
 	LINK_MENU_ICONS,
 	type LinkMenuAction,
@@ -174,6 +176,9 @@ function LinkRow({
 		.join("\n");
 
 	const creator = link.createdBy;
+	const importedFrom = link.importSource
+		? importSourceName(link.importSource)
+		: "";
 	const creatorName = creator?.name || __("Former team member");
 	const isMine = isOwner;
 	const shortLabel = `${linkHost}${shortCode}`;
@@ -445,35 +450,75 @@ function LinkRow({
 
 							<span className="links-row-meta-info">
 								{/* Who made it: avatar, details on hover. */}
-								<HoverCard
-									className="links-row-meta-avatar"
-									label={sprintf(
-										/* translators: %s is a person's name */
-										__("Created by %s"),
-										creatorName
-									)}
-									content={
-										<div className="hover-card-person">
-											<CreatorAvatar
-												creator={creator}
-												size="lg"
-											/>
-											<div className="hover-card-person-name">
-												{creatorName}
-												{isMine ? (
-													<span className="hover-card-you">
-														{__("You")}
-													</span>
-												) : null}
+								{importedFrom ? (
+									<HoverCard
+										className="links-row-meta-avatar"
+										label={sprintf(
+											/* translators: %s is where the link came from, e.g. Dub */
+											__("Imported from %s"),
+											importedFrom
+										)}
+										content={
+											<div className="hover-card-person">
+												<span
+													className="links-row-creator-avatar links-row-creator-avatar-lg links-row-import-avatar"
+													aria-hidden="true"
+												>
+													<Download />
+												</span>
+												<div className="hover-card-person-name">
+													{sprintf(
+														/* translators: %s is where the link came from, e.g. Dub */
+														__("Imported from %s"),
+														importedFrom
+													)}
+												</div>
+												<div className="hover-card-muted">
+													{__(
+														"Brought across with its original created date and clicks"
+													)}
+												</div>
 											</div>
-											<div className="hover-card-muted">
-												{__("Created this link")}
+										}
+									>
+										<span
+											className="links-row-creator-avatar links-row-creator-avatar-sm links-row-import-avatar"
+											aria-hidden="true"
+										>
+											<Download />
+										</span>
+									</HoverCard>
+								) : (
+									<HoverCard
+										className="links-row-meta-avatar"
+										label={sprintf(
+											/* translators: %s is a person's name */
+											__("Created by %s"),
+											creatorName
+										)}
+										content={
+											<div className="hover-card-person">
+												<CreatorAvatar
+													creator={creator}
+													size="lg"
+												/>
+												<div className="hover-card-person-name">
+													{creatorName}
+													{isMine ? (
+														<span className="hover-card-you">
+															{__("You")}
+														</span>
+													) : null}
+												</div>
+												<div className="hover-card-muted">
+													{__("Created this link")}
+												</div>
 											</div>
-										</div>
-									}
-								>
-									<CreatorAvatar creator={creator} />
-								</HoverCard>
+										}
+									>
+										<CreatorAvatar creator={creator} />
+									</HoverCard>
+								)}
 
 								{/* When: short time, full date on hover. */}
 								{activeDateString ? (
