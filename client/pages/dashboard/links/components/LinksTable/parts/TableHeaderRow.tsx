@@ -270,7 +270,9 @@ function TableHeaderRow({
 					</span>
 				</div>
 			</th>
-			<th className="links-table-header-cell">{__("Tags")}</th>
+			<th className="links-table-header-cell links-table-header-cell-tags">
+				{__("Tags")}
+			</th>
 			<th
 				className="links-table-header-cell links-table-header-cell-performance"
 				aria-sort={sortBy === "clicks" ? appliedSort : undefined}

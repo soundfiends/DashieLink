@@ -818,3 +818,27 @@
 		@apply text-success;
 	}
 }
+
+/* ---------- DashieLink: tags fit their column, centred under the header ---------- */
+@layer components {
+	.links-table-header-cell-tags {
+		@apply text-center;
+	}
+
+	.links-row-cell-tags .tag-list {
+		@apply flex-wrap justify-center gap-1;
+	}
+
+	/* Smaller chips that use the full column before truncating. */
+	.links-row-cell-tags .tag-chip-lg {
+		@apply max-w-full gap-1 rounded-md px-2 py-0.5 text-xs leading-5 font-semibold;
+	}
+
+	.links-row-cell-tags .tag-chip-lg .tag-chip-icon {
+		@apply size-3;
+	}
+
+	.links-row-cell-tags .tag-list-more-lg {
+		@apply h-6 rounded-md px-1.5 text-[11px];
+	}
+}
