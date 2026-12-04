@@ -1176,7 +1176,7 @@ class Service {
 				: ( is_array( $row['geoRules'] ?? null ) ? $row['geoRules'] : array() ),
 			'clicks'         => (int) ( $row['click_count'] ?? $row['clicks'] ?? 0 ),
 			// DashieLink: clicks imported from another service (already in `clicks` unless a date range is applied).
-			'importedClicks' => (int) ( $row['imported_clicks'] ?? 0 ),
+			'importedClicks' => max( 0, (int) ( $row['imported_clicks'] ?? 0 ) - (int) ( $row['imported_event_clicks'] ?? 0 ) ),
 			'uniqueClicks'   => (int) ( $row['unique_click_count'] ?? $row['uniqueClicks'] ?? 0 ),
 			'status'         => ( 'active' === (string) ( $row['status'] ?? 'active' ) && $this->validator->is_public_link_expired( $row ) )
 				? 'expired'

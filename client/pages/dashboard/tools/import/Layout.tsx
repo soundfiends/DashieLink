@@ -1,5 +1,5 @@
 import { useLocation } from "react-router";
-import { ClipboardPaste, CodeXml, FileUp } from "lucide-react";
+import { ArrowRightLeft, ClipboardPaste, CodeXml, FileUp } from "lucide-react";
 
 import { __ } from "@/i18n";
 
@@ -17,6 +17,7 @@ function Layout({ children }: ImportLayoutProps) {
 		{ id: "file", name: __("File Upload"), icon: FileUp },
 		{ id: "api", name: __("API Import"), icon: CodeXml },
 		{ id: "paste", name: __("Paste URLs"), icon: ClipboardPaste },
+		{ id: "dub", name: __("From Dub"), icon: ArrowRightLeft },
 	];
 
 	return (

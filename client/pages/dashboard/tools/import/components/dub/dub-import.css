@@ -1,0 +1,203 @@
+/* DashieLink: Tools → Import → From Dub */
+@layer components {
+	.dub-import {
+		@apply space-y-5;
+	}
+
+	.dub-import-intro {
+		@apply rounded-xl border border-stroke bg-surface px-5 py-4;
+	}
+
+	.dub-import-intro h2 {
+		@apply text-base font-semibold text-heading;
+	}
+
+	.dub-import-intro > p {
+		@apply mt-1 max-w-3xl text-sm text-text-muted;
+	}
+
+	.dub-checklist {
+		@apply mt-3 rounded-lg bg-surface-alt px-3 py-2 text-sm;
+	}
+
+	.dub-checklist summary {
+		@apply flex cursor-pointer items-center gap-2 font-medium text-heading;
+	}
+
+	.dub-checklist summary svg {
+		@apply size-4 text-accent;
+	}
+
+	.dub-checklist ol {
+		@apply mt-2 list-decimal space-y-1 ps-6 text-xs leading-5 text-text-muted;
+	}
+
+	.dub-step {
+		@apply space-y-4 rounded-xl border border-stroke bg-surface px-5 py-4;
+	}
+
+	.dub-step-head {
+		@apply flex items-start gap-3;
+	}
+
+	.dub-step-number {
+		@apply grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-white;
+	}
+
+	.dub-step-head h3 {
+		@apply flex items-center gap-1.5 text-sm font-semibold text-heading;
+	}
+
+	.dub-step-head h3 svg {
+		@apply size-4 text-accent;
+	}
+
+	.dub-step-head p {
+		@apply mt-0.5 max-w-3xl text-xs leading-5 text-text-muted;
+	}
+
+	.dub-events {
+		@apply space-y-3;
+	}
+
+	.dub-drop {
+		@apply flex w-full cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-stroke bg-surface-alt/40 px-4 py-6 text-center transition-colors hover:border-accent/50 hover:bg-accent/5;
+	}
+
+	.dub-drop svg {
+		@apply mb-1 size-6 text-accent;
+	}
+
+	.dub-drop-title {
+		@apply text-sm font-semibold text-heading;
+	}
+
+	.dub-drop-copy {
+		@apply text-xs text-text-muted;
+	}
+
+	.dub-files {
+		@apply divide-y divide-stroke rounded-lg border border-stroke text-sm;
+	}
+
+	.dub-files li {
+		@apply flex items-center gap-2 px-3 py-2;
+	}
+
+	.dub-files li svg {
+		@apply size-4 shrink-0 text-accent;
+	}
+
+	.dub-file-name {
+		@apply min-w-0 flex-1 truncate text-heading;
+	}
+
+	.dub-file-size,
+	.dub-files-range {
+		@apply text-xs text-text-muted;
+	}
+
+	.dub-note {
+		@apply flex gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5 text-heading;
+	}
+
+	.dub-note svg {
+		@apply mt-0.5 size-4 shrink-0 text-warning;
+	}
+
+	.dub-note-error {
+		@apply border-error/30 bg-error/10;
+	}
+
+	.dub-note-error svg {
+		@apply text-error;
+	}
+
+	.dub-events-options {
+		@apply grid items-end gap-4 sm:grid-cols-[minmax(0,22rem)_1fr];
+	}
+
+	.dub-events-start {
+		@apply flex justify-end;
+	}
+
+	.dub-progress {
+		@apply space-y-3 rounded-xl border border-stroke px-4 py-3;
+	}
+
+	.dub-progress-head {
+		@apply flex items-center justify-between text-sm;
+	}
+
+	.dub-progress-title {
+		@apply font-semibold text-heading;
+	}
+
+	.dub-progress-meta {
+		@apply text-xs tabular-nums text-text-muted;
+	}
+
+	.dub-progress-track {
+		@apply h-2 overflow-hidden rounded-full bg-surface-alt;
+	}
+
+	.dub-progress-track span {
+		@apply block h-full rounded-full bg-accent transition-[width] duration-300;
+	}
+
+	.dub-progress-stats {
+		@apply grid grid-cols-2 gap-3 sm:grid-cols-4;
+	}
+
+	.dub-progress-stats dt {
+		@apply text-[11px] text-text-muted;
+	}
+
+	.dub-progress-stats dd {
+		@apply text-lg font-bold tabular-nums text-heading;
+	}
+
+	.dub-progress-actions {
+		@apply flex flex-wrap items-center justify-end gap-2;
+	}
+
+	.dub-progress-hint {
+		@apply me-auto text-xs text-text-muted;
+	}
+
+	.dub-done {
+		@apply flex gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-heading;
+	}
+
+	.dub-done svg {
+		@apply mt-0.5 size-4 shrink-0 text-success;
+	}
+
+	.dub-missing {
+		@apply space-y-2 rounded-lg border border-stroke px-3 py-3;
+	}
+
+	.dub-missing-head {
+		@apply flex flex-wrap items-start justify-between gap-3 text-xs leading-5 text-text-muted;
+	}
+
+	.dub-missing-head p {
+		@apply max-w-2xl;
+	}
+
+	.dub-missing-list {
+		@apply grid gap-1 text-xs sm:grid-cols-2;
+	}
+
+	.dub-missing-list li {
+		@apply flex items-center justify-between gap-2 rounded bg-surface-alt px-2 py-1;
+	}
+
+	.dub-missing-list code {
+		@apply truncate font-mono text-[11px] text-heading;
+	}
+
+	.dub-missing-more {
+		@apply text-text-muted;
+	}
+}

@@ -23,11 +23,49 @@ import ImportReview, { type PendingImport } from "./ImportReview";
 /**
  * DashieLink: split a "tag1, tag2" (or "tag1|tag2") cell into tag names.
  */
-const splitTagList = (value: string): string[] =>
-	value
-		.split(/[,|;]/)
-		.map((tag) => tag.trim())
-		.filter(Boolean);
+/**
+ * DashieLink: split a tag cell into tag names.
+ *
+ * Dub joins tags with commas, but show names can contain commas too
+ * ("Beau, Cat & Woodsy"). Short pieces followed by an "X & Y" piece are kept
+ * together as one name: "Fifi, Fev & Nick, Hit Network" → ["Fifi, Fev & Nick",
+ * "Hit Network"]. "|" and ";" always separate tags.
+ */
+export const splitTagList = (value: string): string[] =>
+	value.split(/[|;]/).flatMap((part) => {
+		const pieces = part
+			.split(",")
+			.map((piece) => piece.trim())
+			.filter(Boolean);
+		const tags: string[] = [];
+		let i = 0;
+		while (i < pieces.length) {
+			let merged = false;
+			if (!pieces[i]!.includes("&")) {
+				for (let k = i + 1; k < Math.min(pieces.length, i + 3); k++) {
+					const between = pieces.slice(i, k);
+					if (
+						pieces[k]!.includes(" & ") &&
+						between.every(
+							(p) =>
+								!p.includes("&") && p.split(/\s+/).length <= 2
+						)
+					) {
+						tags.push(pieces.slice(i, k + 1).join(", "));
+						i = k + 1;
+						merged = true;
+						break;
+					}
+					if (pieces[k]!.includes("&")) break;
+				}
+			}
+			if (!merged) {
+				tags.push(pieces[i]!);
+				i += 1;
+			}
+		}
+		return tags;
+	});
 
 /**
  * DashieLink: split a full short link ("https://go.brand.com/promo") into
@@ -53,6 +91,7 @@ const FileUpload = ({
 	importStatus,
 	setImportStatus,
 	sampleData,
+	compact = false,
 }: FileUploadProps) => {
 	const notification = useNotification();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -505,7 +544,7 @@ const FileUpload = ({
 	return (
 		<div
 			className={
-				pendingFile && importStatus === "idle"
+				compact || (pendingFile && importStatus === "idle")
 					? "import-file-grid import-file-grid-review"
 					: "import-file-grid"
 			}
@@ -553,14 +592,17 @@ const FileUpload = ({
 					)}
 				</div>
 
-				{!(pendingFile && importStatus === "idle") && (
+				{!compact && !(pendingFile && importStatus === "idle") && (
 					<FormatRequirements />
 				)}
 			</div>
 
 			<div
 				className="import-file-sidebar"
-				hidden={Boolean(pendingFile && importStatus === "idle")}
+				hidden={Boolean(
+					(pendingFile && importStatus === "idle") ||
+					(compact && importStatus !== "completed")
+				)}
 			>
 				{importStatus === "completed" ? (
 					<ImportDetails results={importResults} />

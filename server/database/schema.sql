@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS urls (
     geo_rules TEXT DEFAULT NULL,
     brand_id VARCHAR(40) DEFAULT NULL,
     imported_clicks INT NOT NULL DEFAULT 0,
+    imported_event_clicks INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_urls_domain_short_code (domain_id, short_code),
@@ -127,8 +128,10 @@ CREATE TABLE IF NOT EXISTS clicks (
     user_agent TEXT DEFAULT NULL,
     route_key VARCHAR(191) DEFAULT NULL,
     route_url TEXT DEFAULT NULL,
+    external_id VARCHAR(64) DEFAULT NULL,
     KEY idx_clicks_clicked_at (clicked_at),
     KEY idx_clicks_url_clicked_at (url_id, clicked_at),
+    UNIQUE KEY uniq_clicks_external_id (external_id),
     CONSTRAINT fk_clicks_url_id FOREIGN KEY (url_id) REFERENCES urls (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -481,6 +481,11 @@ class RouteInventoryTest extends TestCase {
 			'capability' => 'admin',
 			'coverage'   => array( 'contract', 'auth' ),
 		),
+		'POST /api/v1/imports/dub-events' => array(
+			'area'       => 'Imports',
+			'capability' => 'admin',
+			'coverage'   => array( 'contract', 'auth' ),
+		),
 		'POST /api/v1/domains/{id}' => array(
 			'area'       => 'Domains',
 			'capability' => 'admin',
