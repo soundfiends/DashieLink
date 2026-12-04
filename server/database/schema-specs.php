@@ -281,6 +281,15 @@ class SchemaSpecs {
 					'name'       => 'visitor_hash',
 					'definition' => 'CHAR(64) DEFAULT NULL',
 				),
+				// DashieLink: which region rule sent the visitor where.
+				array(
+					'name'       => 'route_key',
+					'definition' => 'VARCHAR(191) DEFAULT NULL',
+				),
+				array(
+					'name'       => 'route_url',
+					'definition' => 'TEXT DEFAULT NULL',
+				),
 				array(
 					'name'       => 'country_code',
 					'definition' => 'VARCHAR(8) DEFAULT NULL',

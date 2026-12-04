@@ -170,3 +170,18 @@ Notes:
   `server/features/links/creator.php` (tags on create).
 - After merging, check that the same alias on two domains redirects to
   separate destinations, including straight after an edit.
+
+## Region routing analytics
+
+Each click on a region-targeted link records which rule it matched
+(`clicks.route_key`: `COUNTRY|REGION|city`, or `default`) and the URL the visitor
+was sent to (`clicks.route_url`). Schema 21.
+
+The link's **Location** tab shows a **Region routing** breakdown for the selected
+period: every rule (including ones with no clicks yet), "Everyone else", and rules
+that have since been changed or removed. Clicks recorded before schema 21 have no
+route and are counted separately.
+
+Rules are checked top to bottom and the first match wins, so a city rule listed
+below its state's rule never matches.
+

@@ -323,7 +323,30 @@ export interface CityLocation {
 /**
  * Location analytics payload returned for one short link.
  */
+/** DashieLink: clicks sent down one region-targeting route. */
+export interface RegionRoute {
+	key: string;
+	/** "rule" = current rule, "default" = everyone else, "removed" = rule since changed. */
+	type: "rule" | "default" | "removed";
+	country: string;
+	region: string;
+	city: string;
+	destination: string;
+	clicks: number;
+	visitors: number;
+}
+
+/** DashieLink: where region-targeted visitors were sent. */
+export interface RegionRouting {
+	routes: RegionRoute[];
+	trackedClicks: number;
+	/** Clicks recorded before routing was tracked. */
+	untrackedClicks: number;
+}
+
 export interface LinkLocationPayload {
+	/** DashieLink: present for links with region targeting. */
+	routing?: RegionRouting | null;
 	countries?: CountryLocation[];
 	cities?: CityLocation[];
 	totalClicks?: number;

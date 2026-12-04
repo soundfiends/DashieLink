@@ -5,6 +5,7 @@ import { WorldMap } from "@/components";
 import { __, sprintf } from "@/i18n";
 import { isDocumentRtl } from "@/i18n/direction";
 import { useGetLinkLocationQuery } from "@/state/slices/api";
+import RegionRouting from "./RegionRouting";
 import { useAdminAccess } from "@/hooks";
 import { formatCount, getCountryFlagEmoji } from "@/shared/formatting";
 import { getErrorMessage } from "@/shared/errors";
@@ -262,6 +263,9 @@ function TrafficLocationTab({
 	if (!hasData) {
 		return (
 			<div className="links-location-tab">
+				{payload.routing ? (
+					<RegionRouting routing={payload.routing} />
+				) : null}
 				{/* Top Countries Section */}
 				<div className="links-drawer-section">
 					<h3 className="links-drawer-section-title mb-4">
@@ -335,6 +339,10 @@ function TrafficLocationTab({
 
 	return (
 		<div className="links-location-tab">
+			{payload.routing ? (
+				<RegionRouting routing={payload.routing} />
+			) : null}
+
 			{/* Summary Card */}
 			<div className="links-drawer-summary-alt">
 				<div className="links-drawer-summary-inner">
