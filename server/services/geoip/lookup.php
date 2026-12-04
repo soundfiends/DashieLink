@@ -141,11 +141,16 @@ class Lookup {
 		$city        = is_array( $record['city'] ?? null ) ? $record['city'] : array();
 		$region_code = strtoupper( trim( (string) ( $subdivision['iso_code'] ?? '' ) ) );
 
+		$location = is_array( $record['location'] ?? null ) ? $record['location'] : array();
+
 		return array(
 			'country_code' => $this->normalize_country_code( (string) ( $country['iso_code'] ?? '' ) ),
 			'region_code'  => '' !== $region_code ? $region_code : null,
 			'region_name'  => $this->get_display_name( $subdivision ),
 			'city_name'    => $this->get_display_name( $city ),
+			// DashieLink: approximate position, for "nearby" region rules.
+			'latitude'     => isset( $location['latitude'] ) ? (float) $location['latitude'] : null,
+			'longitude'    => isset( $location['longitude'] ) ? (float) $location['longitude'] : null,
 		);
 	}
 

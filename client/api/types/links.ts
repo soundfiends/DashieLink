@@ -60,6 +60,11 @@ export interface GeoRule {
 	city?: string;
 	/** Destination for matching visitors. */
 	url: string;
+	/** DashieLink: also match visitors within this many km of the city (0 = exact city only). */
+	radius?: number;
+	/** City coordinates (set by the server when radius > 0). */
+	lat?: number;
+	lng?: number;
 }
 
 /** DashieLink: a tag attached to a link. */

@@ -331,6 +331,8 @@ export interface RegionRoute {
 	country: string;
 	region: string;
 	city: string;
+	/** Nearby distance in km for city rules (0 = exact city). */
+	radius?: number;
 	destination: string;
 	clicks: number;
 	visitors: number;

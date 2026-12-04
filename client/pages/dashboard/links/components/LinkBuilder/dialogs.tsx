@@ -186,6 +186,20 @@ export function UtmDialog({
 
 const EMPTY_RULE: GeoRule = { country: "AU", region: "", city: "", url: "" };
 
+/** DashieLink: default "nearby" distance for new city rules. */
+const DEFAULT_RADIUS = 50;
+const RADIUS_CHOICES = [0, 10, 25, 50, 75, 100, 150, 200];
+
+function radiusLabel(km: number): string {
+	return km > 0
+		? sprintf(
+				/* translators: %d: distance in kilometres */
+				__("Within %d km"),
+				km
+			)
+		: __("Exact city only");
+}
+
 export function TargetingDialog({
 	open,
 	onClose,
@@ -216,17 +230,49 @@ export function TargetingDialog({
 
 	const update = (index: number, patch: Partial<GeoRule>) =>
 		setRules(
-			rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule))
+			rules.map((rule, i) => {
+				if (i !== index) return rule;
+				const next = { ...rule, ...patch };
+				// A newly typed city starts with a nearby distance.
+				if (
+					"city" in patch &&
+					next.city?.trim() &&
+					next.radius === undefined
+				) {
+					next.radius = DEFAULT_RADIUS;
+				}
+				return next;
+			})
+		);
+
+	const radiusOptions = RADIUS_CHOICES.map((km) => ({
+		value: String(km),
+		label: radiusLabel(km),
+	}));
+	const cityRuleCount = rules.filter((rule) => rule.city?.trim()).length;
+	const [bulkRadius, setBulkRadius] = useState(String(DEFAULT_RADIUS));
+	const applyRadiusToAll = () =>
+		setRules(
+			rules.map((rule) =>
+				rule.city?.trim()
+					? { ...rule, radius: Number(bulkRadius) }
+					: rule
+			)
 		);
 
 	const save = () => {
 		const cleaned = rules
-			.map((rule) => ({
-				country: rule.country,
-				region: (rule.region || "").trim(),
-				city: (rule.city || "").trim(),
-				url: rule.url.trim(),
-			}))
+			.map((rule) => {
+				const city = (rule.city || "").trim();
+				const radius = city ? Number(rule.radius || 0) : 0;
+				return {
+					country: rule.country,
+					region: (rule.region || "").trim(),
+					city,
+					url: rule.url.trim(),
+					...(radius > 0 ? { radius } : {}),
+				};
+			})
 			.filter((rule) => rule.url || rule.region || rule.city);
 		const invalid = cleaned.findIndex(
 			(rule) => !/^https?:\/\/\S+\.\S+/i.test(rule.url)
@@ -273,9 +319,34 @@ export function TargetingDialog({
 		>
 			<p className="lb-help lb-help-top">
 				{__(
-					"Send visitors to a different destination based on where they are, using the same short link. Rules are checked top to bottom and the first match wins. Everyone else goes to the main destination."
+					"Send visitors to a different destination based on where they are, using the same short link. The most specific match wins: their city, then the closest nearby city, then their state, then their country. Everyone else goes to the main destination."
 				)}
 			</p>
+			{cityRuleCount > 1 ? (
+				<div className="lb-geo-bulk">
+					<span>
+						{sprintf(
+							/* translators: %d: number of city rules */
+							__("Nearby for all %d city rules:"),
+							cityRuleCount
+						)}
+					</span>
+					<Select
+						value={bulkRadius}
+						options={radiusOptions}
+						onChange={(value) => setBulkRadius(String(value))}
+						ariaLabel={__("Nearby distance for all city rules")}
+						buttonClassName="form-control-compact"
+					/>
+					<Button
+						variant="secondary"
+						size="sm"
+						onClick={applyRadiusToAll}
+					>
+						{__("Apply")}
+					</Button>
+				</div>
+			) : null}
 			<div className="lb-geo-list">
 				{rules.map((rule, index) => {
 					const states = STATES_BY_COUNTRY[rule.country];
@@ -373,22 +444,50 @@ export function TargetingDialog({
 									/>
 								</div>
 							</div>
-							<div>
-								<span className="lb-field-label">
-									{__("Send them to")}
-								</span>
-								<Input
-									className="form-control-compact"
-									type="url"
-									valueDirection="ltr"
-									placeholder={defaultUrl || "https://"}
-									value={rule.url}
-									onChange={(event) =>
-										update(index, {
-											url: event.target.value,
-										})
-									}
-								/>
+							<div
+								className={
+									rule.city?.trim()
+										? "lb-geo-dest lb-geo-dest-with-radius"
+										: "lb-geo-dest"
+								}
+							>
+								<div>
+									<span className="lb-field-label">
+										{__("Send them to")}
+									</span>
+									<Input
+										className="form-control-compact"
+										type="url"
+										valueDirection="ltr"
+										placeholder={defaultUrl || "https://"}
+										value={rule.url}
+										onChange={(event) =>
+											update(index, {
+												url: event.target.value,
+											})
+										}
+									/>
+								</div>
+								{rule.city?.trim() ? (
+									<div>
+										<span className="lb-field-label">
+											{__("Nearby")}
+										</span>
+										<Select
+											value={String(rule.radius || 0)}
+											options={radiusOptions}
+											onChange={(value) =>
+												update(index, {
+													radius: Number(value),
+												})
+											}
+											ariaLabel={__(
+												"Include nearby towns"
+											)}
+											buttonClassName="form-control-compact"
+										/>
+									</div>
+								) : null}
 							</div>
 						</div>
 					);
@@ -401,7 +500,7 @@ export function TargetingDialog({
 			) : null}
 			<p className="lb-help">
 				{__(
-					"Locations come from the GeoLite2 database in Settings → Location Data. State-level rules (e.g. Victoria vs Queensland) are more reliable than city rules for mobile visitors."
+					"Locations come from the GeoLite2 database in Settings → Location Data. “Nearby” uses the visitor’s approximate position, so it also catches small towns around a city, even across a state border. State rules remain the most reliable for mobile visitors, whose location is often only known to the nearest capital city. Nearby distances work for Australian and New Zealand cities."
 				)}
 			</p>
 		</DialogShell>

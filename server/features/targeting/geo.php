@@ -141,16 +141,42 @@ final class Geo {
 				);
 			}
 
-			$rules[] = array(
+			$normalized = array(
 				'country' => $country,
 				'region'  => strtoupper( $region ) === $region || strlen( $region ) <= 3 ? strtoupper( $region ) : $region,
 				'city'    => $city,
 				'url'     => $url,
 			);
+
+			// DashieLink: also match visitors within this many km of the city.
+			$radius = (int) ( $rule['radius'] ?? 0 );
+			$radius = max( 0, min( self::MAX_RADIUS_KM, $radius ) );
+			if ( '' !== $city && $radius > 0 ) {
+				$place = Places::find( $country, $normalized['region'], $city );
+				if ( null === $place ) {
+					throw new ApiException(
+						sprintf(
+							/* translators: 1: city name, 2: rule number. */
+							__( 'We couldn’t find where %1$s is for region rule %2$d. Check the spelling and state, or set Nearby to “Exact city only”.', 'peakurl' ),
+							$city,
+							$number
+						),
+						422
+					);
+				}
+				$normalized['radius'] = $radius;
+				$normalized['lat']    = $place['lat'];
+				$normalized['lng']    = $place['lng'];
+			}
+
+			$rules[] = $normalized;
 		}
 
 		return $rules;
 	}
+
+	/** Largest "nearby" distance a city rule can use, in km. */
+	public const MAX_RADIUS_KM = 300;
 
 	/**
 	 * Decode stored rules.
@@ -190,6 +216,8 @@ final class Geo {
 			'region_code'  => null,
 			'region_name'  => null,
 			'city_name'    => null,
+			'latitude'     => null,
+			'longitude'    => null,
 		);
 
 		// Testing aid: only honoured when the DASHIELINK_GEO_TEST environment variable is 1.
@@ -202,6 +230,8 @@ final class Geo {
 					'region_code'  => strtoupper( $parts[1] ?? '' ) ?: null,
 					'region_name'  => null,
 					'city_name'    => ( $parts[2] ?? '' ) ?: null,
+					'latitude'     => is_numeric( $parts[3] ?? null ) ? (float) $parts[3] : null,
+					'longitude'    => is_numeric( $parts[4] ?? null ) ? (float) $parts[4] : null,
 				);
 			}
 		}
@@ -279,6 +309,93 @@ final class Geo {
 	}
 
 	/**
+	 * DashieLink: the most specific rule that matches a location.
+	 *
+	 * City > nearby city (closest first) > state > country, whatever order the
+	 * rules are listed in. Ties keep the listed order.
+	 *
+	 * @param array<int, array<string, mixed>> $rules    Rules.
+	 * @param array<string, mixed>             $location Visitor location.
+	 * @return array<string, mixed>|null
+	 */
+	public static function best_rule( array $rules, array $location ): ?array {
+		$best       = null;
+		$best_score = -INF;
+
+		foreach ( $rules as $rule ) {
+			if ( '' === (string) ( $rule['url'] ?? '' ) ) {
+				continue;
+			}
+			$score = self::match_score( $rule, $location );
+			if ( null !== $score && $score > $best_score ) {
+				$best       = $rule;
+				$best_score = $score;
+			}
+		}
+
+		return $best;
+	}
+
+	/**
+	 * How specifically a rule matches (null = no match).
+	 *
+	 * 4000 exact city, 3000-ish nearby (closer scores higher), 2000 state, 1000 country.
+	 *
+	 * @param array<string, mixed> $rule     Rule.
+	 * @param array<string, mixed> $location Location.
+	 * @return float|null
+	 */
+	public static function match_score( array $rule, array $location ): ?float {
+		$country = strtoupper( (string) ( $location['country_code'] ?? '' ) );
+		if ( '' === $country || strtoupper( (string) ( $rule['country'] ?? '' ) ) !== $country ) {
+			return null;
+		}
+
+		$rule_region   = trim( (string) ( $rule['region'] ?? '' ) );
+		$region_ok     = true;
+		if ( '' !== $rule_region ) {
+			$code      = strtoupper( (string) ( $location['region_code'] ?? '' ) );
+			$name      = mb_strtolower( (string) ( $location['region_name'] ?? '' ) );
+			$region_ok = strtoupper( $rule_region ) === $code || mb_strtolower( $rule_region ) === $name;
+		}
+
+		$rule_city = trim( (string) ( $rule['city'] ?? '' ) );
+		if ( '' === $rule_city ) {
+			if ( ! $region_ok ) {
+				return null;
+			}
+			return '' !== $rule_region ? 2000.0 : 1000.0;
+		}
+
+		// Exact city name (and state, when given).
+		if ( $region_ok && mb_strtolower( $rule_city ) === mb_strtolower( (string) ( $location['city_name'] ?? '' ) ) ) {
+			return 4000.0;
+		}
+
+		// Nearby: within the rule's radius of the city (state lines don't matter,
+		// e.g. Wodonga VIC is "near" Albury NSW).
+		$radius = (float) ( $rule['radius'] ?? 0 );
+		if (
+			$radius > 0 &&
+			isset( $rule['lat'], $rule['lng'] ) &&
+			is_numeric( $location['latitude'] ?? null ) &&
+			is_numeric( $location['longitude'] ?? null )
+		) {
+			$km = Places::distance_km(
+				(float) $location['latitude'],
+				(float) $location['longitude'],
+				(float) $rule['lat'],
+				(float) $rule['lng']
+			);
+			if ( $km <= $radius ) {
+				return 3000.0 + ( self::MAX_RADIUS_KM - $km );
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Pick the destination for this visitor, and which rule chose it.
 	 *
 	 * @param array<string, mixed> $row     Raw link row.
@@ -296,15 +413,13 @@ final class Geo {
 			);
 		}
 
-		$location = self::visitor_location( $request );
+		$best = self::best_rule( $rules, self::visitor_location( $request ) );
 
-		foreach ( $rules as $rule ) {
-			if ( self::matches( $rule, $location ) && '' !== (string) ( $rule['url'] ?? '' ) ) {
-				return array(
-					'url'   => (string) $rule['url'],
-					'route' => self::rule_key( $rule ),
-				);
-			}
+		if ( null !== $best ) {
+			return array(
+				'url'   => (string) $best['url'],
+				'route' => self::rule_key( $best ),
+			);
 		}
 
 		return array(

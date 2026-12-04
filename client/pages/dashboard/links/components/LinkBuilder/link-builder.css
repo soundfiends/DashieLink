@@ -346,3 +346,18 @@
 		@apply hidden text-xs text-text-muted lg:inline;
 	}
 }
+
+/* DashieLink: nearby distance for city rules */
+@layer components {
+	.lb-geo-dest-with-radius {
+		@apply grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem];
+	}
+
+	.lb-geo-bulk {
+		@apply mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-stroke bg-surface px-3 py-2 text-xs font-medium text-text-muted;
+	}
+
+	.lb-geo-bulk > div {
+		@apply w-44;
+	}
+}
