@@ -37,7 +37,9 @@ class Service {
 	public function __construct(
 		private PeakURL_DB $db,
 		private AuthService $auth_service,
-		private Authorization $authorization
+		private Authorization $authorization,
+		private ?Cpanel $cpanel = null,
+		private ?Checker $checker = null
 	) {}
 
 	/**
@@ -63,7 +65,7 @@ class Service {
 						$domain['linkCount'] += (int) ( $counts[''] ?? 0 );
 					}
 				} else {
-					unset( $domain['rootRedirectUrl'] );
+					unset( $domain['rootRedirectUrl'], $domain['setup'], $domain['cpanelManaged'] );
 				}
 
 				return $domain;
@@ -77,6 +79,10 @@ class Service {
 			'defaultDomainId' => Registry::default_for_user( $user ),
 			'linkDefaultId'   => Registry::link_default_id(),
 			'restricted'      => null !== Registry::allowed_ids( $user ),
+			// DashieLink: setup details for admins.
+			'cpanel'          => $is_admin && null !== $this->cpanel ? $this->cpanel->public_settings() : null,
+			'serverIps'       => $is_admin && null !== $this->checker ? $this->checker->server_ips() : array(),
+			'nameservers'     => $is_admin && null !== $this->checker ? $this->checker->hosting_nameservers() : array(),
 		);
 	}
 
@@ -205,7 +211,164 @@ class Service {
 
 		Registry::reset();
 
+		// DashieLink: set it up in cPanel straight away, then check it.
+		$setup_error = $this->auto_setup( $id );
+		$domain      = $this->find_or_fail( $id );
+		if ( null !== $setup_error ) {
+			$domain['setupError'] = $setup_error;
+		}
+
+		return $domain;
+	}
+
+	/**
+	 * DashieLink: cPanel connection (admin).
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function cpanel_settings( Request $request ): array {
+		$this->require_admin( $request );
+
+		return $this->cpanel_or_fail()->public_settings();
+	}
+
+	/**
+	 * Save the cPanel connection, test it, and set up any domains it's missing.
+	 *
+	 * @param Request              $request Request.
+	 * @param array<string, mixed> $payload url, username, token.
+	 * @return array<string, mixed>
+	 */
+	public function save_cpanel( Request $request, array $payload ): array {
+		$this->require_admin( $request );
+		$cpanel = $this->cpanel_or_fail();
+		$cpanel->save( $payload );
+
+		try {
+			$test = $cpanel->test();
+		} catch ( ApiException $e ) {
+			throw new ApiException(
+				sprintf(
+					/* translators: %s is the reason. */
+					__( 'Saved, but the connection didn’t work. %s', 'peakurl' ),
+					$e->getMessage()
+				),
+				422
+			);
+		}
+
+		$this->checker?->check_all();
+
+		return array_merge( $cpanel->public_settings(), array( 'test' => $test ) );
+	}
+
+	/**
+	 * Test the saved connection.
+	 *
+	 * @param Request $request Request.
+	 * @return array<string, mixed>
+	 */
+	public function test_cpanel( Request $request ): array {
+		$this->require_admin( $request );
+
+		return $this->cpanel_or_fail()->test();
+	}
+
+	/**
+	 * Forget the cPanel connection (domains keep working).
+	 *
+	 * @param Request $request Request.
+	 * @return bool
+	 */
+	public function disconnect_cpanel( Request $request ): bool {
+		$this->require_admin( $request );
+		$this->cpanel_or_fail()->disconnect();
+		$this->checker?->check_all();
+
+		return true;
+	}
+
+	/**
+	 * Re-run a domain's checks.
+	 *
+	 * @param Request $request Request.
+	 * @param string  $id      Domain ID.
+	 * @return array<string, mixed>
+	 */
+	public function check_domain( Request $request, string $id ): array {
+		$this->require_admin( $request );
+		$domain = $this->find_or_fail( $id );
+		$this->checker?->check( $domain );
+
 		return $this->find_or_fail( $id );
+	}
+
+	/**
+	 * Set a domain up in cPanel (and request its certificate).
+	 *
+	 * @param Request $request Request.
+	 * @param string  $id      Domain ID.
+	 * @return array<string, mixed>
+	 */
+	public function setup_domain( Request $request, string $id ): array {
+		$this->require_admin( $request );
+		$this->find_or_fail( $id );
+
+		if ( null === $this->cpanel || ! $this->cpanel->is_configured() ) {
+			throw new ApiException( __( 'Connect cPanel first, at the top of this page.', 'peakurl' ), 409 );
+		}
+
+		$error = $this->auto_setup( $id );
+		if ( null !== $error ) {
+			throw new ApiException( $error, 502 );
+		}
+
+		return $this->find_or_fail( $id );
+	}
+
+	/**
+	 * Park the domain in cPanel when needed, start AutoSSL, then check it.
+	 *
+	 * @param string $id Domain ID.
+	 * @return string|null Error message, or null when fine (or cPanel isn't connected).
+	 */
+	private function auto_setup( string $id ): ?string {
+		$domain = $this->find_or_fail( $id );
+		$error  = null;
+
+		if ( null !== $this->cpanel && $this->cpanel->is_configured() && empty( $domain['isDefault'] ) ) {
+			try {
+				if ( ! $this->cpanel->has_domain( (string) $domain['hostname'] ) ) {
+					$this->cpanel->park( (string) $domain['hostname'] );
+					$this->db->update( 'domains', array( 'cpanel_managed' => 1 ), array( 'id' => $id ) );
+					Registry::reset();
+				}
+				try {
+					$this->cpanel->start_autossl();
+				} catch ( \Throwable $e ) {
+					// AutoSSL also runs on its own schedule; not fatal.
+					unset( $e );
+				}
+			} catch ( \Throwable $e ) {
+				$error = $e->getMessage();
+			}
+		}
+
+		$this->checker?->check( $this->find_or_fail( $id ) );
+
+		return $error;
+	}
+
+	/**
+	 * @return Cpanel
+	 */
+	private function cpanel_or_fail(): Cpanel {
+		if ( null === $this->cpanel ) {
+			throw new ApiException( __( 'cPanel integration is unavailable.', 'peakurl' ), 500 );
+		}
+
+		return $this->cpanel;
 	}
 
 	/**
@@ -319,6 +482,16 @@ class Service {
 				),
 				409
 			);
+		}
+
+		// DashieLink: remove the cPanel alias DASHIE Link created for it.
+		if ( ! empty( $domain['cpanelManaged'] ) && null !== $this->cpanel && $this->cpanel->is_configured() ) {
+			try {
+				$this->cpanel->unpark( (string) $domain['hostname'] );
+			} catch ( \Throwable $e ) {
+				// The domain row still goes; the alias can be removed in cPanel.
+				unset( $e );
+			}
 		}
 
 		$this->db->delete( 'domains', array( 'id' => $id ) );

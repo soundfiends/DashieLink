@@ -196,7 +196,23 @@ class SchedulerFactory {
 			)
 		);
 
-		// Extensibility hook: allow plugins to register custom jobs.
+		// 11. DashieLink: re-check short domains (DNS, cPanel, certificate) every 6 hours.
+		$domains_cpanel = new \PeakURL\Features\Domains\Cpanel( $settings_api, new \PeakURL\Services\Crypto( $config ) );
+		$registry->register(
+			new JobDefinition(
+				\PeakURL\Features\Domains\CheckJob::ID,
+				'Short Domain Checks',
+				21600,
+				new \PeakURL\Features\Domains\CheckJob(
+					new \PeakURL\Features\Domains\Checker( $db, $domains_cpanel )
+				),
+				null,
+				JobDefinition::OVERLAP_PREVENT,
+				600
+			)
+		);
+
+				// Extensibility hook: allow plugins to register custom jobs.
 		if ( function_exists( 'do_action' ) ) {
 			\do_action( 'register_jobs', $registry );
 		}

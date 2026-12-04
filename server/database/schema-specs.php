@@ -205,6 +205,19 @@ class SchemaSpecs {
 					'name'       => 'links_enabled',
 					'definition' => 'TINYINT(1) NOT NULL DEFAULT 1',
 				),
+				// DashieLink: domain setup (cPanel + DNS/certificate checks).
+				array(
+					'name'       => 'cpanel_managed',
+					'definition' => 'TINYINT(1) NOT NULL DEFAULT 0',
+				),
+				array(
+					'name'       => 'setup_json',
+					'definition' => 'TEXT DEFAULT NULL',
+				),
+				array(
+					'name'       => 'checked_at',
+					'definition' => 'DATETIME DEFAULT NULL',
+				),
 			),
 			'urls'               => array(
 				array(

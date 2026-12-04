@@ -367,6 +367,9 @@ final class Registry {
 			'isLinkDefault'   => ! empty( $row['is_link_default'] ),
 			// False when the domain is kept off new links (existing links still work).
 			'linksEnabled'    => ! array_key_exists( 'links_enabled', $row ) || ! empty( $row['links_enabled'] ),
+			// DashieLink: setup status (admin only; see Domains\Checker).
+			'cpanelManaged'   => ! empty( $row['cpanel_managed'] ),
+			'setup'           => is_string( $row['setup_json'] ?? null ) ? json_decode( (string) $row['setup_json'], true ) : null,
 			'createdAt'       => (string) ( $row['created_at'] ?? '' ),
 			'updatedAt'       => (string) ( $row['updated_at'] ?? '' ),
 		);

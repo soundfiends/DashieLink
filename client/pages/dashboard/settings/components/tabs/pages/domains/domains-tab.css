@@ -63,3 +63,154 @@
 		@apply me-2 inline-flex items-center gap-2 text-xs font-medium text-text-muted;
 	}
 }
+
+/* ---------- DashieLink: cPanel connection + domain setup ---------- */
+@layer components {
+	/* Rows now stack: name/actions on top, setup steps underneath. */
+	.settings-domains-item {
+		@apply flex-col items-stretch gap-0 sm:flex-col sm:items-stretch;
+	}
+
+	.settings-domains-row {
+		@apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+	}
+
+	.domain-status-toggle {
+		@apply inline-flex cursor-pointer items-center gap-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+	}
+
+	.domain-status-chevron {
+		@apply text-text-muted transition-transform;
+	}
+
+	.domain-status {
+		@apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+	}
+
+	.domain-status-ok {
+		@apply bg-success/10 text-success;
+	}
+
+	.domain-status-wait {
+		@apply bg-info/10 text-info;
+	}
+
+	.domain-status-warn {
+		@apply bg-warning/15 text-warning;
+	}
+
+	.domain-status-unknown {
+		@apply bg-surface-alt text-text-muted;
+	}
+
+	.domain-setup {
+		@apply mt-3 rounded-xl border border-stroke bg-surface-alt/50 px-4 py-3;
+	}
+
+	.domain-steps {
+		@apply space-y-3;
+	}
+
+	.domain-step {
+		@apply flex items-start gap-2.5;
+	}
+
+	.domain-step-icon {
+		@apply mt-0.5 shrink-0;
+	}
+
+	.domain-step-done .domain-step-icon {
+		@apply text-success;
+	}
+
+	.domain-step-waiting .domain-step-icon {
+		@apply text-info;
+	}
+
+	.domain-step-problem .domain-step-icon {
+		@apply text-warning;
+	}
+
+	.domain-step-todo .domain-step-icon,
+	.domain-step-skip .domain-step-icon {
+		@apply text-text-muted/60;
+	}
+
+	.domain-step-body {
+		@apply min-w-0 flex-1;
+	}
+
+	.domain-step-title {
+		@apply text-sm font-medium text-heading;
+	}
+
+	.domain-step-done .domain-step-title {
+		@apply text-text-muted;
+	}
+
+	.domain-step-text {
+		@apply mt-1 space-y-2 text-xs leading-5 text-text-muted;
+	}
+
+	.domain-step-text strong {
+		@apply text-warning;
+	}
+
+	.domain-step-hint code,
+	.domain-record code {
+		@apply rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-heading;
+	}
+
+	.domain-record {
+		@apply inline-flex flex-wrap items-center gap-2 rounded-lg border border-stroke bg-surface px-2.5 py-1.5 text-xs;
+	}
+
+	.domain-record > span:first-child {
+		@apply rounded bg-accent/10 px-1.5 py-0.5 font-semibold text-accent;
+	}
+
+	.domain-copy {
+		@apply inline-flex cursor-pointer items-center gap-1.5 font-medium text-accent hover:underline;
+	}
+
+	.domain-setup-foot {
+		@apply mt-3 flex items-center justify-between gap-2 border-t border-stroke pt-2 text-xs text-text-muted;
+	}
+
+	/* cPanel card */
+	.cpanel-connected {
+		@apply flex flex-col gap-3 rounded-lg border border-stroke p-4 sm:flex-row sm:items-center sm:justify-between;
+	}
+
+	.cpanel-connected-info {
+		@apply flex items-center gap-3;
+	}
+
+	.cpanel-connected-icon {
+		@apply grid size-9 place-items-center rounded-full bg-success/10 text-success;
+	}
+
+	.cpanel-connected-title {
+		@apply text-sm font-semibold text-heading;
+	}
+
+	.cpanel-connected-meta {
+		@apply inline-flex flex-wrap items-center gap-1.5 text-xs text-text-muted;
+	}
+
+	.cpanel-form {
+		@apply space-y-4;
+	}
+
+	.cpanel-steps {
+		@apply list-decimal space-y-1 rounded-lg bg-surface-alt px-4 py-3 ps-8 text-xs leading-5 text-text-muted;
+	}
+
+	.cpanel-fields {
+		@apply grid gap-4 sm:grid-cols-3;
+	}
+
+	.cpanel-help-link {
+		@apply inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline;
+	}
+}

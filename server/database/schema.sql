@@ -258,6 +258,9 @@ CREATE TABLE IF NOT EXISTS domains (
     root_redirect_url TEXT DEFAULT NULL,
     is_link_default TINYINT(1) NOT NULL DEFAULT 0,
     links_enabled TINYINT(1) NOT NULL DEFAULT 1,
+    cpanel_managed TINYINT(1) NOT NULL DEFAULT 0,
+    setup_json TEXT DEFAULT NULL,
+    checked_at DATETIME DEFAULT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     UNIQUE KEY uniq_domains_hostname (hostname)

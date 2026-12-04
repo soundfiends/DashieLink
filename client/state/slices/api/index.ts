@@ -135,12 +135,20 @@ export {
 	useDeleteDomainMutation,
 	useGetUserDomainsQuery,
 	useSetUserDomainsMutation,
+	useSaveCpanelMutation,
+	useTestCpanelMutation,
+	useDisconnectCpanelMutation,
+	useCheckDomainMutation,
+	useSetupDomainMutation,
 } from "./domains";
 export type {
 	ShortDomain,
 	DomainsList,
 	UserDomains,
 	SaveDomainPayload,
+	DomainSetup,
+	DomainSetupStatus,
+	CpanelConnection,
 } from "./domains";
 
 // DashieLink: link health centre.
