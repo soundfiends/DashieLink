@@ -734,3 +734,55 @@
 		@apply text-sm;
 	}
 }
+
+/* ---------- DashieLink: aligned meta + big click count (v4) ---------- */
+@layer components {
+	/* Destination fills the space; who / when / health line up on every card. */
+	.links-row-meta {
+		@apply gap-4;
+	}
+
+	.links-row-meta-destination {
+		@apply flex min-w-0 flex-1 items-center gap-1;
+	}
+
+	.links-row-meta-info {
+		@apply grid shrink-0 items-center gap-2;
+		grid-template-columns: 22px 2.25rem 6.5rem;
+	}
+
+	.links-row-meta-time {
+		@apply justify-self-start;
+	}
+
+	.links-row-meta-health {
+		@apply justify-self-start;
+	}
+
+	/* Clicks: large bold number, small label underneath. */
+	.links-row-clicks {
+		@apply h-auto min-w-[5.5rem] flex-col items-end gap-1 rounded-xl border-transparent bg-transparent px-3 py-1.5 text-end hover:border-accent/25 hover:bg-accent/5;
+	}
+
+	.links-row-clicks-value {
+		@apply text-[22px] leading-none font-bold tracking-tight text-heading tabular-nums;
+	}
+
+	.links-row-clicks-label {
+		@apply inline-flex items-center gap-1 text-[11px] leading-none font-medium tracking-wide text-text-muted uppercase;
+	}
+
+	.links-row-clicks-icon {
+		@apply text-accent;
+	}
+
+	.links-row-clicks:hover .links-row-clicks-value {
+		@apply text-accent;
+	}
+}
+
+@layer components {
+	.links-row-meta-destination .links-row-destination-icon {
+		@apply me-0.5;
+	}
+}

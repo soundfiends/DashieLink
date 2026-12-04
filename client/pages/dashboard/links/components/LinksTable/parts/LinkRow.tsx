@@ -416,148 +416,157 @@ function LinkRow({
 						</div>
 
 						<div className="links-row-meta">
-							<CornerDownRight
-								size={13}
-								className="links-row-destination-icon"
-								aria-hidden="true"
-							/>
-							{destination ? (
-								<a
-									href={destination}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="links-row-destination-value preserve-ltr-value"
-									title={link.destinationUrl}
-								>
-									{destinationLabel}
-								</a>
-							) : (
-								<span
-									className="links-row-destination-value preserve-ltr-value"
-									title={link.destinationUrl}
-								>
-									{destinationLabel}
-								</span>
-							)}
-
-							{/* Who made it: avatar, details on hover. */}
-							<HoverCard
-								className="links-row-meta-avatar"
-								label={sprintf(
-									/* translators: %s is a person's name */
-									__("Created by %s"),
-									creatorName
+							<span className="links-row-meta-destination">
+								<CornerDownRight
+									size={13}
+									className="links-row-destination-icon"
+									aria-hidden="true"
+								/>
+								{destination ? (
+									<a
+										href={destination}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="links-row-destination-value preserve-ltr-value"
+										title={link.destinationUrl}
+									>
+										{destinationLabel}
+									</a>
+								) : (
+									<span
+										className="links-row-destination-value preserve-ltr-value"
+										title={link.destinationUrl}
+									>
+										{destinationLabel}
+									</span>
 								)}
-								content={
-									<div className="hover-card-person">
-										<CreatorAvatar
-											creator={creator}
-											size="lg"
-										/>
-										<div className="hover-card-person-name">
-											{creatorName}
-											{isMine ? (
-												<span className="hover-card-you">
-													{__("You")}
-												</span>
-											) : null}
-										</div>
-										<div className="hover-card-muted">
-											{__("Created this link")}
-										</div>
-									</div>
-								}
-							>
-								<CreatorAvatar creator={creator} />
-							</HoverCard>
+							</span>
 
-							{/* When: short time, full date on hover. */}
-							{activeDateString ? (
+							<span className="links-row-meta-info">
+								{/* Who made it: avatar, details on hover. */}
 								<HoverCard
-									className="links-row-meta-time"
-									label={dateTooltip || displayDateText}
+									className="links-row-meta-avatar"
+									label={sprintf(
+										/* translators: %s is a person's name */
+										__("Created by %s"),
+										creatorName
+									)}
 									content={
-										<div className="hover-card-dates">
-											<div className="hover-card-muted">
-												{isSortByModified
-													? sprintf(
-															__("Edited %s"),
-															displayDateText
-														)
-													: sprintf(
-															__("Created %s"),
-															displayDateText
-														)}
+										<div className="hover-card-person">
+											<CreatorAvatar
+												creator={creator}
+												size="lg"
+											/>
+											<div className="hover-card-person-name">
+												{creatorName}
+												{isMine ? (
+													<span className="hover-card-you">
+														{__("You")}
+													</span>
+												) : null}
 											</div>
-											{createdFormatted ? (
-												<div className="hover-card-date-row">
-													<span className="hover-card-date-label">
-														{__("Created")}
-													</span>
-													<span>
-														{createdFormatted}
-													</span>
-												</div>
-											) : null}
-											{updatedFormatted &&
-											updatedFormatted !==
-												createdFormatted ? (
-												<div className="hover-card-date-row">
-													<span className="hover-card-date-label">
-														{__("Edited")}
-													</span>
-													<span>
-														{updatedFormatted}
-													</span>
-												</div>
-											) : null}
-											<div className="hover-card-tz">
-												{timeZoneLabel()}
+											<div className="hover-card-muted">
+												{__("Created this link")}
 											</div>
 										</div>
 									}
 								>
-									{shortAgo(activeDateString)}
+									<CreatorAvatar creator={creator} />
 								</HoverCard>
-							) : null}
 
-							{/* Health: a quiet dot when fine, louder when not. */}
-							<button
-								type="button"
-								className={`links-row-meta-health${
-									healthStatus && healthStatus !== "healthy"
-										? " is-problem"
-										: ""
-								}`}
-								onClick={() => onOpenHealthModal?.(link)}
-								title={
-									healthSubline
-										? `${healthStatus ? healthStatusLabel : __("Not checked")} · ${healthSubline}`
-										: __("View destination health details")
-								}
-							>
-								<span
-									className={`links-row-health-dot ${
-										healthStatus
-											? healthStatusDotClass
-											: "bg-stroke"
-									}${isCheckingHealth ? " animate-pulse" : ""}`}
-								/>
-								<span
-									className={
+								{/* When: short time, full date on hover. */}
+								{activeDateString ? (
+									<HoverCard
+										className="links-row-meta-time"
+										label={dateTooltip || displayDateText}
+										content={
+											<div className="hover-card-dates">
+												<div className="hover-card-muted">
+													{isSortByModified
+														? sprintf(
+																__("Edited %s"),
+																displayDateText
+															)
+														: sprintf(
+																__(
+																	"Created %s"
+																),
+																displayDateText
+															)}
+												</div>
+												{createdFormatted ? (
+													<div className="hover-card-date-row">
+														<span className="hover-card-date-label">
+															{__("Created")}
+														</span>
+														<span>
+															{createdFormatted}
+														</span>
+													</div>
+												) : null}
+												{updatedFormatted &&
+												updatedFormatted !==
+													createdFormatted ? (
+													<div className="hover-card-date-row">
+														<span className="hover-card-date-label">
+															{__("Edited")}
+														</span>
+														<span>
+															{updatedFormatted}
+														</span>
+													</div>
+												) : null}
+												<div className="hover-card-tz">
+													{timeZoneLabel()}
+												</div>
+											</div>
+										}
+									>
+										{shortAgo(activeDateString)}
+									</HoverCard>
+								) : null}
+
+								{/* Health: a quiet dot when fine, louder when not. */}
+								<button
+									type="button"
+									className={`links-row-meta-health${
 										healthStatus &&
 										healthStatus !== "healthy"
-											? healthStatusColorClass
-											: undefined
+											? " is-problem"
+											: ""
+									}`}
+									onClick={() => onOpenHealthModal?.(link)}
+									title={
+										healthSubline
+											? `${healthStatus ? healthStatusLabel : __("Not checked")} · ${healthSubline}`
+											: __(
+													"View destination health details"
+												)
 									}
 								>
-									{isCheckingHealth
-										? __("Checking…")
-										: healthStatus
-											? healthStatusLabel
-											: __("Not checked")}
-								</span>
-							</button>
+									<span
+										className={`links-row-health-dot ${
+											healthStatus
+												? healthStatusDotClass
+												: "bg-stroke"
+										}${isCheckingHealth ? " animate-pulse" : ""}`}
+									/>
+									<span
+										className={
+											healthStatus &&
+											healthStatus !== "healthy"
+												? healthStatusColorClass
+												: undefined
+										}
+									>
+										{isCheckingHealth
+											? __("Checking…")
+											: healthStatus
+												? healthStatusLabel
+												: __("Not checked")}
+									</span>
+								</button>
+							</span>
 						</div>
 					</div>
 				</div>
@@ -617,15 +626,15 @@ function LinkRow({
 							</div>
 						}
 					>
-						<MousePointerClick
-							size={15}
-							className="links-row-clicks-icon"
-							aria-hidden="true"
-						/>
 						<span className="links-row-clicks-value">
 							{formatNumber(totalClicks)}
 						</span>
 						<span className="links-row-clicks-label">
+							<MousePointerClick
+								size={11}
+								className="links-row-clicks-icon"
+								aria-hidden="true"
+							/>
 							{_n("click", "clicks", totalClicks)}
 						</span>
 					</HoverCard>
