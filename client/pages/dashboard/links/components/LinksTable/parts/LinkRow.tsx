@@ -1,9 +1,4 @@
 import {
-	QrCode,
-	BarChart3,
-	Pencil,
-	Trash2,
-	RotateCcw,
 	Copy,
 	Check,
 	Lock,
@@ -11,6 +6,7 @@ import {
 	MapPin,
 	CornerDownRight,
 	Globe,
+	MousePointerClick,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -33,6 +29,11 @@ import {
 import type { LinkRowProps } from "../types";
 import { useShortDomains } from "../../DomainSelect";
 import { TagList } from "../../Tags";
+import HoverCard from "./HoverCard";
+import LinkActionsMenu, {
+	LINK_MENU_ICONS,
+	type LinkMenuAction,
+} from "./LinkActionsMenu";
 
 function LinkRow({
 	link,
@@ -42,7 +43,9 @@ function LinkRow({
 	copiedId,
 	onOpenStats,
 	onOpenHealthModal,
+	onCheckHealth,
 	isCheckingHealth = false,
+	isAnyCheckingHealth = false,
 	onEdit,
 	onDelete,
 	onRestore,
@@ -184,13 +187,113 @@ function LinkRow({
 		}
 	})();
 
+	/* Menu: every action for this link. */
+	const actions: LinkMenuAction[] = [];
+	if (isTrashed) {
+		if (canRestoreThisLink && onRestore) {
+			actions.push({
+				key: "restore",
+				label: __("Restore"),
+				icon: LINK_MENU_ICONS.restore,
+				onSelect: () => onRestore(link),
+			});
+		}
+		if (canPermanentlyDeleteThisLink) {
+			actions.push({
+				key: "delete",
+				label: __("Delete permanently"),
+				icon: LINK_MENU_ICONS.delete,
+				onSelect: () => onDelete(link),
+				danger: true,
+				separator: actions.length > 0,
+			});
+		}
+	} else {
+		if (canEdit) {
+			actions.push({
+				key: "edit",
+				label: __("Edit"),
+				icon: LINK_MENU_ICONS.edit,
+				onSelect: () => onEdit(link),
+			});
+		}
+		actions.push(
+			{
+				key: "copy",
+				label: __("Copy short link"),
+				icon: LINK_MENU_ICONS.copy,
+				onSelect: () => void onCopy(link),
+			},
+			{
+				key: "qr",
+				label: __("QR code"),
+				icon: LINK_MENU_ICONS.qr,
+				onSelect: () => onQRCode(link),
+			}
+		);
+		if (destination) {
+			actions.push({
+				key: "open",
+				label: __("Open destination"),
+				icon: LINK_MENU_ICONS.open,
+				onSelect: () =>
+					window.open(destination, "_blank", "noopener,noreferrer"),
+			});
+		}
+		if (canViewStats) {
+			actions.push({
+				key: "stats",
+				label: __("Analytics"),
+				icon: LINK_MENU_ICONS.stats,
+				onSelect: () => onOpenStats(link),
+				separator: true,
+			});
+		}
+		if (onOpenHealthModal) {
+			actions.push({
+				key: "health",
+				label: __("Health details"),
+				icon: LINK_MENU_ICONS.health,
+				onSelect: () => onOpenHealthModal(link),
+				separator: !canViewStats,
+			});
+		}
+		if (onCheckHealth) {
+			actions.push({
+				key: "check",
+				label: isCheckingHealth
+					? __("Checking…")
+					: __("Check health now"),
+				icon: LINK_MENU_ICONS.check,
+				onSelect: () => void onCheckHealth(link.id),
+				disabled: isCheckingHealth || isAnyCheckingHealth,
+			});
+		}
+		if (canDeleteThisLink) {
+			actions.push({
+				key: "delete",
+				label:
+					!canTrashThisLink && canPermanentlyDeleteThisLink
+						? __("Delete permanently")
+						: __("Delete"),
+				icon: LINK_MENU_ICONS.delete,
+				onSelect: () => onDelete(link),
+				danger: true,
+				separator: true,
+			});
+		}
+	}
+
+	const importedClicks = link.importedClicks || 0;
+	const totalClicks = link.clicks || 0;
+
 	return (
 		<tr
 			className={`links-row group ${
 				selected ? "links-row-selected" : ""
 			}`}
 		>
-			<td className="links-row-cell-select">
+			<td className="links-row-cell links-row-cell-select">
 				<input
 					type="checkbox"
 					checked={selected}
@@ -200,56 +303,51 @@ function LinkRow({
 				/>
 			</td>
 
-			{/* Link: short link on top, where it goes underneath. */}
-			<td className="links-row-cell">
+			{/* Link */}
+			<td className="links-row-cell links-row-cell-link">
 				<div className="links-row-main">
 					<Favicon host={destinationHost} />
 					<div className="links-row-main-body">
 						<div className="links-row-link">
-							<span className="links-row-short-group">
-								<code
-									className="links-row-short-link preserve-ltr-value"
-									title={
-										title !== __("Untitled Link")
-											? title
-											: shortLabel
-									}
-								>
-									{linkHost ? (
-										<span className="links-row-short-host">
-											{linkHost}
-										</span>
-									) : null}
-									<wbr />
-									<span className="links-row-short-key">
-										{shortCode}
+							<code
+								className="links-row-short-link preserve-ltr-value"
+								title={
+									title !== __("Untitled Link")
+										? title
+										: shortLabel
+								}
+							>
+								{linkHost ? (
+									<span className="links-row-short-host">
+										{linkHost}
 									</span>
-								</code>
-								<button
-									type="button"
-									onClick={() => onCopy(link)}
-									className="links-row-link-copy"
-									aria-label={
-										copiedId === link.id
-											? __("Copied!")
-											: __("Copy short URL")
-									}
-									title={
-										copiedId === link.id
-											? __("Copied!")
-											: __("Copy")
-									}
-								>
-									{copiedId === link.id ? (
-										<Check
-											size={13}
-											className="text-success"
-										/>
-									) : (
-										<Copy size={13} />
-									)}
-								</button>
-							</span>
+								) : null}
+								<wbr />
+								<span className="links-row-short-key">
+									{shortCode}
+								</span>
+							</code>
+							<button
+								type="button"
+								onClick={() => onCopy(link)}
+								className="links-row-link-copy"
+								aria-label={
+									copiedId === link.id
+										? __("Copied!")
+										: __("Copy short URL")
+								}
+								title={
+									copiedId === link.id
+										? __("Copied!")
+										: __("Copy")
+								}
+							>
+								{copiedId === link.id ? (
+									<Check size={14} className="text-success" />
+								) : (
+									<Copy size={14} />
+								)}
+							</button>
 							{isTrashed ||
 							isExpiredLink ||
 							"active" !== link.status ? (
@@ -264,7 +362,7 @@ function LinkRow({
 							) : null}
 							{link.hasPassword ? (
 								<span
-									className="links-row-flag links-row-flag-warning"
+									className="links-row-flag"
 									title={__("Password protected")}
 								>
 									<Lock size={11} />
@@ -272,10 +370,10 @@ function LinkRow({
 							) : null}
 							{link.expiresAt ? (
 								<span
-									className={`links-row-flag ${
+									className={`links-row-flag${
 										isExpiredLink
-											? "links-row-flag-error"
-											: "links-row-flag-info"
+											? " links-row-flag-error"
+											: ""
 									}`}
 									title={
 										isExpiredLink
@@ -291,7 +389,7 @@ function LinkRow({
 							) : null}
 							{link.geoRules?.length ? (
 								<span
-									className="links-row-flag links-row-flag-info"
+									className="links-row-flag"
 									title={sprintf(
 										_n(
 											"Region targeting: %s",
@@ -316,9 +414,10 @@ function LinkRow({
 								</span>
 							) : null}
 						</div>
-						<div className="links-row-destination">
+
+						<div className="links-row-meta">
 							<CornerDownRight
-								size={12}
+								size={13}
 								className="links-row-destination-icon"
 								aria-hidden="true"
 							/>
@@ -340,201 +439,235 @@ function LinkRow({
 									{destinationLabel}
 								</span>
 							)}
+
+							{/* Who made it: avatar, details on hover. */}
+							<HoverCard
+								className="links-row-meta-avatar"
+								label={sprintf(
+									/* translators: %s is a person's name */
+									__("Created by %s"),
+									creatorName
+								)}
+								content={
+									<div className="hover-card-person">
+										<CreatorAvatar
+											creator={creator}
+											size="lg"
+										/>
+										<div className="hover-card-person-name">
+											{creatorName}
+											{isMine ? (
+												<span className="hover-card-you">
+													{__("You")}
+												</span>
+											) : null}
+										</div>
+										<div className="hover-card-muted">
+											{__("Created this link")}
+										</div>
+									</div>
+								}
+							>
+								<CreatorAvatar creator={creator} />
+							</HoverCard>
+
+							{/* When: short time, full date on hover. */}
+							{activeDateString ? (
+								<HoverCard
+									className="links-row-meta-time"
+									label={dateTooltip || displayDateText}
+									content={
+										<div className="hover-card-dates">
+											<div className="hover-card-muted">
+												{isSortByModified
+													? sprintf(
+															__("Edited %s"),
+															displayDateText
+														)
+													: sprintf(
+															__("Created %s"),
+															displayDateText
+														)}
+											</div>
+											{createdFormatted ? (
+												<div className="hover-card-date-row">
+													<span className="hover-card-date-label">
+														{__("Created")}
+													</span>
+													<span>
+														{createdFormatted}
+													</span>
+												</div>
+											) : null}
+											{updatedFormatted &&
+											updatedFormatted !==
+												createdFormatted ? (
+												<div className="hover-card-date-row">
+													<span className="hover-card-date-label">
+														{__("Edited")}
+													</span>
+													<span>
+														{updatedFormatted}
+													</span>
+												</div>
+											) : null}
+											<div className="hover-card-tz">
+												{timeZoneLabel()}
+											</div>
+										</div>
+									}
+								>
+									{shortAgo(activeDateString)}
+								</HoverCard>
+							) : null}
+
+							{/* Health: a quiet dot when fine, louder when not. */}
+							<button
+								type="button"
+								className={`links-row-meta-health${
+									healthStatus && healthStatus !== "healthy"
+										? " is-problem"
+										: ""
+								}`}
+								onClick={() => onOpenHealthModal?.(link)}
+								title={
+									healthSubline
+										? `${healthStatus ? healthStatusLabel : __("Not checked")} · ${healthSubline}`
+										: __("View destination health details")
+								}
+							>
+								<span
+									className={`links-row-health-dot ${
+										healthStatus
+											? healthStatusDotClass
+											: "bg-stroke"
+									}${isCheckingHealth ? " animate-pulse" : ""}`}
+								/>
+								<span
+									className={
+										healthStatus &&
+										healthStatus !== "healthy"
+											? healthStatusColorClass
+											: undefined
+									}
+								>
+									{isCheckingHealth
+										? __("Checking…")
+										: healthStatus
+											? healthStatusLabel
+											: __("Not checked")}
+								</span>
+							</button>
 						</div>
 					</div>
 				</div>
 			</td>
 
 			{/* Tags */}
-			<td className="links-row-cell">
+			<td className="links-row-cell links-row-cell-tags">
 				{link.tags?.length ? (
-					<TagList tags={link.tags} max={2} />
-				) : (
-					<span className="links-row-empty">—</span>
-				)}
-			</td>
-
-			{/* Created by */}
-			<td className="links-row-cell">
-				<div
-					className="links-row-creator"
-					title={dateTooltip || undefined}
-				>
-					<CreatorAvatar creator={creator} isMine={isMine} />
-					<div className="links-row-creator-copy">
-						<span className="links-row-creator-name">
-							<span className="links-row-creator-name-text">
-								{creatorName}
-							</span>
-							{isMine ? (
-								<span className="links-row-creator-you">
-									{__("You")}
-								</span>
-							) : null}
-						</span>
-						{displayDateText ? (
-							<span className="links-row-creator-date">
-								{isSortByModified
-									? sprintf(__("Edited %s"), displayDateText)
-									: displayDateText}
-							</span>
-						) : null}
-					</div>
-				</div>
+					<TagList
+						tags={link.tags}
+						max={2}
+						size="lg"
+						variant="icon"
+					/>
+				) : null}
 			</td>
 
 			{/* Clicks */}
 			<td className="links-row-cell links-row-cell-performance">
 				{showPerformance ? (
-					<button
-						type="button"
+					<HoverCard
 						className="links-row-clicks"
+						align="end"
 						onClick={
 							canViewStats ? () => onOpenStats(link) : undefined
 						}
-						disabled={!canViewStats}
-						title={
-							/* DashieLink: imported clicks only count in lifetime totals. */
-							(link.importedClicks || 0) > 0 &&
-							(link.clicks || 0) >= (link.importedClicks || 0)
-								? sprintf(
-										/* translators: %s: number of clicks */
-										__(
-											"Includes %s clicks imported from another service. Open analytics"
-										),
-										formatNumber(link.importedClicks || 0)
-									)
-								: __("Open analytics")
+						label={sprintf(
+							_n("%s click", "%s clicks", totalClicks),
+							formatNumber(totalClicks)
+						)}
+						content={
+							<div className="hover-card-stats">
+								<div className="hover-card-stat">
+									<span>{__("Clicks")}</span>
+									<strong>{formatNumber(totalClicks)}</strong>
+								</div>
+								<div className="hover-card-stat">
+									<span>{__("Visitors")}</span>
+									<strong>
+										{formatNumber(link.uniqueClicks || 0)}
+									</strong>
+								</div>
+								{importedClicks > 0 &&
+								totalClicks >= importedClicks ? (
+									<div className="hover-card-stat">
+										<span>{__("Imported")}</span>
+										<strong>
+											{formatNumber(importedClicks)}
+										</strong>
+									</div>
+								) : null}
+								{canViewStats ? (
+									<div className="hover-card-muted hover-card-hint">
+										{__("Click for analytics")}
+									</div>
+								) : null}
+							</div>
 						}
 					>
+						<MousePointerClick
+							size={15}
+							className="links-row-clicks-icon"
+							aria-hidden="true"
+						/>
 						<span className="links-row-clicks-value">
-							{formatNumber(link.clicks || 0)}
+							{formatNumber(totalClicks)}
 						</span>
 						<span className="links-row-clicks-label">
-							{sprintf(
-								_n(
-									"%s visitor",
-									"%s visitors",
-									link.uniqueClicks || 0
-								),
-								formatNumber(link.uniqueClicks || 0)
-							)}
+							{_n("click", "clicks", totalClicks)}
 						</span>
-					</button>
-				) : (
-					<span className="links-row-empty">—</span>
-				)}
+					</HoverCard>
+				) : null}
 			</td>
 
-			{/* Destination health (checked daily, and on create/edit) */}
-			<td className="links-row-cell links-row-cell-health">
-				<div className="links-row-health">
-					<button
-						type="button"
-						className="links-row-health-info"
-						onClick={() => onOpenHealthModal?.(link)}
-						title={__("View destination health details")}
-						aria-label={__("View destination health details")}
-					>
-						<span className="links-row-health-badge">
-							<span
-								className={`links-row-health-dot ${
-									healthStatus
-										? healthStatusDotClass
-										: "bg-stroke"
-								}`}
-							/>
-							<span
-								className={
-									healthStatus
-										? healthStatusColorClass
-										: "text-text-muted"
-								}
-							>
-								{healthStatus
-									? healthStatusLabel
-									: __("Not checked")}
-							</span>
-						</span>
-						<span className="links-row-health-subline">
-							{isCheckingHealth
-								? __("Checking…")
-								: healthSubline || __("Checks run daily")}
-						</span>
-					</button>
-				</div>
-			</td>
-
+			{/* Actions */}
 			<td className="links-row-cell links-row-cell-actions">
-				<div className="links-row-actions">
-					{isTrashed ? (
-						<>
-							{canRestoreThisLink && (
-								<button
-									onClick={() => onRestore?.(link)}
-									className="links-row-action links-row-action-restore text-primary-600 hover:text-primary-700"
-									title={__("Restore Link")}
-								>
-									<RotateCcw size={14} />
-								</button>
-							)}
-							{canPermanentlyDeleteThisLink && (
-								<button
-									onClick={() => onDelete(link)}
-									className="links-row-action links-row-action-delete text-error hover:text-error"
-									title={__("Delete Permanently")}
-								>
-									<Trash2 size={14} />
-								</button>
-							)}
-						</>
-					) : (
-						<>
-							<button
-								onClick={() => onQRCode(link)}
-								className="links-row-action links-row-action-qr"
-								title={__("QR Code")}
-							>
-								<QrCode size={14} />
-							</button>
-							{canViewStats && (
-								<button
-									onClick={() => onOpenStats(link)}
-									className="links-row-action links-row-action-stats"
-									title={__("Analytics")}
-								>
-									<BarChart3 size={14} />
-								</button>
-							)}
-							{canEdit && (
-								<button
-									onClick={() => onEdit(link)}
-									className="links-row-action links-row-action-edit"
-									title={__("Edit")}
-								>
-									<Pencil size={14} />
-								</button>
-							)}
-							{canDeleteThisLink && (
-								<button
-									onClick={() => onDelete(link)}
-									className="links-row-action links-row-action-delete"
-									title={
-										!canTrashThisLink &&
-										canPermanentlyDeleteThisLink
-											? __("Delete Permanently")
-											: __("Delete")
-									}
-								>
-									<Trash2 size={14} />
-								</button>
-							)}
-						</>
-					)}
-				</div>
+				<LinkActionsMenu actions={actions} linkLabel={shortLabel} />
 			</td>
 		</tr>
 	);
+}
+
+/** Compact age, Dub style: now, 5m, 6h, 3d, 2mo, 1y. */
+function shortAgo(value: string): string {
+	const then = new Date(value).getTime();
+	if (Number.isNaN(then)) return "";
+	const seconds = Math.max(0, (Date.now() - then) / 1000);
+	if (seconds < 60) return __("now");
+	const minutes = seconds / 60;
+	if (minutes < 60) return sprintf(__("%sm"), String(Math.floor(minutes)));
+	const hours = minutes / 60;
+	if (hours < 24) return sprintf(__("%sh"), String(Math.floor(hours)));
+	const days = hours / 24;
+	if (days < 30) return sprintf(__("%sd"), String(Math.floor(days)));
+	if (days < 365) return sprintf(__("%smo"), String(Math.floor(days / 30)));
+	return sprintf(__("%sy"), String(Math.floor(days / 365)));
+}
+
+/** e.g. "GMT+11". */
+function timeZoneLabel(): string {
+	try {
+		const part = new Intl.DateTimeFormat(undefined, {
+			timeZoneName: "short",
+		})
+			.formatToParts(new Date())
+			.find((item) => item.type === "timeZoneName");
+		return part?.value ?? "";
+	} catch {
+		return "";
+	}
 }
 
 /** DashieLink: destination site icon, with a globe fallback. */
@@ -564,10 +697,10 @@ function Favicon({ host }: { host: string }) {
 /** DashieLink: small avatar for the link's creator. */
 function CreatorAvatar({
 	creator,
-	isMine = false,
+	size = "sm",
 }: {
 	creator?: LinkCreator | null;
-	isMine?: boolean;
+	size?: "sm" | "lg";
 }) {
 	const [failed, setFailed] = useState(false);
 	const initials = getAvatarInitials(
@@ -577,7 +710,7 @@ function CreatorAvatar({
 	);
 	return (
 		<span
-			className={`links-row-creator-avatar${isMine ? " is-mine" : ""}`}
+			className={`links-row-creator-avatar links-row-creator-avatar-${size}`}
 			aria-hidden="true"
 		>
 			{creator?.avatarUrl && !failed ? (
