@@ -1,0 +1,15 @@
+@layer components {
+	.animated-number {
+		@apply inline-block tabular-nums transition-colors duration-700;
+	}
+
+	.animated-number-bumped {
+		@apply text-success;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.animated-number {
+			@apply transition-none;
+		}
+	}
+}

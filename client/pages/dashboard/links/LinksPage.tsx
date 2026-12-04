@@ -1,4 +1,5 @@
 import { useDispatch } from "react-redux";
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 
 import { useNotification } from "@/components";
@@ -17,6 +18,7 @@ import { formatCount, formatNumber } from "@/shared/formatting";
 import { getErrorMessage } from "@/shared/errors";
 import { useAdminAccess } from "@/hooks";
 import { StatCard } from "@/pages/dashboard/components/StatsCards";
+import { AnimatedNumber } from "@/components";
 
 import { Header, LinksTable, TableFooter, Pagination } from "./components";
 import { computeFilterContextKey } from "./components/LinksTable/lib";
@@ -32,6 +34,9 @@ interface LinkStatChange {
 	text: string;
 	type: LinkStatChangeType;
 }
+
+/** DashieLink: how often the Links page re-checks clicks and totals. */
+const LIVE_REFRESH_MS = 30_000;
 
 interface LinkStatCardData {
 	title: string;
@@ -145,8 +150,19 @@ function LinksPage() {
 		refetch: refetchUrls,
 		isLoading: isUrlsLoading,
 		isError: isUrlsError,
-		isFetching: isRefreshing,
-	} = useGetUrlsQuery(urlsQueryArgs, { skip: !canViewLinks });
+		isFetching: isUrlsFetching,
+		currentData: currentUrlsRes,
+	} = useGetUrlsQuery(urlsQueryArgs, {
+		skip: !canViewLinks,
+		// DashieLink: keep clicks and totals live while the page is open.
+		pollingInterval: LIVE_REFRESH_MS,
+		skipPollingIfUnfocused: true,
+		refetchOnFocus: true,
+	});
+	// Background checks stay quiet; only a manual refresh or a new filter shows the spinner.
+	const [isManualRefresh, setIsManualRefresh] = useState(false);
+	const isRefreshing =
+		isManualRefresh || (isUrlsFetching && currentUrlsRes === undefined);
 
 	const linksUnavailable = isUrlsError && !urlsRes;
 	const apiItems: LinkRecord[] = urlsRes?.data?.items ?? [];
@@ -174,6 +190,7 @@ function LinksPage() {
 	const { data: siteSettingsRes } = useGetGeneralSettingsQuery();
 	const trashRetentionDays = siteSettingsRes?.data?.trashRetentionDays ?? 30;
 	const handleRefresh = async () => {
+		setIsManualRefresh(true);
 		await Promise.allSettled([
 			canViewLinks ? refetchUrls() : Promise.resolve(),
 			canViewLinks
@@ -188,6 +205,7 @@ function LinksPage() {
 				? refetchStatsLookup()
 				: Promise.resolve(),
 		]);
+		setIsManualRefresh(false);
 	};
 
 	const handleRestoreLink = async (link: LinkRecord) => {
@@ -366,7 +384,16 @@ function LinksPage() {
 						<StatCard
 							key={title}
 							label={title}
-							value={linksUnavailable ? "—" : formatNumber(value)}
+							value={
+								linksUnavailable ? (
+									"—"
+								) : (
+									<AnimatedNumber
+										value={Number(value) || 0}
+										format={formatNumber}
+									/>
+								)
+							}
 							valueTitle={
 								isLoading || linksUnavailable
 									? undefined
