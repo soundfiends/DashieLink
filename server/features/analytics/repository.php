@@ -1638,6 +1638,12 @@ class Repository {
 			'user_agent'        => $user_agent,
 		);
 
+		// DashieLink: which region rule chose the destination (region-targeted links only).
+		if ( isset( $url['_route_key'] ) ) {
+			$click_payload['route_key'] = mb_substr( (string) $url['_route_key'], 0, 191 );
+			$click_payload['route_url'] = (string) ( $url['_route_url'] ?? '' );
+		}
+
 		$this->db->insert( 'clicks', $click_payload );
 
 		/**

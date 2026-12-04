@@ -259,6 +259,60 @@ final class Geo {
 		return true;
 	}
 
+	/** Route key recorded for visitors who matched no rule. */
+	public const DEFAULT_ROUTE = 'default';
+
+	/**
+	 * Stable key for a rule: "COUNTRY|REGION|city" (used to count clicks per rule).
+	 *
+	 * @param array<string, string> $rule Rule.
+	 * @return string
+	 */
+	public static function rule_key( array $rule ): string {
+		return mb_substr(
+			strtoupper( trim( (string) ( $rule['country'] ?? '' ) ) ) . '|' .
+			strtoupper( trim( (string) ( $rule['region'] ?? '' ) ) ) . '|' .
+			mb_strtolower( trim( (string) ( $rule['city'] ?? '' ) ) ),
+			0,
+			191
+		);
+	}
+
+	/**
+	 * Pick the destination for this visitor, and which rule chose it.
+	 *
+	 * @param array<string, mixed> $row     Raw link row.
+	 * @param Request              $request Request.
+	 * @return array{url: string, route: string|null} Route is null when the link has no rules.
+	 */
+	public static function resolve( array $row, Request $request ): array {
+		$default = (string) ( $row['destination_url'] ?? '' );
+		$rules   = self::decode( $row['geo_rules'] ?? null );
+
+		if ( empty( $rules ) ) {
+			return array(
+				'url'   => $default,
+				'route' => null,
+			);
+		}
+
+		$location = self::visitor_location( $request );
+
+		foreach ( $rules as $rule ) {
+			if ( self::matches( $rule, $location ) && '' !== (string) ( $rule['url'] ?? '' ) ) {
+				return array(
+					'url'   => (string) $rule['url'],
+					'route' => self::rule_key( $rule ),
+				);
+			}
+		}
+
+		return array(
+			'url'   => $default,
+			'route' => self::DEFAULT_ROUTE,
+		);
+	}
+
 	/**
 	 * Pick the destination for this visitor.
 	 *
@@ -267,21 +321,6 @@ final class Geo {
 	 * @return string Destination URL.
 	 */
 	public static function resolve_destination( array $row, Request $request ): string {
-		$default = (string) ( $row['destination_url'] ?? '' );
-		$rules   = self::decode( $row['geo_rules'] ?? null );
-
-		if ( empty( $rules ) ) {
-			return $default;
-		}
-
-		$location = self::visitor_location( $request );
-
-		foreach ( $rules as $rule ) {
-			if ( self::matches( $rule, $location ) && '' !== (string) ( $rule['url'] ?? '' ) ) {
-				return (string) $rule['url'];
-			}
-		}
-
-		return $default;
+		return self::resolve( $row, $request )['url'];
 	}
 }

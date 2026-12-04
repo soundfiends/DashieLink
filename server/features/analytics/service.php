@@ -919,6 +919,7 @@ class Service {
 		);
 
 		return array(
+			'routing'     => $this->link_routing( $url, $where_clause, $params ),
 			'countries'   => array_map(
 				static fn( array $row ): array => array(
 					'code'  => (string) $row['code'],
@@ -936,6 +937,111 @@ class Service {
 				$cities,
 			),
 			'totalClicks' => $total,
+		);
+	}
+
+	/**
+	 * DashieLink: clicks per region-targeting rule (and "everyone else").
+	 *
+	 * Lists every current rule, even with no clicks, plus rules that have since
+	 * been changed or removed, and clicks recorded before routing was tracked.
+	 *
+	 * @param array<string, mixed>  $url          Link row.
+	 * @param string                $where_clause Click filter (link + period).
+	 * @param array<string, mixed>  $params       Query parameters.
+	 * @return array<string, mixed>|null Null when the link has no region rules.
+	 */
+	private function link_routing( array $url, string $where_clause, array $params ): ?array {
+		$rules = \PeakURL\Features\Targeting\Geo::decode( $url['geo_rules'] ?? null );
+		if ( empty( $rules ) ) {
+			return null;
+		}
+
+		$rows = $this->db->get_results(
+			'SELECT route_key, route_url, COUNT(*) AS clicks, COUNT(DISTINCT visitor_hash) AS visitors
+			FROM clicks
+			WHERE ' . $where_clause . '
+			GROUP BY route_key, route_url',
+			$params,
+		);
+
+		$counts    = array();
+		$untracked = 0;
+		$total     = 0;
+		foreach ( $rows as $row ) {
+			$clicks = (int) $row['clicks'];
+			$total += $clicks;
+			$key    = (string) ( $row['route_key'] ?? '' );
+			if ( '' === $key ) {
+				$untracked += $clicks;
+				continue;
+			}
+			$entry                   = $counts[ $key ] ?? array(
+				'clicks'   => 0,
+				'visitors' => 0,
+				'url'      => '',
+			);
+			$entry['clicks']        += $clicks;
+			$entry['visitors']      += (int) $row['visitors'];
+			$entry['url']            = (string) ( $row['route_url'] ?? '' ) ?: $entry['url'];
+			$counts[ $key ]          = $entry;
+		}
+
+		$routes = array();
+		$seen   = array();
+		foreach ( $rules as $rule ) {
+			$key = \PeakURL\Features\Targeting\Geo::rule_key( $rule );
+			if ( isset( $seen[ $key ] ) ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+			$routes[]     = array(
+				'key'         => $key,
+				'type'        => 'rule',
+				'country'     => (string) ( $rule['country'] ?? '' ),
+				'region'      => (string) ( $rule['region'] ?? '' ),
+				'city'        => (string) ( $rule['city'] ?? '' ),
+				'destination' => (string) ( $rule['url'] ?? '' ),
+				'clicks'      => (int) ( $counts[ $key ]['clicks'] ?? 0 ),
+				'visitors'    => (int) ( $counts[ $key ]['visitors'] ?? 0 ),
+			);
+		}
+
+		$default_key = \PeakURL\Features\Targeting\Geo::DEFAULT_ROUTE;
+		$routes[]    = array(
+			'key'         => $default_key,
+			'type'        => 'default',
+			'country'     => '',
+			'region'      => '',
+			'city'        => '',
+			'destination' => (string) ( $url['destination_url'] ?? '' ),
+			'clicks'      => (int) ( $counts[ $default_key ]['clicks'] ?? 0 ),
+			'visitors'    => (int) ( $counts[ $default_key ]['visitors'] ?? 0 ),
+		);
+		$seen[ $default_key ] = true;
+
+		// Rules that were edited or removed after these clicks happened.
+		foreach ( $counts as $key => $entry ) {
+			if ( isset( $seen[ $key ] ) ) {
+				continue;
+			}
+			$parts    = explode( '|', (string) $key ) + array( '', '', '' );
+			$routes[] = array(
+				'key'         => (string) $key,
+				'type'        => 'removed',
+				'country'     => $parts[0],
+				'region'      => $parts[1],
+				'city'        => $parts[2] ? ucwords( $parts[2] ) : '',
+				'destination' => $entry['url'],
+				'clicks'      => $entry['clicks'],
+				'visitors'    => $entry['visitors'],
+			);
+		}
+
+		return array(
+			'routes'          => $routes,
+			'trackedClicks'   => $total - $untracked,
+			'untrackedClicks' => $untracked,
 		);
 	}
 

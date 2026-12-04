@@ -125,6 +125,8 @@ CREATE TABLE IF NOT EXISTS clicks (
     utm_term VARCHAR(120) DEFAULT NULL,
     utm_content VARCHAR(120) DEFAULT NULL,
     user_agent TEXT DEFAULT NULL,
+    route_key VARCHAR(191) DEFAULT NULL,
+    route_url TEXT DEFAULT NULL,
     KEY idx_clicks_clicked_at (clicked_at),
     KEY idx_clicks_url_clicked_at (url_id, clicked_at),
     CONSTRAINT fk_clicks_url_id FOREIGN KEY (url_id) REFERENCES urls (id) ON DELETE CASCADE
