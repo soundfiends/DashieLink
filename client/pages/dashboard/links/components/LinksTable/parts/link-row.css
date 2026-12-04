@@ -356,3 +356,101 @@
 		}
 	}
 }
+
+/* ---------- DashieLink: calmer, tidier row (v2) ---------- */
+@layer components {
+	.links-row-cell {
+		@apply py-3.5;
+	}
+
+	/* Link: smaller site icon, quieter flags. */
+	.links-row-favicon {
+		@apply size-8 border-stroke/70;
+	}
+
+	.links-row-favicon img {
+		@apply size-[18px];
+	}
+
+	.links-row-flag,
+	.links-row-flag-info,
+	.links-row-flag-warning {
+		@apply h-[18px] gap-1 bg-surface-alt px-1.5 text-[10px] font-medium text-text-muted;
+	}
+
+	.links-row-flag-error {
+		@apply h-[18px] gap-1 px-1.5 text-[10px] font-medium;
+	}
+
+	.links-row-destination {
+		@apply mt-1;
+	}
+
+	/* Created by: no ring around your own avatar. */
+	.links-row-creator-avatar.is-mine {
+		@apply ring-0 ring-offset-0;
+	}
+
+	.links-row-creator-avatar {
+		@apply size-7 bg-surface-alt text-text-muted;
+	}
+
+	/* Clicks: one bold number, visitors on a single line underneath. */
+	.links-row-clicks {
+		@apply items-end gap-0.5 px-2 py-1 text-end;
+	}
+
+	.links-row-cell-performance {
+		@apply text-end;
+	}
+
+	.links-row-clicks-value {
+		@apply text-[15px] leading-5 font-semibold;
+	}
+
+	.links-row-clicks-label {
+		@apply text-[11px] leading-4 whitespace-nowrap;
+	}
+
+	/* Health: one tidy block; details (and Check now) open on click. */
+	.links-row-health-info {
+		@apply -ms-1.5 gap-0.5 px-1.5 py-1;
+	}
+
+	.links-row-health-badge {
+		@apply text-[13px] leading-5;
+	}
+
+	.links-row-health-subline {
+		@apply truncate whitespace-nowrap;
+	}
+
+	/* Actions: quiet until you're on the row (always shown on touch screens). */
+	.links-row-actions {
+		@apply gap-0.5;
+	}
+
+	.links-row-action {
+		@apply size-7 opacity-100;
+	}
+
+	@media (hover: hover) {
+		.links-row-action {
+			@apply opacity-45 group-hover:opacity-100 group-focus-within:opacity-100;
+		}
+
+		.links-row-link-copy {
+			@apply opacity-0 group-hover:opacity-70 group-focus-within:opacity-70 hover:opacity-100;
+		}
+	}
+
+	@media (max-width: 1535px) {
+		.links-row-favicon {
+			@apply size-7;
+		}
+
+		.links-row-creator-avatar {
+			@apply size-7;
+		}
+	}
+}
