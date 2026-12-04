@@ -4,6 +4,7 @@ import { useLocation } from "react-router";
 import { __ } from "@/i18n";
 
 import { ApiImport, PasteImport, FileUpload } from "./components";
+import DubImport from "./components/dub/DubImport";
 import type { ImportStatus, SampleRow } from "./components/types";
 
 function TabPage() {
@@ -50,6 +51,13 @@ function TabPage() {
 			{activeTab === "api" && <ApiImport />}
 
 			{activeTab === "paste" && <PasteImport />}
+
+			{activeTab === "dub" && (
+				<DubImport
+					importStatus={importStatus}
+					setImportStatus={setImportStatus}
+				/>
+			)}
 		</div>
 	);
 }

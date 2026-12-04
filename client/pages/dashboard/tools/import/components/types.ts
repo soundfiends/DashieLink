@@ -64,7 +64,7 @@ export interface SampleRow {
  */
 export interface ImportTab {
 	/** Unique identifier for the tab */
-	id: "file" | "api" | "paste";
+	id: "file" | "api" | "paste" | "dub";
 
 	/** Display name shown in the UI */
 	name: string;

@@ -236,6 +236,11 @@ class SchemaSpecs {
 					'name'       => 'imported_clicks',
 					'definition' => 'INT NOT NULL DEFAULT 0',
 				),
+				// DashieLink: how many of imported_clicks now exist as imported click rows.
+				array(
+					'name'       => 'imported_event_clicks',
+					'definition' => 'INT NOT NULL DEFAULT 0',
+				),
 				array(
 					'name'       => 'title',
 					'definition' => 'VARCHAR(191) DEFAULT NULL',
@@ -302,6 +307,11 @@ class SchemaSpecs {
 				array(
 					'name'       => 'route_url',
 					'definition' => 'TEXT DEFAULT NULL',
+				),
+				// DashieLink: id of a click imported from another service (e.g. "dub:abc123").
+				array(
+					'name'       => 'external_id',
+					'definition' => 'VARCHAR(64) DEFAULT NULL',
 				),
 				array(
 					'name'       => 'country_code',
@@ -709,6 +719,11 @@ class SchemaSpecs {
 					'name'    => 'idx_clicks_url_clicked_at',
 					'type'    => 'index',
 					'columns' => '(url_id, clicked_at)',
+				),
+				array(
+					'name'    => 'uniq_clicks_external_id',
+					'type'    => 'unique',
+					'columns' => '(external_id)',
 				),
 			),
 			'audit_logs'         => array(

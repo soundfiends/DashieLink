@@ -89,15 +89,21 @@ and OS.
 
 ## Importing from Dub
 
-Tools → Import reads Dub's link export (CSV), plus JSON and XML files.
+**Tools → Import → From Dub** has two steps. Both can be re-run safely.
 
-- **What comes across:** short link (domain + key), destination, **Created at**, **Clicks** and **Tags**. Dub's export only includes Short link, Destination, Clicks and Created at by default, so tick **Tags** under **Columns** in Dub's export dialog.
-- **Review step:** after choosing a file you see how many links carry created dates, clicks and tags before anything is imported.
-- **Existing links:** if a short link already exists (same domain + key), choose **Update it** (default: adds the imported clicks, created date and tags; the destination is never changed) or **Skip it**.
-- **Tag matching:** every tag in the file is listed with its link count. Tags whose names match an existing tag (ignoring case, spaces, punctuation and `&`/`and`) are matched automatically, and close names get a **Did you mean …?** suggestion. Each tag can map to an existing tag, be created as a new tag (tag managers only, with a brand for its colour and folder) or be left out. **Map all / Create all / Skip all** apply to every tag not yet matched.
-- **Links with no tag:** pick a tag to give them (needed when tags are required).
-- **Imported clicks** are stored separately (`urls.imported_clicks`, schema 19). They're added to each link's lifetime click total (hover the number in the Links list to see how many were imported), but they aren't broken down by day, country or device, so Insights and date-filtered views only count clicks recorded in DASHIE Link.
-- API: `POST /urls/bulk` accepts `createdAt`, `updatedAt`, `clicks` per row and `onDuplicate: "skip" | "update"`; the response adds an `updated` list.
+**1. Links** (Dub → Links → ⋮ → Export as CSV): uses the regular file importer and its review step.
+- Brings in short link, destination, tags, created date and lifetime clicks (`urls.imported_clicks`).
+- Existing links get their clicks, dates and tags updated. Destinations are never changed.
+- Dub separates tags with commas, but show names contain commas too. Short pieces followed by an "X & Y" piece stay together, so "Beau, Cat & Woodsy, Triple M 1000" → "Beau, Cat & Woodsy" + "Triple M 1000". `|` and `;` always separate tags.
+
+**2. Click history** (Dub → Events → date range → Download as CSV):
+- **Reading:** the browser streams the CSV and posts batches of 1,000 to `POST /imports/dub-events` (admin only).
+- **Each click becomes a real `clicks` row:** time converted from the export's time zone, country/city, device, browser, OS and referrer. The visitor is the IP plus device details.
+- **Duplicates:** `clicks.external_id` = `dub:` + hash(Click ID + time) is unique. Overlapping files or a second run skip clicks already imported. Dub reuses a Click ID for quick repeat clicks and counts both, and so does this.
+- **Skipped rows:** clicks on links not in DASHIE Link are listed (with a download). Visits to a bare domain (`listnr.link`) aren't link clicks and are skipped.
+- **Totals never double count:** imported click rows raise `urls.imported_event_clicks`. Totals add `max(0, imported_clicks − imported_event_clicks)`, so a link's lifetime total stays the same, and the imported clicks add detail to Insights, charts and link analytics.
+
+Schema 23 adds `clicks.external_id` (unique) and `urls.imported_event_clicks`.
 
 ## Manager role
 

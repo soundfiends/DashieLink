@@ -59,6 +59,8 @@ function getImportTabTitle(tab: string): string {
 			return __("Import: API");
 		case "paste":
 			return __("Import: Paste URLs");
+		case "dub":
+			return __("Import: From Dub");
 		default:
 			return __("Import");
 	}

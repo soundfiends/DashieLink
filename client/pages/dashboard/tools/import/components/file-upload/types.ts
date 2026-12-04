@@ -26,6 +26,9 @@ export interface FileUploadProps {
 
 	/** Sample rows displayed when no results are available yet. */
 	sampleData: SampleRow[];
+
+	/** DashieLink: hide the format guide and sample sidebar (used on the Dub page). */
+	compact?: boolean;
 }
 
 /**

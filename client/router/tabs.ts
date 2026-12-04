@@ -46,7 +46,7 @@ export function getSettingsLabels() {
 /** The display order also defines the valid Settings route segments. */
 export const settingsTabOrder: readonly SettingsTabId[] = VALID_SETTINGS_TABS;
 
-export const VALID_IMPORT_TABS = ["file", "api", "paste"] as const;
+export const VALID_IMPORT_TABS = ["file", "api", "paste", "dub"] as const;
 
 export type ImportTabId = (typeof VALID_IMPORT_TABS)[number];
 

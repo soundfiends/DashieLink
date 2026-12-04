@@ -83,7 +83,7 @@ class LinksApi {
 		);
 
 		// DashieLink: lifetime clicks include clicks imported from another service.
-		$row['click_count']        = (int) ( $stats['click_count'] ?? 0 ) + (int) ( $row['imported_clicks'] ?? 0 );
+		$row['click_count']        = (int) ( $stats['click_count'] ?? 0 ) + max( 0, (int) ( $row['imported_clicks'] ?? 0 ) - (int) ( $row['imported_event_clicks'] ?? 0 ) );
 		$row['unique_click_count'] = (int) ( $stats['unique_click_count'] ?? 0 );
 
 		return $row;
@@ -160,6 +160,15 @@ class LinksApi {
 			}
 
 			$click_stats = $this->db->get_row( $sql, array_merge( $effective_click_params, $stats_params ) ) ?? array();
+		}
+
+		// DashieLink: all-time totals include imported lifetime clicks not yet present as imported click rows.
+		if ( $include_clicks && empty( $stats_params['stats_start_at'] ) && empty( $stats_params['stats_end_at'] ) ) {
+			$imported = (int) $this->db->get_var(
+				'SELECT COALESCE(SUM(GREATEST(0, COALESCE(u.imported_clicks, 0) - COALESCE(u.imported_event_clicks, 0))), 0) FROM urls u ' . $where,
+				$params
+			);
+			$click_stats['total_clicks'] = (int) ( $click_stats['total_clicks'] ?? 0 ) + $imported;
 		}
 
 		$active_sql   = 'SELECT SUM(CASE WHEN u.status = \'active\' THEN 1 ELSE 0 END) AS active_links FROM urls u ' . $where;
@@ -443,7 +452,7 @@ class LinksApi {
 
 		return 'SELECT
 				u.*,
-				COALESCE(stats.clicks, 0)' . ( empty( $stats_conditions ) ? ' + COALESCE(u.imported_clicks, 0)' : '' ) . ' AS click_count,
+				COALESCE(stats.clicks, 0)' . ( empty( $stats_conditions ) ? ' + GREATEST(0, COALESCE(u.imported_clicks, 0) - COALESCE(u.imported_event_clicks, 0))' : '' ) . ' AS click_count,
 				COALESCE(stats.unique_clicks, 0) AS unique_click_count
 			FROM urls u' . $health_join . '
 			LEFT JOIN (

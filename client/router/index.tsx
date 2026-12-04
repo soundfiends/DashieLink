@@ -219,6 +219,10 @@ function AppRouter() {
 								element={<ImportLayoutRoute />}
 							/>
 							<Route
+								path="import/dub"
+								element={<ImportLayoutRoute />}
+							/>
+							<Route
 								path="scheduled-jobs"
 								element={<ScheduledJobsPage />}
 							/>

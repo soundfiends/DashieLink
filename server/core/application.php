@@ -109,6 +109,13 @@ class Application {
 	private ?DomainsController $domains_controller = null;
 
 	/**
+	 * DashieLink imports controller.
+	 *
+	 * @var \PeakURL\Features\Imports\Controller|null
+	 */
+	private ?\PeakURL\Features\Imports\Controller $imports_controller = null;
+
+	/**
 	 * DashieLink tags controller.
 	 *
 	 * @var TagsController|null
@@ -393,6 +400,13 @@ class Application {
 		);
 
 		// DashieLink: short domain management.
+		// DashieLink: Dub events import.
+		$this->imports_controller = new \PeakURL\Features\Imports\Controller(
+			new \PeakURL\Features\Imports\DubEvents( $db ),
+			static function ( $request ) use ( $auth_service ): void {
+				$auth_service->get_admin_user( $request );
+			}
+		);
 		$domains_cpanel           = new \PeakURL\Features\Domains\Cpanel( $settings_api, $crypto_service );
 		$this->domains_controller = new DomainsController(
 			new DomainsService(
@@ -761,6 +775,14 @@ class Application {
 					array( 'delete', '/health/run', array( $this->health_center_controller, 'cancel' ) ),
 					array( array( 'post', 'put' ), '/brands/{id}', array( $tags, 'update_brand' ) ),
 					array( 'delete', '/brands/{id}', array( $tags, 'delete_brand' ) ),
+				)
+			);
+		}
+
+		if ( null !== $this->imports_controller ) {
+			$this->add_routes(
+				array(
+					array( 'post', '/imports/dub-events', array( $this->imports_controller, 'dub_events' ) ),
 				)
 			);
 		}
