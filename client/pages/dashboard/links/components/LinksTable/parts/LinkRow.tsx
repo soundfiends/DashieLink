@@ -29,6 +29,7 @@ import {
 import type { LinkRowProps } from "../types";
 import { useShortDomains } from "../../DomainSelect";
 import { TagList } from "../../Tags";
+import { AnimatedNumber } from "@/components";
 import HoverCard from "./HoverCard";
 import LinkActionsMenu, {
 	LINK_MENU_ICONS,
@@ -626,9 +627,11 @@ function LinkRow({
 							</div>
 						}
 					>
-						<span className="links-row-clicks-value">
-							{formatNumber(totalClicks)}
-						</span>
+						<AnimatedNumber
+							value={totalClicks}
+							format={formatNumber}
+							className="links-row-clicks-value"
+						/>
 						<span className="links-row-clicks-label">
 							<MousePointerClick
 								size={11}

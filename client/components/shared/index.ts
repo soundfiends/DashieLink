@@ -17,3 +17,4 @@ export { RefreshButton, type RefreshButtonProps } from "./RefreshButton";
 
 export { PoweredBy } from "./PoweredBy";
 export { PageIllustration } from "./PageIllustration";
+export { AnimatedNumber } from "./AnimatedNumber";

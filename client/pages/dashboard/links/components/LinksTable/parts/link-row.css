@@ -786,3 +786,35 @@
 		@apply me-0.5;
 	}
 }
+
+/* ---------- DashieLink: header lines up with who / when / health ---------- */
+@layer components {
+	/* One grid for both, so the headers sit exactly over their columns. */
+	.links-row-meta-info {
+		grid-template-columns: 22px 2.75rem 6.5rem;
+	}
+
+	.links-table-header-sorts.links-row-meta-info {
+		@apply gap-2;
+		display: grid;
+	}
+
+	.links-table-header-sort-created {
+		grid-column: 1 / span 2;
+		@apply whitespace-nowrap;
+	}
+
+	.links-table-header-sort-health {
+		grid-column: 3;
+		@apply whitespace-nowrap;
+	}
+
+	/* Health text starts where the header does. */
+	.links-row-meta-health {
+		@apply -ms-1.5;
+	}
+
+	.links-row-clicks-value.animated-number-bumped {
+		@apply text-success;
+	}
+}

@@ -4,7 +4,7 @@ import { Skeleton } from "@/components";
 
 interface StatCardProps {
 	label: string;
-	value: string;
+	value: ReactNode;
 	valueTitle?: string;
 	change?: {
 		text: string;

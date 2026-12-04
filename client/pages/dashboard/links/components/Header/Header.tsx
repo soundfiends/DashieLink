@@ -26,6 +26,20 @@ const Header = ({
 						className="contents"
 					/>
 					{canViewLinks && (
+						<span
+							className="links-live-badge"
+							title={__(
+								"Clicks and totals update every 30 seconds"
+							)}
+						>
+							<span
+								className="links-live-dot"
+								aria-hidden="true"
+							/>
+							{__("Live")}
+						</span>
+					)}
+					{canViewLinks && (
 						<RefreshButton
 							onRefresh={onRefresh}
 							isRefreshing={isRefreshing}

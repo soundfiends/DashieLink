@@ -236,8 +236,9 @@ function TableHeaderRow({
 			<th className="links-table-header-cell links-table-header-cell-link">
 				<div className="links-table-header-link">
 					<span>{__("Link")}</span>
-					<span className="links-table-header-sorts">
+					<span className="links-table-header-sorts links-row-meta-info">
 						<span
+							className="links-table-header-sort-created"
 							aria-sort={
 								sortBy === "createdAt" || sortBy === "updatedAt"
 									? appliedSort
@@ -253,6 +254,7 @@ function TableHeaderRow({
 							/>
 						</span>
 						<span
+							className="links-table-header-sort-health"
 							aria-sort={
 								sortBy === "health" ? appliedSort : undefined
 							}
