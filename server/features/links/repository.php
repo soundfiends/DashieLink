@@ -274,7 +274,9 @@ class Repository {
 
 		// DashieLink: optional creator filter (user ID or username).
 		$creator_filter = trim( (string) ( $query['creator'] ?? $query['createdBy'] ?? '' ) );
-		if ( '' !== $creator_filter && 'all' !== $creator_filter ) {
+		if ( 'imported' === $creator_filter ) {
+			$conditions[] = "(u.import_source IS NOT NULL AND u.import_source <> '')";
+		} elseif ( '' !== $creator_filter && 'all' !== $creator_filter ) {
 			$creator_id = '';
 			foreach ( \PeakURL\Features\Users\Directory::all() as $person ) {
 				if ( $person['id'] === $creator_filter || strtolower( (string) $person['username'] ) === strtolower( $creator_filter ) ) {
@@ -282,7 +284,7 @@ class Repository {
 					break;
 				}
 			}
-			$conditions[]             = 'u.user_id = :creator_filter';
+			$conditions[]             = "u.user_id = :creator_filter AND (u.import_source IS NULL OR u.import_source = '')";
 			$params['creator_filter'] = '' !== $creator_id ? $creator_id : '0';
 		}
 

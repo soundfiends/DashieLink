@@ -241,6 +241,11 @@ class SchemaSpecs {
 					'name'       => 'imported_event_clicks',
 					'definition' => 'INT NOT NULL DEFAULT 0',
 				),
+				// DashieLink: where an imported link came from (e.g. "dub"); shown instead of a creator.
+				array(
+					'name'       => 'import_source',
+					'definition' => 'VARCHAR(32) DEFAULT NULL',
+				),
 				array(
 					'name'       => 'title',
 					'definition' => 'VARCHAR(191) DEFAULT NULL',

@@ -77,6 +77,7 @@ export default function DubImport({
 					setImportStatus={setImportStatus}
 					sampleData={[]}
 					compact
+					importSource="dub"
 				/>
 			</section>
 

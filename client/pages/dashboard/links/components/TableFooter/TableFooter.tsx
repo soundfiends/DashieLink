@@ -46,6 +46,7 @@ const TableFooter = ({
 	const creatorOptions: SelectOption<string>[] = [
 		{ value: "", label: __("Created by: Anyone") },
 		...(myId ? [{ value: myId, label: __("Created by: Me") }] : []),
+		{ value: "imported", label: __("Created by: Imported") },
 		...team
 			.filter((person) => person.id !== myId)
 			.map((person) => ({ value: person.id, label: person.name })),
