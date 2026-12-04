@@ -818,7 +818,10 @@ export default function LinkBuilderModal({
 													geoRules
 														.map((rule) =>
 															[
-																rule.city,
+																rule.city &&
+																rule.radius
+																	? `${rule.city} (+${rule.radius} km)`
+																	: rule.city,
 																rule.region,
 																rule.country,
 															]

@@ -182,6 +182,17 @@ period: every rule (including ones with no clicks yet), "Everyone else", and rul
 that have since been changed or removed. Clicks recorded before schema 21 have no
 route and are counted separately.
 
-Rules are checked top to bottom and the first match wins, so a city rule listed
-below its state's rule never matches.
+### Matching order and "nearby" cities
+
+The **most specific** rule wins, whatever order the rules are listed in:
+exact city → nearby city (closest first) → state → country → main destination.
+
+City rules can include **nearby** visitors (within 10–200 km of the city).
+The city's coordinates are looked up once when the rule is saved, from a bundled
+list of Australian and New Zealand places
+(`server/features/targeting/data/places-au-nz.php`, generated from
+[GeoNames](https://www.geonames.org/), CC BY 4.0). The redirect compares them with
+the visitor's approximate position from GeoLite2. Nearby matching ignores state
+borders (Wodonga visitors can match an Albury rule). Mobile visitors are often
+only located to the nearest capital, so state rules stay the safety net.
 

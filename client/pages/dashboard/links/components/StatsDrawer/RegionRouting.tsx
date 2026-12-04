@@ -41,7 +41,13 @@ function routeScope(route: RegionRoute): string {
 		return __("Default destination · no rule matched");
 	}
 	const scope = route.city
-		? __("City")
+		? route.radius
+			? sprintf(
+					/* translators: %d: distance in kilometres */
+					__("City + nearby within %d km"),
+					route.radius
+				)
+			: __("City")
 		: route.region
 			? __("State / region")
 			: __("Country");

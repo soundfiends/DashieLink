@@ -1001,6 +1001,7 @@ class Service {
 				'country'     => (string) ( $rule['country'] ?? '' ),
 				'region'      => (string) ( $rule['region'] ?? '' ),
 				'city'        => (string) ( $rule['city'] ?? '' ),
+				'radius'      => (int) ( $rule['radius'] ?? 0 ),
 				'destination' => (string) ( $rule['url'] ?? '' ),
 				'clicks'      => (int) ( $counts[ $key ]['clicks'] ?? 0 ),
 				'visitors'    => (int) ( $counts[ $key ]['visitors'] ?? 0 ),
