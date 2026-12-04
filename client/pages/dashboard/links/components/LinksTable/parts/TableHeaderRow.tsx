@@ -12,7 +12,7 @@ interface SortableHeaderButtonProps {
 	sortOrder?: LinksSortOrder;
 	onSort?: (sortBy: LinksSortBy, sortOrder: LinksSortOrder) => void;
 	className?: string;
-	align?: "start" | "center";
+	align?: "start" | "center" | "end";
 }
 
 function SortIndicator({
@@ -99,7 +99,11 @@ function SortableHeaderButton({
 			onClick={handleClick}
 			className={cn(
 				"links-table-header-sort-btn",
-				align === "center" ? "justify-center" : "justify-start",
+				align === "center"
+					? "justify-center"
+					: align === "end"
+						? "justify-end"
+						: "justify-start",
 				className
 			)}
 		>
@@ -248,7 +252,7 @@ function TableHeaderRow({
 				/>
 			</th>
 			<th
-				className="links-table-header-cell links-table-header-cell-performance text-center"
+				className="links-table-header-cell links-table-header-cell-performance text-end"
 				aria-sort={sortBy === "clicks" ? appliedSort : undefined}
 			>
 				{canViewAnalytics && isAdmin ? (
@@ -258,11 +262,11 @@ function TableHeaderRow({
 						activeSort={sortBy}
 						sortOrder={sortOrder}
 						onSort={onSortChange}
-						align="center"
+						align="end"
 						className="w-full"
 					/>
 				) : (
-					<span className="w-full text-center block">
+					<span className="block w-full text-end">
 						{__("Clicks")}
 					</span>
 				)}

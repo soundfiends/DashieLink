@@ -21,7 +21,7 @@
 	}
 
 	.links-table-header-cell-performance {
-		@apply text-center;
+		@apply text-end;
 	}
 
 	.links-table-header-cell-created {

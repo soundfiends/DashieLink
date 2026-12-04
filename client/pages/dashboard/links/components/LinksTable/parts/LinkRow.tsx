@@ -8,7 +8,6 @@ import {
 	Check,
 	Lock,
 	Clock,
-	RefreshCw,
 	MapPin,
 	CornerDownRight,
 	Globe,
@@ -43,9 +42,7 @@ function LinkRow({
 	copiedId,
 	onOpenStats,
 	onOpenHealthModal,
-	onCheckHealth,
 	isCheckingHealth = false,
-	isAnyCheckingHealth = false,
 	onEdit,
 	onDelete,
 	onRestore,
@@ -460,31 +457,11 @@ function LinkRow({
 							</span>
 						</span>
 						<span className="links-row-health-subline">
-							{healthSubline || __("Checks run daily")}
+							{isCheckingHealth
+								? __("Checking…")
+								: healthSubline || __("Checks run daily")}
 						</span>
 					</button>
-					{!isTrashed && onCheckHealth && (
-						<button
-							type="button"
-							onClick={(e) => {
-								e.stopPropagation();
-								onCheckHealth(link.id);
-							}}
-							disabled={isCheckingHealth || isAnyCheckingHealth}
-							className="links-row-health-check"
-							title={__("Check now")}
-							aria-label={__("Check link health now")}
-						>
-							<RefreshCw
-								size={12}
-								className={`shrink-0 ${
-									isCheckingHealth
-										? "animate-spin text-accent"
-										: ""
-								}`}
-							/>
-						</button>
-					)}
 				</div>
 			</td>
 

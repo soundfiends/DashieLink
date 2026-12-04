@@ -40,37 +40,37 @@
 	}
 	/* DashieLink: Link takes the spare width; the rest are fixed. */
 	.links-table-col-tags {
-		inline-size: 11rem;
+		inline-size: 12rem;
 	}
 	.links-table-col-creator {
-		inline-size: 13rem;
-	}
-	.links-table-col-health {
-		inline-size: 11.5rem;
+		inline-size: 12rem;
 	}
 	.links-table-col-performance {
-		inline-size: 6.5rem;
+		inline-size: 7rem;
+	}
+	.links-table-col-health {
+		inline-size: 10rem;
 	}
 	.links-table-col-actions {
-		inline-size: 8rem;
+		inline-size: 8.5rem;
 	}
 
 	/* Smaller screens: give the Link column the room. */
 	@media (max-width: 1535px) {
 		.links-table-col-tags {
-			inline-size: 9.5rem;
+			inline-size: 10.5rem;
 		}
 		.links-table-col-creator {
-			inline-size: 11.5rem;
-		}
-		.links-table-col-health {
 			inline-size: 10.5rem;
 		}
 		.links-table-col-performance {
-			inline-size: 5.5rem;
+			inline-size: 6.5rem;
+		}
+		.links-table-col-health {
+			inline-size: 9rem;
 		}
 		.links-table-col-actions {
-			inline-size: 7.5rem;
+			inline-size: 8rem;
 		}
 	}
 
